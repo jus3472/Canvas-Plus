@@ -1,5 +1,5 @@
-Here is where you will explain your plan for the Walking Skeleton.
+For the frontend we will be using React to develop a UI to improve the user experience fromt he student perspective. This manifests in multiple features that include an assignments checklist, an improved calendar system, a homepage which centralizes all of the important tasks that must be done, a better grade viewing system and a layout which shows exams and their dates. Additionally, we will add some convenience features such as customizable colors, color blindness accesibility, and a better inbox system. Finally, we would like to add a social aspect which will include a friends system that could be useful for finding friends in classes, making new friends in classes and improved communication overall amongst students.
 
-We will talk more about this in the future. In summary, the Walking Skeleton is a plan for setting up a minimal version of your tech stack. This is less than a MVP (minimum viable product) as this is not meant to be a product. It is to prove that you are able to integrate the three main components of your application: front end, back end, and database. 
+For the backend we will proxy the Canvas API using Java. 
 
-To complete the Skeleton you must be able to interact with your front end, have that interaction be sent to your backend, have something be stored in your database, and return a result back to the front end. This feature does not have to be particularly powerful or meaningful, but you must prove that you can communicate between each component of your application.
+We will be using MySQL for the database, which will store users and their preferences which will include their class priority and customization settings. 
