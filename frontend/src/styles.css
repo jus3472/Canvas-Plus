@@ -1,0 +1,261 @@
+:root {
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    color: #111;
+    background: #fafafa;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+.app {
+    min-height: 100vh;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    background: #ffffff;
+    border-bottom: 1px solid #eaeaea;
+}
+
+.headerLeft {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+}
+
+.appName {
+    font-weight: 700;
+}
+
+.studentName {
+    color: #666;
+    font-size: 0.95rem;
+}
+
+.headerRight {
+    display: flex;
+    gap: 8px;
+}
+
+.iconBtn {
+    border: 1px solid #eaeaea;
+    background: #fff;
+    border-radius: 10px;
+    padding: 6px 10px;
+    cursor: pointer;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 18px auto;
+    padding: 0 14px;
+    display: grid;
+    gap: 14px;
+}
+
+.top {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 14px;
+}
+
+.bottom {}
+
+.panel {
+    background: #fff;
+    border: 1px solid #ededed;
+    border-radius: 14px;
+    padding: 14px;
+}
+
+.panelTitle {
+    margin: 0 0 12px 0;
+    font-size: 1rem;
+}
+
+.muted {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.courseGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.courseCard {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    border: 1px solid #efefef;
+    border-radius: 12px;
+    padding: 12px;
+}
+
+.courseName {
+    font-weight: 650;
+    margin-bottom: 4px;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    font-size: 0.9rem;
+}
+
+.progress {
+    margin-top: 8px;
+    height: 6px;
+    background: #f0f0f0;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.progressFill {
+    height: 100%;
+    background: #111;
+    opacity: 0.25;
+}
+
+.todoPanel .recommendation {
+    border: 1px solid #efefef;
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+.recommendationTitle {
+    font-weight: 650;
+    margin-top: 4px;
+}
+
+.todoList {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 8px;
+}
+
+.todoItem {
+    position: relative;
+    border: 1px solid #efefef;
+    border-radius: 12px;
+    padding: 10px;
+}
+
+.todoItem.overdue {
+    border-color: #ffd2d2;
+}
+
+.todoTitle {
+    font-weight: 600;
+}
+
+.todoMeta {
+    font-size: 0.85rem;
+    color: #666;
+    margin-top: 2px;
+}
+
+.badge {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid #ffd2d2;
+    background: #fff5f5;
+}
+
+.calendarStrip {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.dayBtn {
+    border: 1px solid #efefef;
+    background: #fff;
+    border-radius: 12px;
+    padding: 8px;
+    cursor: pointer;
+    text-align: left;
+}
+
+.dayBtn.selected {
+    outline: 2px solid #ddd;
+}
+
+.dayTop {
+    font-size: 0.8rem;
+    color: #666;
+}
+
+.dayNum {
+    font-size: 1rem;
+    font-weight: 650;
+    margin-top: 2px;
+}
+
+.dots {
+    margin-top: 6px;
+}
+
+.dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #111;
+    opacity: 0.25;
+}
+
+.dot.empty {
+    background: #eaeaea;
+    opacity: 1;
+}
+
+.dayDetails {
+    border-top: 1px solid #efefef;
+    padding-top: 10px;
+}
+
+.emptyState {
+    margin-top: 6px;
+    color: #666;
+}
+
+.dayList {
+    margin: 8px 0 0 18px;
+}
+
+.dayListItem {
+    margin: 4px 0;
+}
+
+@media (max-width: 900px) {
+    .top {
+        grid-template-columns: 1fr;
+    }
+
+    .courseGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .calendarStrip {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
