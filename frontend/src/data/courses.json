@@ -1,0 +1,29 @@
+[
+  {
+    "id": 1,
+    "name": "CS 2336 — Computer Science II",
+    "code": "SP26-CS2336-01",
+    "professor": "Dr. Nguyen",
+    "semester": "Spring 2026",
+    "gpa": 3.7,
+    "completion": 0.62
+  },
+  {
+    "id": 2,
+    "name": "MATH 2414 — Calculus II",
+    "code": "SP26-MATH2414-02",
+    "professor": "Prof. Patel",
+    "semester": "Spring 2026",
+    "gpa": 3.2,
+    "completion": 0.48
+  },
+  {
+    "id": 3,
+    "name": "HIST 1302 — U.S. History",
+    "code": "SP26-HIST1302-01",
+    "professor": "Dr. Alvarez",
+    "semester": "Spring 2026",
+    "gpa": 3.9,
+    "completion": 0.71
+  }
+]

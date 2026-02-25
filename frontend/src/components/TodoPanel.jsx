@@ -36,8 +36,17 @@ export default function TodoPanel({ todos }) {
       <ul className="todoList">
         {sorted.slice(0, 6).map((t) => (
           <li key={t.id} className={`todoItem ${t.status}`}>
-            <div className="todoTitle">{t.title}</div>
-            <div className="todoMeta">{formatDue(t.dueAt)}</div>
+            <div className="todoIcon" aria-hidden>
+              {t.icon ?? "📝"}
+            </div>
+            <div className="todoCopy">
+              <div className="todoTitle">{t.title}</div>
+              <div className="todoMeta">{t.courseCode}</div>
+              <div className="todoMeta subtle">
+                {t.points ? `${t.points} · ` : ""}
+                Due {formatDue(t.dueAt)}
+              </div>
+            </div>
             {t.status === "overdue" && <span className="badge">Overdue</span>}
           </li>
         ))}
