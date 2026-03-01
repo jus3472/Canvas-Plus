@@ -1,3 +1,13 @@
+/**
+ * components/MiniCalendar.jsx - 14-day calendar strip with day-detail drill-down
+
+ *  Renders a horizontal strip of 7 day buttons (wraps to 5 on tablet)
+ *  A filled dot appears on days that have at least one todo due
+ *  Clicking a day sets it as "selected" and shows the todos due that day below
+ *  Defaults to today's date on first render
+ *
+ */
+
 import { useMemo, useState } from "react";
 
 function yyyyMmDd(date) {
@@ -16,7 +26,9 @@ function byDate(todos) {
 }
 
 export default function MiniCalendar({ todos }) {
+  // tracks which date's detail lsit is explained
   const [selectedDay, setSelectedDay] = useState(yyyyMmDd(new Date()));
+  // group todos by date - only recomputes when todos array reference changes
   const grouped = useMemo(() => byDate(todos), [todos]);
 
   // simple “next 14 days” mini calendar strip
@@ -30,14 +42,16 @@ export default function MiniCalendar({ todos }) {
       out.push(d);
     }
     return out;
-  }, []);
+  }, []); 
 
+  // list of todos for currently selected day (empty array if none)
   const items = grouped.get(selectedDay) ?? [];
 
   return (
     <section className="panel">
       <h2 className="panelTitle">Calendar</h2>
 
+      {/* Day Strip*/}
       <div className="calendarStrip">
         {days.map((d) => {
           const key = yyyyMmDd(d);
@@ -50,10 +64,15 @@ export default function MiniCalendar({ todos }) {
               className={`dayBtn ${isSelected ? "selected" : ""}`}
               onClick={() => setSelectedDay(key)}
             >
+              {/* short weekday label, e.g. "Mon"*/}
               <div className="dayTop">
                 {d.toLocaleDateString(undefined, { weekday: "short" })}
               </div>
+
+              {/* numeric date*/}
               <div className="dayNum">{d.getDate()}</div>
+             
+              {/* dot indicator: filled if there are todos, empty ring otherwise*/}
               <div className="dots">
                 {count > 0 ? <span className="dot" /> : <span className="dot empty" />}
               </div>
@@ -62,6 +81,7 @@ export default function MiniCalendar({ todos }) {
         })}
       </div>
 
+      {/* day detail panel*/}
       <div className="dayDetails">
         <div className="muted">Due on {selectedDay}</div>
         {items.length === 0 ? (

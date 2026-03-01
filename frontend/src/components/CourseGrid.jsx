@@ -1,3 +1,22 @@
+/**
+ * components/CourseGrid.jsx — Displays enrolled courses as clickable cards
+ *
+ * Props:
+ *  - courses        {Array}     List of course objects from courses.json / API
+ *  - onSelectCourse {Function}  Called with course.id when a card is clicked;
+ *                               triggers navigation to /courses/:id in App.jsx
+ *
+ * Each card shows:
+ *  - Course name, section code, professor, semester
+ *  - Current GPA (1 decimal place)
+ *  - Completion percentage + animated progress bar
+ *
+ */
+
+/**
+ * ProgressBar - thin visual indicator of course completion
+ * 
+ */
 function ProgressBar({ value }) {
   const pct = Math.max(0, Math.min(100, Math.round(value * 100)));
   return (

@@ -1,3 +1,23 @@
+/**
+ * pages/Course.jsx — Detail page for a single course
+ *
+ * Props:
+ *  - course  {Object|undefined}  The matched course object; undefined if the
+ *                                courseId param didn't match any record
+ *  - todos   {Array}             Full todo list; filtered to this course below
+ *
+ * Accessed via: /courses/:courseId (matched in App.jsx → CourseRoute)
+ *
+ * Shows:
+ *  - Hero banner with course name, section code, instructor, semester
+ *  - "Open items" list filtered to todos belonging to this course
+ *
+ */
+
+/**
+ * formatDue — Formats an ISO date string for display in the items list.
+ * e.g. "Mon, Feb 24, 11:59 PM"
+ */
 function formatDue(dueAt) {
   const d = new Date(dueAt);
   return d.toLocaleString(undefined, {
@@ -23,6 +43,7 @@ export default function CoursePage({ course, todos }) {
 
   return (
     <div className="panelStack">
+      {/* Hero: course identity*/}
       <section className="panel heroPanel">
         <h2 className="panelTitle">{course.name}</h2>
         <div className="muted">{course.code}</div>
@@ -31,6 +52,7 @@ export default function CoursePage({ course, todos }) {
         </p>
       </section>
 
+      {/* Open items list*/}
       <section className="panel">
         <div className="panelHeader">
           <h3 className="panelTitle">Open items</h3>
@@ -46,6 +68,7 @@ export default function CoursePage({ course, todos }) {
                 <div>
                   <div className="agendaTitle">{t.title}</div>
                   <div className="agendaMeta">
+                    {/* Points label is optional*/}
                     {t.points ? `${t.points} · ` : ""}
                     Due {formatDue(t.dueAt)}
                   </div>
