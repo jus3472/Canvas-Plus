@@ -10,6 +10,7 @@ import CoursePage from "./pages/Course.jsx";
 import courses from "./data/courses.json";
 import todos from "./data/todos.json";
 import feedback from "./data/feedback.json";
+import exams from "./data/exams.json";
 
 const navLinks = [
   { to: "/dashboard", label: "Dashboard", icon: "🏠" },
@@ -53,6 +54,7 @@ function AppShell() {
                 todos={todos}
                 feedback={feedback}
                 onSelectCourse={goToCourse}
+		exams={exams}
               />
             }
           />
