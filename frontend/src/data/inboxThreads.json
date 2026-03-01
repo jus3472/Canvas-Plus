@@ -1,0 +1,23 @@
+[
+  {
+    "id": "t1",
+    "title": "Group project pairing",
+    "course": "SP26 CS 2336",
+    "lastMessage": "Can we meet before lab to divide tasks?",
+    "updatedAt": "2026-02-24T10:15:00"
+  },
+  {
+    "id": "t2",
+    "title": "Office hours follow-up",
+    "course": "SP26 MATH 2414",
+    "lastMessage": "Attached my corrected work for problem 7.",
+    "updatedAt": "2026-02-23T18:40:00"
+  },
+  {
+    "id": "t3",
+    "title": "Essay feedback clarifications",
+    "course": "SP26 ENGL",
+    "lastMessage": "Thanks for the notes—will revise intro.",
+    "updatedAt": "2026-02-22T09:05:00"
+  }
+]

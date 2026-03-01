@@ -7,24 +7,23 @@ function ProgressBar({ value }) {
   );
 }
 
-export default function CourseGrid({ courses }) {
+export default function CourseGrid({ courses, onSelectCourse }) {
   return (
     <section className="panel">
-      <h2 className="panelTitle">Courses</h2>
-
+      <div className="panelHeader">
+        <h2 className="panelTitle">Courses</h2>
+        <span className="panelHint">This week</span>
+      </div>
       <div className="courseGrid">
         {courses.map((c) => (
-          <a
+          <button
+            type="button"
             key={c.id}
             className="courseCard"
-            href="#"
-            onClick={(e) => {
-              e.preventDefault();
-              // later: route to course page
-              alert(`Navigate to course: ${c.name}`);
-            }}
+            onClick={() => onSelectCourse?.(c.id)}
           >
             <div className="courseName">{c.name}</div>
+            <div className="muted">{c.code}</div>
             <div className="muted">{c.professor}</div>
             <div className="muted">{c.semester}</div>
 
@@ -34,7 +33,7 @@ export default function CourseGrid({ courses }) {
             </div>
 
             <ProgressBar value={c.completion} />
-          </a>
+          </button>
         ))}
       </div>
     </section>
