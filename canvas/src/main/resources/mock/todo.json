@@ -1,0 +1,38 @@
+[
+  {
+    "id": "quiz4",
+    "courseId": 1,
+    "title": "Quiz 4",
+    "courseCode": "SP26 PHILOS101 (001)",
+    "points": "10 Points",
+    "dueAt": "2026-02-25T23:00:00",
+    "status": "upcoming"
+  },
+  {
+    "id": "weekly-post",
+    "courseId": 2,
+    "title": "Weekly Post 7",
+    "courseCode": "SP26 ENGL (001)",
+    "points": "5 Points",
+    "dueAt": "2026-02-27T12:00:00",
+    "status": "upcoming"
+  },
+  {
+    "id": "project-check",
+    "courseId": 1,
+    "title": "Project Check-in",
+    "courseCode": "SP26 CS 2336 (001)",
+    "points": "20 Points",
+    "dueAt": "2026-02-24T23:59:00",
+    "status": "upcoming"
+  },
+  {
+    "id": "hw5",
+    "courseId": 2,
+    "title": "Homework 5: Integration Practice",
+    "courseCode": "SP26 MATH 2414 (002)",
+    "points": "15 Points",
+    "dueAt": "2026-02-23T17:00:00",
+    "status": "overdue"
+  }
+]
