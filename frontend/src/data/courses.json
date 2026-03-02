@@ -6,6 +6,7 @@
     "professor": "Dr. Nguyen",
     "semester": "Spring 2026",
     "gpa": 3.7,
+    "grade": 94.2,
     "completion": 0.62
   },
   {
@@ -15,6 +16,7 @@
     "professor": "Prof. Patel",
     "semester": "Spring 2026",
     "gpa": 3.2,
+     "grade": 91.6,
     "completion": 0.48
   },
   {
@@ -24,6 +26,7 @@
     "professor": "Dr. Alvarez",
     "semester": "Spring 2026",
     "gpa": 3.9,
+     "grade": 97.1,
     "completion": 0.71
   }
 ]

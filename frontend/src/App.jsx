@@ -11,12 +11,14 @@ import courses from "./data/courses.json";
 import todos from "./data/todos.json";
 import feedback from "./data/feedback.json";
 import exams from "./data/exams.json";
+import ClassesPage from "./pages/Classes.jsx";
 
 const navLinks = [
   { to: "/dashboard", label: "Dashboard", icon: "🏠" },
+  { to: "/classes", label: "Classes", icon: "📚" },
   { to: "/calendar", label: "Calendar", icon: "🗓️" },
   { to: "/inbox", label: "Inbox", icon: "💬" },
-  { to: "/preferences", label: "Preferences", icon: "⚙️" },
+  { to: "/preferences", label: "Preferences", icon: "⚙️" }
 ];
 
 function NotFound() {
@@ -63,6 +65,7 @@ function AppShell() {
           <Route path="/preferences" element={<PreferencesPage />} />
           <Route path="/courses/:courseId" element={<CourseRoute />} />
           <Route path="*" element={<NotFound />} />
+	  <Route path="/classes" element={<ClassesPage courses={courses} todos={todos} exams={exams} />} />
         </Routes>
       </main>
     </div>
