@@ -1,3 +1,14 @@
+/**
+ * pages/Preferences.jsx — User accessibility and notification settings
+ *
+ * Current preference keys:
+ *  - warmTheme       Toggle warm accent colors (UI-only, not wired to CSS vars yet)
+ *  - dyslexiaFont    Switch to an open-dyslexic-friendly font stack
+ *  - colorBlindMode  Remap semantic colors to a deuteranopia-safe palette
+ *  - weeklyDigest    Opt in/out of Monday summary emails
+ *
+ */
+
 import { useState } from "react";
 
 export default function PreferencesPage() {
@@ -8,10 +19,14 @@ export default function PreferencesPage() {
     weeklyDigest: true,
   });
 
+
+   // immutably flips a single boolean preference by key.
   const toggle = (key) => setPrefs((p) => ({ ...p, [key]: !p[key] }));
 
   return (
     <div className="panelStack">
+
+      {/* Hero */}
       <section className="panel heroPanel">
         <h2 className="panelTitle">Preferences</h2>
         <p className="muted">
@@ -20,6 +35,7 @@ export default function PreferencesPage() {
         </p>
       </section>
 
+      {/* Accessibility */}
       <section className="panel">
         <h3 className="panelTitle">Accessibility</h3>
         <div className="prefRow">
@@ -46,6 +62,7 @@ export default function PreferencesPage() {
         </div>
       </section>
 
+      {/* Notifications */}
       <section className="panel">
         <h3 className="panelTitle">Notifications</h3>
         <div className="prefRow">

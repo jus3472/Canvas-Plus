@@ -1,3 +1,11 @@
+/**
+ * App.jsx - root application component
+ * 
+ * Defines all client-side routes via React Router v6.
+ * Loads mock data from /data/*.json and passes it down as props.
+ * Houses the AppShell layout (Header + routed <main>)
+ */
+
 import { useMemo } from "react";
 import { Routes, Route, Navigate, useNavigate, useParams } from "react-router-dom";
 import Header from "./components/Header.jsx";
@@ -7,10 +15,13 @@ import CalendarPage from "./pages/Calendar.jsx";
 import InboxPage from "./pages/Inbox.jsx";
 import PreferencesPage from "./pages/Preferences.jsx";
 import CoursePage from "./pages/Course.jsx";
+
+// Mock data
 import courses from "./data/courses.json";
 import todos from "./data/todos.json";
 import feedback from "./data/feedback.json";
 
+// single source for header nav links
 const navLinks = [
   { to: "/dashboard", label: "Dashboard", icon: "🏠" },
   { to: "/calendar", label: "Calendar", icon: "🗓️" },
@@ -18,6 +29,7 @@ const navLinks = [
   { to: "/preferences", label: "Preferences", icon: "⚙️" },
 ];
 
+// 404 fallback
 function NotFound() {
   return (
     <section className="panel heroPanel">
@@ -27,12 +39,20 @@ function NotFound() {
   );
 }
 
+/**
+ * CourseRoute - resolves the :courseId URL param to a course object
+ */
 function CourseRoute() {
   const { courseId } = useParams();
+  // find matching course
   const course = useMemo(() => courses.find((c) => String(c.id) === courseId), [courseId]);
   return <CoursePage course={course} todos={todos} />;
 }
 
+/**
+ * AppShell - top-level layout wrapper
+ * @returns 
+ */
 function AppShell() {
   const navigate = useNavigate();
   const goToCourse = (id) => navigate(`/courses/${id}`);
@@ -44,6 +64,7 @@ function AppShell() {
 
       <main className="page">
         <Routes>
+          {/* Default redirect from "/" -> "/dashboard" */}
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route
             path="/dashboard"
@@ -56,9 +77,12 @@ function AppShell() {
               />
             }
           />
+          {/* Calendar receieves a pre-build MiniCalendar so layour can be controlled at this level*/}
           <Route path="/calendar" element={<CalendarPage todos={todos} calendarComponent={calendar} />} />
           <Route path="/inbox" element={<InboxPage />} />
           <Route path="/preferences" element={<PreferencesPage />} />
+          
+          {/* Dynamic course detail route - :courseId matched in CourseRoute*/}
           <Route path="/courses/:courseId" element={<CourseRoute />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
