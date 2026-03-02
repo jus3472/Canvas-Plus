@@ -535,3 +535,67 @@ a {
     grid-template-columns: 32px 1fr;
   }
 }
+
+.classesGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.classCard {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: var(--shadow);
+}
+
+.classCardTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.classGrade {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #111;
+}
+
+.classUpcomingList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  display: grid;
+  gap: 8px;
+}
+
+.classUpcomingItem {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.9rem;
+}
+
+.classUpcomingIcon {
+  font-size: 0.95rem;
+}
+
+.classUpcomingTitle {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.classUpcomingDate {
+  color: var(--muted);
+  font-size: 0.82rem;
+  white-space: nowrap;
+}

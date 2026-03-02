@@ -1,0 +1,21 @@
+[
+  {
+    "id": "exam1",
+    "name": "Midterm Exam",
+    "course": "SP26 CS 2336 (001)",
+    "date": "2026-03-10T10:00:00"
+  },
+  {
+    "id": "exam2",
+    "name": "Unit 2 Exam",
+    "course": "SP26 MATH 2414 (002)",
+    "date": "2026-03-13T14:00:00"
+  },
+  {
+    "id": "exam3",
+    "name": "Midterm",
+    "course": "SP26 HIST 1302 (001)",
+    "date": "2026-03-18T09:00:00"
+  }
+]
+

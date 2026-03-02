@@ -20,13 +20,16 @@ import CoursePage from "./pages/Course.jsx";
 import courses from "./data/courses.json";
 import todos from "./data/todos.json";
 import feedback from "./data/feedback.json";
+import exams from "./data/exams.json";
+import ClassesPage from "./pages/Classes.jsx";
 
 // single source for header nav links
 const navLinks = [
   { to: "/dashboard", label: "Dashboard", icon: "🏠" },
+  { to: "/classes", label: "Classes", icon: "📚" },
   { to: "/calendar", label: "Calendar", icon: "🗓️" },
   { to: "/inbox", label: "Inbox", icon: "💬" },
-  { to: "/preferences", label: "Preferences", icon: "⚙️" },
+  { to: "/preferences", label: "Preferences", icon: "⚙️" }
 ];
 
 // 404 fallback
@@ -74,6 +77,7 @@ function AppShell() {
                 todos={todos}
                 feedback={feedback}
                 onSelectCourse={goToCourse}
+		exams={exams}
               />
             }
           />
@@ -85,6 +89,7 @@ function AppShell() {
           {/* Dynamic course detail route - :courseId matched in CourseRoute*/}
           <Route path="/courses/:courseId" element={<CourseRoute />} />
           <Route path="*" element={<NotFound />} />
+	  <Route path="/classes" element={<ClassesPage courses={courses} todos={todos} exams={exams} />} />
         </Routes>
       </main>
     </div>
