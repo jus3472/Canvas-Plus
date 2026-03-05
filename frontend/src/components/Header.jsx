@@ -3,7 +3,7 @@
  *
  * Props:
  *  - studentName  {string}  Displayed next to the page title 
- *  - routes       {Array}   Nav link config: [{ to, label, icon }]
+ *  - routes       {Array}   Nav link config: [{ to, label, icon, showInNav? }]
  *
  * Layout (3-column CSS grid):
  *  [logo + title]  |  [nav links]  |  [icon buttons]
@@ -21,12 +21,15 @@ export default function Header({ studentName, routes }) {
   const navigate = useNavigate();
 
   // Match the current path to a route label for the dynamic page title
-  const activeRoute = routes.find(r => location.pathname.startsWith(r.to));
+  // NOTE: routes may include items hidden from the center nav (showInNav: false)
+  const activeRoute = routes.find((r) => location.pathname.startsWith(r.to));
   const pageTitle = activeRoute?.label ?? "Dashboard";
+
+  // Only show tabs that are intended for the center navigation
+  const navRoutes = routes.filter((r) => r.showInNav !== false);
 
   return (
     <header className="header">
-
       {/* ── Left: logo + dynamic page title ── */}
       <div className="headerLeft">
         <img className="logo" src={logo} alt="Canvas" />
@@ -35,7 +38,7 @@ export default function Header({ studentName, routes }) {
           <div className="titleRow">
             {/* Title updates automatically as the user navigates */}
             <h1 className="pageTitle">{pageTitle}</h1>
-            
+
             <span className="studentName">{studentName}</span>
           </div>
         </div>
@@ -43,7 +46,7 @@ export default function Header({ studentName, routes }) {
 
       {/* Center: primary navigation */}
       <nav className="nav">
-        {routes.map((r) => (
+        {navRoutes.map((r) => (
           <NavLink
             key={r.to}
             to={r.to}
@@ -51,7 +54,6 @@ export default function Header({ studentName, routes }) {
               ["navLink", isActive ? "active" : ""].filter(Boolean).join(" ")
             }
           >
-
             <span className="navIcon" aria-hidden>
               {r.icon}
             </span>
@@ -62,7 +64,17 @@ export default function Header({ studentName, routes }) {
 
       {/* Right: utility icon buttons */}
       <div className="headerRight">
-        {/* Navigates to the Inbox page */}
+        {/* Preferences icon (new) */}
+        <button
+          className="iconBtn"
+          aria-label="Preferences"
+          title="Preferences"
+          onClick={() => navigate("/preferences")}
+        >
+          ⚙️
+        </button>
+
+        {/* Inbox icon (only entry point; tab removed from center nav) */}
         <button
           className="iconBtn"
           aria-label="Inbox"
@@ -72,17 +84,16 @@ export default function Header({ studentName, routes }) {
           💬
         </button>
 
-        {/* Navigates to Preferences (swap for /profile when that page exists) */}
+        {/* Profile icon (kept for future profile page; currently no-op) */}
         <button
           className="iconBtn"
-          aria-label="Profile"
-          title="Profile"
-          onClick={() => navigate("/preferences")}
+          aria-label="Profile (Coming soon)"
+          title="Profile (Coming soon)"
+          onClick={() => {}}
         >
           👤
         </button>
       </div>
-
     </header>
   );
 }

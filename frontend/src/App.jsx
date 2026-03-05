@@ -23,13 +23,17 @@ import feedback from "./data/feedback.json";
 import exams from "./data/exams.json";
 import ClassesPage from "./pages/Classes.jsx";
 
-// single source for header nav links
+// single source for header nav links + page title mapping
+// Inbox + Preferences remain here for page-title detection,
+// but are hidden from the center nav via `showInNav: false`.
 const navLinks = [
-  { to: "/dashboard", label: "Dashboard", icon: "🏠" },
-  { to: "/classes", label: "Classes", icon: "📚" },
-  { to: "/calendar", label: "Calendar", icon: "🗓️" },
-  { to: "/inbox", label: "Inbox", icon: "💬" },
-  { to: "/preferences", label: "Preferences", icon: "⚙️" }
+  { to: "/dashboard", label: "Dashboard", icon: "🏠", showInNav: true },
+  { to: "/classes", label: "Classes", icon: "📚", showInNav: true },
+  { to: "/calendar", label: "Calendar", icon: "🗓️", showInNav: true },
+
+  // Hidden from top-middle tabs; accessible via header icon buttons (top-right)
+  { to: "/preferences", label: "Preferences", icon: "⚙️", showInNav: false },
+  { to: "/inbox", label: "Inbox", icon: "💬", showInNav: false },
 ];
 
 // 404 fallback
@@ -77,19 +81,25 @@ function AppShell() {
                 todos={todos}
                 feedback={feedback}
                 onSelectCourse={goToCourse}
-		exams={exams}
+                exams={exams}
               />
             }
           />
           {/* Calendar receieves a pre-build MiniCalendar so layour can be controlled at this level*/}
-          <Route path="/calendar" element={<CalendarPage todos={todos} calendarComponent={calendar} />} />
+          <Route
+            path="/calendar"
+            element={<CalendarPage todos={todos} calendarComponent={calendar} />}
+          />
           <Route path="/inbox" element={<InboxPage />} />
           <Route path="/preferences" element={<PreferencesPage />} />
-          
+
           {/* Dynamic course detail route - :courseId matched in CourseRoute*/}
           <Route path="/courses/:courseId" element={<CourseRoute />} />
           <Route path="*" element={<NotFound />} />
-	  <Route path="/classes" element={<ClassesPage courses={courses} todos={todos} exams={exams} />} />
+          <Route
+            path="/classes"
+            element={<ClassesPage courses={courses} todos={todos} exams={exams} />}
+          />
         </Routes>
       </main>
     </div>
