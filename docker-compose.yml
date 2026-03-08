@@ -10,7 +10,7 @@ services:
     volumes:
       - canvasdb:/var/lib/mysql
       - ./db/init.sql:/docker-entrypoint-initdb.d/01_init.sql
-      - ./db/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql
+      - ./db/mockdata.sql:/docker-entrypoint-initdb.d/02_mockdata.sql
     ports:
       - "3306:3306"
 

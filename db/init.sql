@@ -1,17 +1,11 @@
 -- ============================================================
 -- CanvasPlus Database Schema
--- init.sql — runs automatically on first Docker container start
--- Trimmed to only what the current pages and components actually use
 -- ============================================================
 
 CREATE DATABASE IF NOT EXISTS CanvasPlus;
 USE CanvasPlus;
 
--- ============================================================
 -- USERS
--- Used by: Header.jsx (studentName), Course.jsx (professor),
---          FeedbackPanel.jsx (grader), Inbox.jsx (sender)
--- ============================================================
 CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     first_name VARCHAR(100) NOT NULL,
@@ -23,11 +17,7 @@ CREATE TABLE IF NOT EXISTS users (
     updated_at TIMESTAMP DEFAULT NOW() ON UPDATE NOW()
     );
 
--- ============================================================
 -- USER PREFERENCES
--- Used by: Preferences.jsx
--- Toggles: accent_theme, warm_theme, dark_theme, dyslexia_font, high_contrast_ui
--- ============================================================
 CREATE TABLE IF NOT EXISTS user_preferences (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
@@ -40,11 +30,7 @@ CREATE TABLE IF NOT EXISTS user_preferences (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
 
--- ============================================================
 -- NOTIFICATION PREFERENCES
--- Used by: Preferences.jsx
--- Toggles: weekly_digest
--- ============================================================
 CREATE TABLE IF NOT EXISTS notification_preferences (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
@@ -53,12 +39,7 @@ CREATE TABLE IF NOT EXISTS notification_preferences (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
 
--- ============================================================
 -- COURSES
--- Used by: CourseGrid.jsx (name, code, professor, semester, gpa, completion)
---          Course.jsx (name, code, professor, semester)
---          Classes.jsx (name, professor, grade)
--- ============================================================
 CREATE TABLE IF NOT EXISTS courses (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
@@ -71,11 +52,7 @@ CREATE TABLE IF NOT EXISTS courses (
     updated_at TIMESTAMP DEFAULT NOW() ON UPDATE NOW()
     );
 
--- ============================================================
 -- ENROLLMENTS
--- Used by: CourseGrid.jsx and Course.jsx to resolve professor name,
---          and to scope assignments per student
--- ============================================================
 CREATE TABLE IF NOT EXISTS enrollments (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
@@ -87,15 +64,7 @@ CREATE TABLE IF NOT EXISTS enrollments (
     UNIQUE KEY unique_enrollment (user_id, course_id)
     );
 
--- ============================================================
 -- ASSIGNMENTS
--- Used by: TodoPanel.jsx (title, courseCode, dueAt, points, icon, status)
---          ExamsPanel.jsx (name, course, date — filtered by assignment_type='exam')
---          MiniCalendar.jsx (dueAt grouping)
---          Calendar.jsx (dueAt agenda)
---          Course.jsx (open items list)
---          Classes.jsx (upcoming items per course)
--- ============================================================
 CREATE TABLE IF NOT EXISTS assignments (
     id INT AUTO_INCREMENT PRIMARY KEY,
     course_id INT NOT NULL,
@@ -110,12 +79,7 @@ CREATE TABLE IF NOT EXISTS assignments (
     FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE
     );
 
--- ============================================================
 -- SUBMISSIONS
--- Used by: FeedbackPanel.jsx (grader_comment, score, grade, updated_at)
---          TodoPanel.jsx — absence of a submission row = todo item
---          CourseGrid.jsx — score/points_possible used to compute gpa + completion
--- ============================================================
 CREATE TABLE IF NOT EXISTS submissions (
     id INT AUTO_INCREMENT PRIMARY KEY,
     assignment_id INT NOT NULL,
@@ -134,11 +98,7 @@ CREATE TABLE IF NOT EXISTS submissions (
     FOREIGN KEY (grader_id) REFERENCES users(id) ON DELETE SET NULL
     );
 
--- ============================================================
 -- DISCUSSIONS
--- Used by: Inbox.jsx (title, course, lastMessage preview, posted_at)
--- Note: parent_reply_id removed — threaded replies are Sprint 2
--- ============================================================
 CREATE TABLE IF NOT EXISTS discussions (
     id INT AUTO_INCREMENT PRIMARY KEY,
     course_id INT NOT NULL,
@@ -161,10 +121,7 @@ CREATE TABLE IF NOT EXISTS discussion_replies (
     FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE CASCADE
     );
 
--- ============================================================
 -- CONVERSATIONS & MESSAGES
--- Used by: Inbox.jsx (subject, lastMessage, updatedAt, is_read)
--- ============================================================
 CREATE TABLE IF NOT EXISTS conversations (
     id INT AUTO_INCREMENT PRIMARY KEY,
     subject VARCHAR(255),

@@ -1,15 +1,10 @@
 -- ============================================================
 -- CanvasPlus Mock Seed Data
--- seed.sql — realistic development/testing data
 -- ============================================================
 
 USE CanvasPlus;
 
--- ============================================================
 -- USERS
--- 1 = Admin, 2 = Teacher (CS + Web), 3 = Teacher (DB + Math)
--- 4-8 = Students
--- ============================================================
 INSERT INTO users (id, first_name, last_name, email, password_hash, role) VALUES
                                                                               (1, 'Alice',    'Morgan',  'alice.morgan@canvas.com',   'hashed_pw_1', 'admin'),
                                                                               (2, 'James',    'Hartley', 'james.hartley@canvas.com',  'hashed_pw_2', 'teacher'),
@@ -20,9 +15,7 @@ INSERT INTO users (id, first_name, last_name, email, password_hash, role) VALUES
                                                                               (7, 'Priya',    'Nair',    'priya.nair@canvas.com',     'hashed_pw_7', 'student'),
                                                                               (8, 'Carlos',   'Mendez',  'carlos.mendez@canvas.com',  'hashed_pw_8', 'student');
 
--- ============================================================
--- USER PREFERENCES (one row per user, all default to false)
--- ============================================================
+-- USER PREFERENCES
 INSERT INTO user_preferences (user_id, dark_theme, warm_theme, dyslexia_font, color_blind_mode) VALUES
                                                                                         (1, FALSE, FALSE, FALSE),
                                                                                         (2, FALSE, FALSE, FALSE),
@@ -33,9 +26,7 @@ INSERT INTO user_preferences (user_id, dark_theme, warm_theme, dyslexia_font, co
                                                                                         (7, FALSE, TRUE,  FALSE),
                                                                                         (8, FALSE, FALSE, TRUE);
 
--- ============================================================
--- NOTIFICATION PREFERENCES (one row per user)
--- ============================================================
+-- NOTIFICATION PREFERENCES
 INSERT INTO notification_preferences (user_id, weekly_digest) VALUES
                                                                   (1, TRUE),
                                                                   (2, TRUE),
@@ -46,18 +37,14 @@ INSERT INTO notification_preferences (user_id, weekly_digest) VALUES
                                                                   (7, TRUE),
                                                                   (8, FALSE);
 
--- ============================================================
 -- COURSES
--- ============================================================
 INSERT INTO courses (id, name, course_code, semester, start_date, end_date, status) VALUES
                                                                                         (1, 'Introduction to Computer Science', 'CS101',   'Fall 2025', '2025-09-01', '2025-12-15', 'active'),
                                                                                         (2, 'Web Development Fundamentals',     'WEB202',  'Fall 2025', '2025-09-01', '2025-12-15', 'active'),
                                                                                         (3, 'Database Design',                  'DB301',   'Fall 2025', '2025-09-01', '2025-12-15', 'active'),
                                                                                         (4, 'Discrete Mathematics',             'MATH150', 'Fall 2025', '2025-09-01', '2025-12-15', 'active');
 
--- ============================================================
 -- ENROLLMENTS
--- ============================================================
 INSERT INTO enrollments (user_id, course_id, role) VALUES
                                                        -- Teachers
                                                        (2, 1, 'teacher'), (2, 2, 'teacher'),
@@ -73,11 +60,7 @@ INSERT INTO enrollments (user_id, course_id, role) VALUES
                                                        -- Carlos: CS101, WEB202, DB301
                                                        (8, 1, 'student'), (8, 2, 'student'), (8, 3, 'student');
 
--- ============================================================
 -- ASSIGNMENTS
--- Columns: id, course_id, title, points_possible, due_at,
---          is_published, assignment_type, icon
--- ============================================================
 INSERT INTO assignments (id, course_id, title, points_possible, due_at, is_published, assignment_type, icon) VALUES
                                                                                                                  -- CS101
                                                                                                                  (1,  1, 'Syllabus Acknowledgement',   10,  '2025-09-05 23:59:00', TRUE, 'assignment', '📋'),
@@ -107,11 +90,7 @@ INSERT INTO assignments (id, course_id, title, points_possible, due_at, is_publi
                                                                                                                  (19, 4, 'Set Theory Problem Set',     75,  '2025-09-26 23:59:00', TRUE, 'assignment', '📐'),
                                                                                                                  (20, 4, 'MATH150 Midterm',            150, '2025-10-09 13:00:00', TRUE, 'exam',       '🧪');
 
--- ============================================================
 -- SUBMISSIONS
--- Columns: assignment_id, user_id, score, grade,
---          submitted_at, graded_at, late, grader_id, grader_comment
--- ============================================================
 INSERT INTO submissions (assignment_id, user_id, score, grade, submitted_at, graded_at, late, grader_id, grader_comment) VALUES
                                                                                                                              -- Ethan (user 4) — CS101
                                                                                                                              (1, 4, 10,  '100%', '2025-09-04 14:00:00', '2025-09-05 09:00:00', FALSE, 2, 'Great, thanks!'),
@@ -163,9 +142,7 @@ INSERT INTO submissions (assignment_id, user_id, score, grade, submitted_at, gra
                                                                                                                              (12, 8, 88, 'B+',   '2025-09-09 14:00:00', '2025-09-11 10:00:00', FALSE, 3, 'Solid diagram.'),
                                                                                                                              (13, 8, 92, 'A-',   '2025-09-18 16:00:00', '2025-09-20 09:00:00', FALSE, 3, 'Nice clean queries.');
 
--- ============================================================
 -- DISCUSSIONS
--- ============================================================
 INSERT INTO discussions (id, course_id, author_id, title, body, is_announcement) VALUES
                                                                                      (1, 1, 2, 'Welcome to CS101!',
                                                                                       'Welcome everyone! Please introduce yourself.', FALSE),
@@ -191,9 +168,7 @@ INSERT INTO discussion_replies (discussion_id, author_id, body) VALUES
                                                                     (5, 4, 'Really enjoying this course so far, Dr. Reyes!'),
                                                                     (5, 8, 'The ER diagram assignment was challenging but helpful.');
 
--- ============================================================
 -- CONVERSATIONS & MESSAGES
--- ============================================================
 INSERT INTO conversations (id, subject) VALUES
                                             (1, 'Question about Hello World Lab'),
                                             (2, 'Midterm grade concern'),
