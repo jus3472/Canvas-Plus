@@ -1,13 +1,45 @@
 @import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap");
 
+/* ==========================================================================
+   styles.css — Spacing + sizing cleanup (minimalistic, no new color)
+   - Improve rhythm: consistent padding, gaps, and typography scale
+   - Improve layout: cleaner header, page width, and panel density
+   - Improve hit targets: nav + icon buttons + cards
+   ========================================================================== */
+
 :root {
   font-family: "Manrope", "Segoe UI", sans-serif;
   color: #111;
   background: #f4f5f7;
+
+  /* existing tokens */
   --panel: #ffffff;
   --border: #e6e7eb;
   --shadow: 0 10px 26px rgba(17, 24, 39, 0.06);
   --muted: #60626b;
+
+  /* spacing + sizing tokens (new, neutral) */
+  --page-max: 1220px;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-7: 32px;
+  --s-8: 40px;
+
+  --r-1: 10px;
+  --r-2: 12px;
+  --r-3: 14px;
+  --r-4: 16px;
+
+  --text-xs: 0.8rem;
+  --text-sm: 0.9rem;
+  --text-base: 1rem;
+  --text-lg: 1.1rem;
+  --text-xl: 1.25rem;
 }
 
 *,
@@ -20,6 +52,8 @@ body {
   margin: 0;
   background: #f4f5f7;
   color: #111;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 a {
@@ -31,76 +65,94 @@ a {
   min-height: 100vh;
 }
 
+/* slightly wider + cleaner padding rhythm */
 .page {
-  max-width: 1200px;
+  max-width: var(--page-max);
   margin: 0 auto;
-  padding: 18px 18px 60px;
+  padding: var(--s-6) var(--s-6) 64px;
 }
 
+/* ----- Header ----- */
 .header {
-  background: #f8f8fa;
+  background: rgba(248, 248, 250, 0.92);
   border-bottom: 1px solid var(--border);
-  padding: 14px 22px;
+  padding: var(--s-4) var(--s-6);
+
   display: grid;
   grid-template-columns: auto 1fr auto;
-  gap: 16px;
+  gap: var(--s-5);
   align-items: center;
+
   position: sticky;
   top: 0;
   z-index: 2;
+
+  /* subtle polish, still minimal */
+  backdrop-filter: blur(10px);
 }
 
 .headerLeft {
   display: flex;
-  gap: 12px;
+  gap: var(--s-3);
   align-items: center;
+  min-width: 220px;
 }
 
 .logo {
-  height: 58px;
+  /* larger logo */
+  height: 60px;
   width: auto;
 }
 
 .eyebrow {
-  font-size: 0.85rem;
+  font-size: var(--text-xs);
   color: var(--muted);
 }
 
 .titleRow {
   display: flex;
-  gap: 8px;
+  gap: var(--s-2);
   align-items: baseline;
 }
 
 .pageTitle {
-  margin: 4px 0;
-  font-size: 1.2rem;
+  margin: 2px 0;
+  font-size: var(--text-xl);
+  letter-spacing: -0.01em;
 }
 
 .studentName {
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: var(--text-sm);
 }
 
+/* nav: more pill-like + better spacing */
 .nav {
   display: inline-flex;
   justify-content: center;
-  gap: 8px;
+  gap: var(--s-2);
   background: #ffffff;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 999px;
   padding: 6px;
   box-shadow: var(--shadow);
 }
 
 .navLink {
-  padding: 8px 12px;
-  border-radius: 10px;
+  padding: 9px 14px;
+  border-radius: 999px;
   display: inline-flex;
-  gap: 6px;
+  gap: 8px;
   align-items: center;
+
   color: var(--muted);
-  transition: background 120ms ease, color 120ms ease;
+  font-size: var(--text-sm);
+  transition: background 120ms ease, color 120ms ease, transform 120ms ease;
+}
+
+.navLink:hover {
+  background: rgba(17, 17, 17, 0.04);
+  transform: translateY(-1px);
 }
 
 .navLink.active {
@@ -114,38 +166,52 @@ a {
 
 .headerRight {
   display: flex;
-  gap: 8px;
+  gap: var(--s-2);
 }
 
+/* icon buttons: consistent size + better click target */
 .iconBtn {
   border: 1px solid var(--border);
   background: #fff;
-  border-radius: 12px;
-  padding: 8px 10px;
+  border-radius: var(--r-2);
+  width: 40px;
+  height: 40px;
   cursor: pointer;
+
+  display: grid;
+  place-items: center;
+
+  transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
 }
 
+.iconBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow);
+}
+
+/* ----- Dashboard layout ----- */
 .dashboardLayout {
   display: grid;
-  grid-template-columns: 1fr 320px;
-  gap: 16px;
+  grid-template-columns: 1fr 340px;
+  gap: var(--s-6);
   align-items: start;
 }
 
 .dashboardColumn {
   display: grid;
-  gap: 16px;
+  gap: var(--s-6);
 }
 
 .dashboardColumn.narrow {
   grid-template-rows: auto 1fr;
 }
 
+/* ----- Panels ----- */
 .panel {
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 14px;
+  border-radius: var(--r-3);
+  padding: var(--s-5);
   box-shadow: var(--shadow);
 }
 
@@ -153,30 +219,33 @@ a {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 6px;
+  gap: var(--s-3);
+  margin-bottom: var(--s-3);
 }
 
 .panelTitle {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--text-lg);
+  letter-spacing: -0.01em;
 }
 
 .panelHint {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--text-xs);
 }
 
 .muted {
   color: var(--muted);
   margin: 4px 0 0 0;
-  line-height: 1.4;
+  line-height: 1.45;
+  font-size: var(--text-sm);
 }
 
+/* ----- Courses ----- */
 .courseGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: var(--s-4);
 }
 
 .courseCard {
@@ -185,33 +254,37 @@ a {
   text-align: left;
   border: 1px solid var(--border);
   background: #fdfdfd;
-  border-radius: 12px;
-  padding: 12px;
+  border-radius: var(--r-2);
+  padding: var(--s-4);
   cursor: pointer;
-  transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+  transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease,
+    background 120ms ease;
 }
 
 .courseCard:hover {
   border-color: #c7c8d0;
   box-shadow: var(--shadow);
   transform: translateY(-1px);
+  background: #fff;
 }
 
 .courseName {
   font-weight: 700;
-  margin-bottom: 4px;
+  margin-bottom: var(--s-2);
 }
 
+/* alignment polish */
 .row {
   display: flex;
   justify-content: space-between;
-  margin-top: 10px;
-  font-size: 0.9rem;
+  align-items: center;
+  margin-top: var(--s-3);
+  font-size: var(--text-sm);
 }
 
 .progress {
-  margin-top: 8px;
-  height: 6px;
+  margin-top: var(--s-3);
+  height: 7px;
   background: #f0f0f0;
   border-radius: 999px;
   overflow: hidden;
@@ -222,16 +295,17 @@ a {
   background: linear-gradient(90deg, #111, #4b5563);
 }
 
+/* ----- To-do ----- */
 .todoPanel .recommendation {
   border: 1px dashed var(--border);
-  border-radius: 12px;
-  padding: 10px;
-  margin-bottom: 10px;
+  border-radius: var(--r-2);
+  padding: var(--s-4);
+  margin-bottom: var(--s-4);
 }
 
 .recommendationTitle {
   font-weight: 700;
-  margin-top: 4px;
+  margin-top: var(--s-2);
 }
 
 .todoList {
@@ -239,17 +313,17 @@ a {
   padding: 0;
   margin: 0;
   display: grid;
-  gap: 10px;
+  gap: var(--s-4);
 }
 
 .todoItem {
   position: relative;
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 10px;
+  border-radius: var(--r-2);
+  padding: var(--s-4);
   display: grid;
   grid-template-columns: 38px 1fr;
-  gap: 10px;
+  gap: var(--s-4);
   align-items: start;
 }
 
@@ -258,14 +332,20 @@ a {
 }
 
 .todoIcon {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   background: #f4f4f6;
   border-radius: 10px;
   font-size: 1.05rem;
+}
+
+/* Prevent the absolute-positioned badge from overlapping todo text */
+.todoCopy {
+  padding-right: 72px;
+  /* reserve space for the "Overdue" pill */
 }
 
 .todoCopy .todoTitle {
@@ -275,6 +355,7 @@ a {
 .todoMeta {
   font-size: 0.88rem;
   color: var(--muted);
+  line-height: 1.35;
 }
 
 .todoMeta.subtle {
@@ -283,8 +364,8 @@ a {
 
 .badge {
   position: absolute;
-  right: 10px;
-  top: 10px;
+  right: var(--s-4);
+  top: var(--s-4);
   font-size: 0.75rem;
   padding: 3px 8px;
   border-radius: 999px;
@@ -292,20 +373,29 @@ a {
   background: #fff5f5;
 }
 
+/* ----- Mini calendar ----- */
 .calendarStrip {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: var(--s-3);
+  margin-bottom: var(--s-4);
 }
 
 .dayBtn {
   border: 1px solid var(--border);
   background: #fff;
-  border-radius: 12px;
-  padding: 8px;
+  border-radius: var(--r-2);
+  padding: var(--s-3);
   cursor: pointer;
   text-align: left;
+
+  min-height: 70px;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.dayBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow);
 }
 
 .dayBtn.selected {
@@ -313,7 +403,7 @@ a {
 }
 
 .dayTop {
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
   color: var(--muted);
 }
 
@@ -324,7 +414,7 @@ a {
 }
 
 .dots {
-  margin-top: 6px;
+  margin-top: var(--s-2);
 }
 
 .dot {
@@ -343,11 +433,11 @@ a {
 
 .dayDetails {
   border-top: 1px solid var(--border);
-  padding-top: 10px;
+  padding-top: var(--s-4);
 }
 
 .dayList {
-  margin: 8px 0 0 18px;
+  margin: var(--s-3) 0 0 18px;
   padding: 0;
   list-style: disc;
 }
@@ -357,29 +447,32 @@ a {
 }
 
 .emptyState {
-  margin-top: 6px;
+  margin-top: var(--s-3);
   color: var(--muted);
+  font-size: var(--text-sm);
 }
 
+/* ----- Feedback / Exams ----- */
 .feedbackList {
   list-style: none;
   padding: 0;
   margin: 0;
   display: grid;
-  gap: 10px;
+  gap: var(--s-4);
 }
 
 .feedbackItem {
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 10px;
+  border-radius: var(--r-2);
+  padding: var(--s-4);
   background: #fafafa;
 }
 
 .feedbackTop {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
+  align-items: baseline;
+  gap: var(--s-3);
 }
 
 .feedbackTitle {
@@ -388,48 +481,50 @@ a {
 
 .feedbackDate {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--text-xs);
 }
 
 .feedbackMeta {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
 }
 
 .feedbackDetail {
-  margin-top: 4px;
+  margin-top: var(--s-2);
+  line-height: 1.4;
 }
 
 .panelStack {
   display: grid;
-  gap: 14px;
+  gap: var(--s-5);
 }
 
 .heroPanel {
   background: linear-gradient(120deg, #ffffff, #f5f6fa);
 }
 
+/* ----- Agenda list (Calendar page + Course page) ----- */
 .agendaList {
   list-style: none;
   padding: 0;
   margin: 0;
   display: grid;
-  gap: 10px;
+  gap: var(--s-4);
 }
 
 .agendaRow {
   display: grid;
   grid-template-columns: 38px 1fr auto;
-  gap: 10px;
+  gap: var(--s-4);
   align-items: center;
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 10px;
+  border-radius: var(--r-2);
+  padding: var(--s-4);
 }
 
 .agendaIcon {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -444,9 +539,11 @@ a {
 
 .agendaMeta {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
+  line-height: 1.35;
 }
 
+/* ----- Buttons / Inbox ----- */
 .ghostBtn {
   border: 1px solid var(--border);
   background: #fff;
@@ -460,13 +557,13 @@ a {
   padding: 0;
   margin: 0;
   display: grid;
-  gap: 10px;
+  gap: var(--s-4);
 }
 
 .threadItem {
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 10px;
+  border-radius: var(--r-2);
+  padding: var(--s-4);
   background: #fafafa;
 }
 
@@ -476,18 +573,20 @@ a {
 
 .threadMeta {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
 }
 
 .threadPreview {
-  margin-top: 4px;
+  margin-top: var(--s-2);
+  line-height: 1.4;
 }
 
+/* ----- Preferences ----- */
 .prefRow {
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 10px;
-  margin-bottom: 10px;
+  border-radius: var(--r-2);
+  padding: var(--s-4);
+  margin-bottom: var(--s-4);
   background: #fafafa;
 }
 
@@ -498,10 +597,12 @@ a {
   align-items: center;
 }
 
+/* ----- Responsive ----- */
 @media (max-width: 1024px) {
   .header {
     grid-template-columns: 1fr;
     align-items: start;
+    padding: var(--s-4) var(--s-4);
   }
 
   .nav {
@@ -523,7 +624,7 @@ a {
 
 @media (max-width: 720px) {
   .page {
-    padding: 14px;
+    padding: var(--s-4);
   }
 
   .nav {
@@ -536,18 +637,19 @@ a {
   }
 }
 
+/* ----- Classes page ----- */
 .classesGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 16px;
+  gap: var(--s-6);
   align-items: start;
 }
 
 .classCard {
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 14px;
+  border-radius: var(--r-3);
+  padding: var(--s-5);
   box-shadow: var(--shadow);
 }
 
@@ -555,7 +657,7 @@ a {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 12px;
+  margin-bottom: var(--s-4);
 }
 
 .classGrade {
@@ -570,17 +672,17 @@ a {
   padding: 0;
   margin: 0;
   border-top: 1px solid var(--border);
-  padding-top: 10px;
+  padding-top: var(--s-3);
   display: grid;
-  gap: 8px;
+  gap: var(--s-3);
 }
 
 .classUpcomingItem {
   display: grid;
   grid-template-columns: 22px 1fr auto;
-  gap: 6px;
+  gap: var(--s-2);
   align-items: center;
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
 }
 
 .classUpcomingIcon {
