@@ -24,7 +24,7 @@ import exams from "./data/exams.json";
 import ClassesPage from "./pages/Classes.jsx";
 
 // single source for header nav links + page title mapping
-// Inbox + Preferences remain here for page-title detection,
+// NOTE: Inbox + Preferences remain here for page-title detection,
 // but are hidden from the center nav via `showInNav: false`.
 const navLinks = [
   { to: "/dashboard", label: "Dashboard", icon: "🏠", showInNav: true },
@@ -65,9 +65,12 @@ function AppShell() {
   const goToCourse = (id) => navigate(`/courses/${id}`);
   const calendar = <MiniCalendar todos={todos} />;
 
+  // Derive a single semester label for the header (matches current mock data)
+  const semester = courses?.[0]?.semester ?? "Spring 2026";
+
   return (
     <div className="app">
-      <Header studentName="Justin Jiang" routes={navLinks} />
+      <Header studentName="Justin Jiang" semester={semester} routes={navLinks} />
 
       <main className="page">
         <Routes>

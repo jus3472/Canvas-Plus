@@ -2,7 +2,8 @@
  * components/Header.jsx — Sticky top navigation bar
  *
  * Props:
- *  - studentName  {string}  Displayed next to the page title 
+ *  - studentName  {string}  Displayed next to the page title
+ *  - semester     {string}  Displayed above the page title (replaces "Landing")
  *  - routes       {Array}   Nav link config: [{ to, label, icon, showInNav? }]
  *
  * Layout (3-column CSS grid):
@@ -16,7 +17,7 @@
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import logo from "../assets/canvas-logo.png";
 
-export default function Header({ studentName, routes }) {
+export default function Header({ studentName, semester, routes }) {
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -30,11 +31,13 @@ export default function Header({ studentName, routes }) {
 
   return (
     <header className="header">
-      {/* ── Left: logo + dynamic page title ── */}
+      {/* ── Left: logo + semester + dynamic page title ── */}
       <div className="headerLeft">
         <img className="logo" src={logo} alt="Canvas" />
         <div>
-          <div className="eyebrow">Landing</div>
+          {/* Replaces the old "Landing" label */}
+          {semester ? <div className="eyebrow">{semester}</div> : null}
+
           <div className="titleRow">
             {/* Title updates automatically as the user navigates */}
             <h1 className="pageTitle">{pageTitle}</h1>
@@ -64,7 +67,7 @@ export default function Header({ studentName, routes }) {
 
       {/* Right: utility icon buttons */}
       <div className="headerRight">
-        {/* Preferences icon (new) */}
+        {/* Preferences icon */}
         <button
           className="iconBtn"
           aria-label="Preferences"
