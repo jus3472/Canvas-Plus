@@ -1,23 +1,120 @@
 [
   {
-    "id": "t1",
-    "title": "Group project pairing",
-    "course": "SP26 CS 2336",
-    "lastMessage": "Can we meet before lab to divide tasks?",
-    "updatedAt": "2026-02-24T10:15:00"
+    "id": "thread-1",
+    "course": "CS 2336 — Computer Science II",
+    "mailbox": "inbox",
+    "unread": true,
+    "participants": ["Dr. Nguyen", "Justin Jiang"],
+    "subject": "Project Check-in follow-up",
+    "updatedAt": "2026-02-24T10:15:00",
+    "messages": [
+      {
+        "id": "m1",
+        "sender": "Dr. Nguyen",
+        "mine": false,
+        "sentAt": "2026-02-24T09:10:00",
+        "body": "Hi Justin — your project check-in looks strong overall. Before lab, tighten the method breakdown and add a short note about your testing plan."
+      },
+      {
+        "id": "m2",
+        "sender": "Justin Jiang",
+        "mine": true,
+        "sentAt": "2026-02-24T09:48:00",
+        "body": "Thanks, I can revise that this morning. I’ll also bring the updated UML diagram to lab."
+      },
+      {
+        "id": "m3",
+        "sender": "Dr. Nguyen",
+        "mine": false,
+        "sentAt": "2026-02-24T10:15:00",
+        "body": "Perfect. Once you upload the revision, I’ll leave a quick note in the assignment comments."
+      }
+    ]
   },
   {
-    "id": "t2",
-    "title": "Office hours follow-up",
-    "course": "SP26 MATH 2414",
-    "lastMessage": "Attached my corrected work for problem 7.",
-    "updatedAt": "2026-02-23T18:40:00"
+    "id": "thread-2",
+    "course": "MATH 2414 — Calculus II",
+    "mailbox": "inbox",
+    "unread": false,
+    "participants": ["Prof. Patel", "Justin Jiang"],
+    "subject": "Office hours follow-up",
+    "updatedAt": "2026-02-23T18:40:00",
+    "messages": [
+      {
+        "id": "m4",
+        "sender": "Justin Jiang",
+        "mine": true,
+        "sentAt": "2026-02-23T17:58:00",
+        "body": "Hi Professor Patel — I attached my corrected work for problem 7 and rewrote the substitution step we discussed."
+      },
+      {
+        "id": "m5",
+        "sender": "Prof. Patel",
+        "mine": false,
+        "sentAt": "2026-02-23T18:40:00",
+        "body": "Looks much better. Your setup is correct now — just slow down when simplifying near the end."
+      }
+    ]
   },
   {
-    "id": "t3",
-    "title": "Essay feedback clarifications",
-    "course": "SP26 ENGL",
-    "lastMessage": "Thanks for the notes—will revise intro.",
-    "updatedAt": "2026-02-22T09:05:00"
+    "id": "thread-3",
+    "course": "HIST 1302 — U.S. History",
+    "mailbox": "inbox",
+    "unread": true,
+    "participants": ["Dr. Alvarez", "Justin Jiang"],
+    "subject": "Essay source approval",
+    "updatedAt": "2026-02-22T09:05:00",
+    "messages": [
+      {
+        "id": "m6",
+        "sender": "Justin Jiang",
+        "mine": true,
+        "sentAt": "2026-02-21T19:20:00",
+        "body": "Would these two newspaper archives work for my essay topic, or should I look for a more academic source to pair with them?"
+      },
+      {
+        "id": "m7",
+        "sender": "Dr. Alvarez",
+        "mine": false,
+        "sentAt": "2026-02-22T09:05:00",
+        "body": "One archive source is fine, but pair it with a peer-reviewed article so your analysis has stronger support."
+      }
+    ]
+  },
+  {
+    "id": "thread-4",
+    "course": "CS 2336 — Computer Science II",
+    "mailbox": "sent",
+    "unread": false,
+    "participants": ["Justin Jiang", "Ariana Flores", "Marcus Lee"],
+    "subject": "Group project pairing",
+    "updatedAt": "2026-02-21T16:10:00",
+    "messages": [
+      {
+        "id": "m8",
+        "sender": "Justin Jiang",
+        "mine": true,
+        "sentAt": "2026-02-21T16:10:00",
+        "body": "Hey team — I put together a rough plan for splitting the project into backend, UI, and testing. We can use that as a starting point in lab."
+      }
+    ]
+  },
+  {
+    "id": "thread-5",
+    "course": "MATH 2414 — Calculus II",
+    "mailbox": "sent",
+    "unread": false,
+    "participants": ["Justin Jiang", "Prof. Patel"],
+    "subject": "Homework 5 extension request",
+    "updatedAt": "2026-02-20T14:30:00",
+    "messages": [
+      {
+        "id": "m9",
+        "sender": "Justin Jiang",
+        "mine": true,
+        "sentAt": "2026-02-20T14:30:00",
+        "body": "Hi Professor Patel — I’m finishing the last two problems and wanted to ask whether a short extension would be possible if needed."
+      }
+    ]
   }
 ]
