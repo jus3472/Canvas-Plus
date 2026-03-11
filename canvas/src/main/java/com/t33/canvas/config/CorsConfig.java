@@ -6,6 +6,11 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
 
+/**
+ * CorsConfig is a configuration class that defines the CORS (Cross-Origin Resource Sharing) settings for the application. 
+ * It allows requests from the specified origin and permits all HTTP methods and headers, as well as allowing credentials. 
+ * This configuration is essential for enabling cross-origin requests from the frontend application during development.
+ */
 @Configuration
 public class CorsConfig {
 

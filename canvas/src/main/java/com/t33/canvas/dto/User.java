@@ -8,6 +8,12 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.util.Collection;
 import java.util.List;
 
+/**
+ * User is an entity class that represents a user in the system. It implements Spring Security's UserDetails interface,
+ * which allows it to be used for authentication and authorization purposes. The class includes fields for user information
+ * such as first name, last name, email, password, and role. It also provides implementations for the methods required 
+ * by the UserDetails interface, such as getAuthorities() and getUsername().
+ */
 @Data
 @Builder
 @NoArgsConstructor
