@@ -1,26 +1,43 @@
+/* Load the Manrope font from Google Fonts.
+   This gives the whole app a cleaner, modern look. */
 @import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap");
 
 /* ==========================================================================
-   styles.css — Spacing + sizing cleanup (minimalistic, no new color)
-   - Improve rhythm: consistent padding, gaps, and typography scale
-   - Improve layout: cleaner header, page width, and panel density
-   - Improve hit targets: nav + icon buttons + cards
+   styles.css — Main global stylesheet for the app
+
+   Purpose:
+   - Controls the shared visual style for the whole project
+   - Sets spacing, font sizes, borders, shadows, and layout rules
+   - Keeps the UI consistent across dashboard, inbox, calendar, classes, etc.
+
+   Design goal:
+   - Minimalistic
+   - Clean spacing
+   - Better readability
+   - Better click targets
    ========================================================================== */
 
+/* Root-level design tokens.
+   These variables let the app reuse the same spacing, colors, and sizes
+   instead of hardcoding them over and over. */
 :root {
+  /* Main font and base colors for the whole app */
   font-family: "Manrope", "Segoe UI", sans-serif;
   color: #111;
   background: #f4f5f7;
 
-  /* existing tokens */
+  /* Existing shared color tokens */
   --panel: #ffffff;
   --border: #e6e7eb;
   --shadow: 0 10px 26px rgba(17, 24, 39, 0.06);
   --muted: #60626b;
 
-  /* spacing + sizing tokens (new, neutral) */
+  /* Shared width token for page content */
   --page-max: 1220px;
 
+  /* Spacing scale.
+     Small numbers = tighter spacing.
+     Bigger numbers = more space. */
   --s-1: 4px;
   --s-2: 8px;
   --s-3: 12px;
@@ -30,11 +47,13 @@
   --s-7: 32px;
   --s-8: 40px;
 
+  /* Rounded corner scale */
   --r-1: 10px;
   --r-2: 12px;
   --r-3: 14px;
   --r-4: 16px;
 
+  /* Font size scale */
   --text-xs: 0.8rem;
   --text-sm: 0.9rem;
   --text-base: 1rem;
@@ -42,29 +61,39 @@
   --text-xl: 1.25rem;
 }
 
+/* Make width/height calculations easier.
+   This is a common CSS reset. */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
+/* Base page styling */
 body {
   margin: 0;
   background: #f4f5f7;
   color: #111;
+
+  /* Makes text look smoother on screens */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Make links inherit normal text color unless styled differently */
 a {
   color: inherit;
   text-decoration: none;
 }
 
+/* Main app wrapper.
+   Ensures the app can stretch to full screen height. */
 .app {
   min-height: 100vh;
 }
 
+/* Main page container.
+   Keeps content centered and gives it breathing room. */
 /* slightly wider + cleaner padding rhythm */
 .page {
   max-width: var(--page-max);
@@ -73,16 +102,23 @@ a {
 }
 
 /* ----- Header ----- */
+/* Sticky top header.
+   Holds logo, page title, nav, and utility buttons. */
 .header {
   background: rgba(248, 248, 250, 0.92);
   border-bottom: 1px solid var(--border);
   padding: var(--s-4) var(--s-6);
 
+  /* Three-column layout:
+     left = logo/title
+     middle = nav
+     right = utility buttons */
   display: grid;
   grid-template-columns: auto 1fr auto;
   gap: var(--s-5);
   align-items: center;
 
+  /* Keeps the header visible when scrolling */
   position: sticky;
   top: 0;
   z-index: 2;
@@ -91,6 +127,8 @@ a {
   backdrop-filter: blur(10px);
 }
 
+/* Left side of the header.
+   Usually logo + semester + title. */
 .headerLeft {
   display: flex;
   gap: var(--s-3);
@@ -98,34 +136,42 @@ a {
   min-width: 220px;
 }
 
+/* Canvas logo image */
 .logo {
   /* larger logo */
   height: 60px;
   width: auto;
 }
 
+/* Small text above the page title.
+   Example: semester label. */
 .eyebrow {
   font-size: var(--text-xs);
   color: var(--muted);
 }
 
+/* Row that holds page title and student name */
 .titleRow {
   display: flex;
   gap: var(--s-2);
   align-items: baseline;
 }
 
+/* Main page title text */
 .pageTitle {
   margin: 2px 0;
   font-size: var(--text-xl);
   letter-spacing: -0.01em;
 }
 
+/* Student name beside the page title */
 .studentName {
   color: var(--muted);
   font-size: var(--text-sm);
 }
 
+/* Center navigation bar.
+   Styled like a pill container. */
 /* nav: more pill-like + better spacing */
 .nav {
   display: inline-flex;
@@ -138,6 +184,7 @@ a {
   box-shadow: var(--shadow);
 }
 
+/* Individual nav tab/button */
 .navLink {
   padding: 9px 14px;
   border-radius: 999px;
@@ -150,25 +197,31 @@ a {
   transition: background 120ms ease, color 120ms ease, transform 120ms ease;
 }
 
+/* Hover effect for nav links */
 .navLink:hover {
   background: rgba(17, 17, 17, 0.04);
   transform: translateY(-1px);
 }
 
+/* Active/current page nav link */
 .navLink.active {
   background: #111;
   color: #fff;
 }
 
+/* Small icon inside nav link */
 .navIcon {
   font-size: 1.05rem;
 }
 
+/* Right side of the header.
+   Holds settings / inbox / profile buttons. */
 .headerRight {
   display: flex;
   gap: var(--s-2);
 }
 
+/* Shared style for small icon buttons */
 /* icon buttons: consistent size + better click target */
 .iconBtn {
   border: 1px solid var(--border);
@@ -184,12 +237,15 @@ a {
   transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
 }
 
+/* Hover effect for icon buttons */
 .iconBtn:hover {
   transform: translateY(-1px);
   box-shadow: var(--shadow);
 }
 
 /* ----- Dashboard layout ----- */
+/* Main dashboard split:
+   large left column + narrower right column */
 .dashboardLayout {
   display: grid;
   grid-template-columns: 1fr 340px;
@@ -197,16 +253,19 @@ a {
   align-items: start;
 }
 
+/* One dashboard column */
 .dashboardColumn {
   display: grid;
   gap: var(--s-6);
 }
 
+/* Narrow right column behavior */
 .dashboardColumn.narrow {
   grid-template-rows: auto 1fr;
 }
 
 /* ----- Panels ----- */
+/* Shared card/panel style used throughout the app */
 .panel {
   background: var(--panel);
   border: 1px solid var(--border);
@@ -215,6 +274,8 @@ a {
   box-shadow: var(--shadow);
 }
 
+/* Top row inside a panel.
+   Usually title on left, hint/action on right. */
 .panelHeader {
   display: flex;
   justify-content: space-between;
@@ -223,17 +284,20 @@ a {
   margin-bottom: var(--s-3);
 }
 
+/* Panel title text */
 .panelTitle {
   margin: 0;
   font-size: var(--text-lg);
   letter-spacing: -0.01em;
 }
 
+/* Small helper text inside panel headers */
 .panelHint {
   color: var(--muted);
   font-size: var(--text-xs);
 }
 
+/* Shared muted text style */
 .muted {
   color: var(--muted);
   margin: 4px 0 0 0;
@@ -242,12 +306,14 @@ a {
 }
 
 /* ----- Courses ----- */
+/* Grid of course cards */
 .courseGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s-4);
 }
 
+/* Individual course card button */
 .courseCard {
   display: block;
   width: 100%;
@@ -261,6 +327,7 @@ a {
     background 120ms ease;
 }
 
+/* Hover effect for course cards */
 .courseCard:hover {
   border-color: #c7c8d0;
   box-shadow: var(--shadow);
@@ -268,11 +335,13 @@ a {
   background: #fff;
 }
 
+/* Course name text */
 .courseName {
   font-weight: 700;
   margin-bottom: var(--s-2);
 }
 
+/* Small row used inside cards for alignment */
 /* alignment polish */
 .row {
   display: flex;
@@ -282,6 +351,7 @@ a {
   font-size: var(--text-sm);
 }
 
+/* Progress bar background */
 .progress {
   margin-top: var(--s-3);
   height: 7px;
@@ -290,12 +360,14 @@ a {
   overflow: hidden;
 }
 
+/* Filled part of the progress bar */
 .progressFill {
   height: 100%;
   background: linear-gradient(90deg, #111, #4b5563);
 }
 
 /* ----- To-do ----- */
+/* Recommendation box at top of to-do panel */
 .todoPanel .recommendation {
   border: 1px dashed var(--border);
   border-radius: var(--r-2);
@@ -303,11 +375,13 @@ a {
   margin-bottom: var(--s-4);
 }
 
+/* Recommended task title */
 .recommendationTitle {
   font-weight: 700;
   margin-top: var(--s-2);
 }
 
+/* To-do list wrapper */
 .todoList {
   list-style: none;
   padding: 0;
@@ -316,6 +390,7 @@ a {
   gap: var(--s-4);
 }
 
+/* One to-do item card */
 .todoItem {
   position: relative;
   border: 1px solid var(--border);
@@ -327,10 +402,12 @@ a {
   align-items: start;
 }
 
+/* Slight red border for overdue items */
 .todoItem.overdue {
   border-color: #ffd9d9;
 }
 
+/* Small icon area inside to-do item */
 .todoIcon {
   width: 34px;
   height: 34px;
@@ -342,26 +419,31 @@ a {
   font-size: 1.05rem;
 }
 
+/* Space on the right so the overdue badge does not cover text */
 /* Prevent the absolute-positioned badge from overlapping todo text */
 .todoCopy {
   padding-right: 72px;
   /* reserve space for the "Overdue" pill */
 }
 
+/* To-do title */
 .todoCopy .todoTitle {
   font-weight: 650;
 }
 
+/* Shared to-do metadata text */
 .todoMeta {
   font-size: 0.88rem;
   color: var(--muted);
   line-height: 1.35;
 }
 
+/* Smaller metadata variation */
 .todoMeta.subtle {
   font-size: 0.85rem;
 }
 
+/* Small badge used for overdue label */
 .badge {
   position: absolute;
   right: var(--s-4);
@@ -374,6 +456,7 @@ a {
 }
 
 /* ----- Mini calendar ----- */
+/* Row of calendar day buttons */
 .calendarStrip {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -381,6 +464,7 @@ a {
   margin-bottom: var(--s-4);
 }
 
+/* One day button in mini calendar */
 .dayBtn {
   border: 1px solid var(--border);
   background: #fff;
@@ -393,30 +477,36 @@ a {
   transition: transform 120ms ease, box-shadow 120ms ease;
 }
 
+/* Hover effect for day buttons */
 .dayBtn:hover {
   transform: translateY(-1px);
   box-shadow: var(--shadow);
 }
 
+/* Currently selected day */
 .dayBtn.selected {
   outline: 2px solid #dfe1e8;
 }
 
+/* Short weekday label */
 .dayTop {
   font-size: var(--text-xs);
   color: var(--muted);
 }
 
+/* Number of the day */
 .dayNum {
   font-size: 1rem;
   font-weight: 700;
   margin-top: 2px;
 }
 
+/* Dot container under the day number */
 .dots {
   margin-top: var(--s-2);
 }
 
+/* Filled event dot */
 .dot {
   display: inline-block;
   width: 8px;
@@ -426,26 +516,31 @@ a {
   opacity: 0.25;
 }
 
+/* Empty event dot */
 .dot.empty {
   background: #eaeaea;
   opacity: 1;
 }
 
+/* Lower detail section under the day strip */
 .dayDetails {
   border-top: 1px solid var(--border);
   padding-top: var(--s-4);
 }
 
+/* List of items due on selected day */
 .dayList {
   margin: var(--s-3) 0 0 18px;
   padding: 0;
   list-style: disc;
 }
 
+/* One list item in day detail list */
 .dayListItem {
   margin: 4px 0;
 }
 
+/* Shared empty state text */
 .emptyState {
   margin-top: var(--s-3);
   color: var(--muted);
@@ -453,6 +548,7 @@ a {
 }
 
 /* ----- Feedback / Exams ----- */
+/* Shared list layout used by feedback and exams */
 .feedbackList {
   list-style: none;
   padding: 0;
@@ -461,6 +557,7 @@ a {
   gap: var(--s-4);
 }
 
+/* One feedback/exam card */
 .feedbackItem {
   border: 1px solid var(--border);
   border-radius: var(--r-2);
@@ -468,6 +565,7 @@ a {
   background: #fafafa;
 }
 
+/* Top row in feedback card */
 .feedbackTop {
   display: flex;
   justify-content: space-between;
@@ -475,35 +573,42 @@ a {
   gap: var(--s-3);
 }
 
+/* Title text */
 .feedbackTitle {
   font-weight: 650;
 }
 
+/* Date text */
 .feedbackDate {
   color: var(--muted);
   font-size: var(--text-xs);
 }
 
+/* Course / metadata line */
 .feedbackMeta {
   color: var(--muted);
   font-size: var(--text-sm);
 }
 
+/* Feedback detail text */
 .feedbackDetail {
   margin-top: var(--s-2);
   line-height: 1.4;
 }
 
+/* Shared vertical stack layout */
 .panelStack {
   display: grid;
   gap: var(--s-5);
 }
 
+/* Soft gradient hero panel */
 .heroPanel {
   background: linear-gradient(120deg, #ffffff, #f5f6fa);
 }
 
 /* ----- Agenda list (Calendar page + Course page) ----- */
+/* Vertical list of agenda rows */
 .agendaList {
   list-style: none;
   padding: 0;
@@ -512,6 +617,7 @@ a {
   gap: var(--s-4);
 }
 
+/* One agenda row */
 .agendaRow {
   display: grid;
   grid-template-columns: 38px 1fr auto;
@@ -522,6 +628,7 @@ a {
   padding: var(--s-4);
 }
 
+/* Icon box in agenda row */
 .agendaIcon {
   width: 34px;
   height: 34px;
@@ -533,10 +640,12 @@ a {
   font-size: 1.05rem;
 }
 
+/* Agenda title */
 .agendaTitle {
   font-weight: 650;
 }
 
+/* Agenda metadata */
 .agendaMeta {
   color: var(--muted);
   font-size: var(--text-sm);
@@ -544,6 +653,7 @@ a {
 }
 
 /* ----- Buttons / Inbox ----- */
+/* Simple outline button style used in many places */
 .ghostBtn {
   border: 1px solid var(--border);
   background: #fff;
@@ -552,6 +662,7 @@ a {
   cursor: pointer;
 }
 
+/* Thread list for the older inbox version */
 .threadList {
   list-style: none;
   padding: 0;
@@ -560,6 +671,7 @@ a {
   gap: var(--s-4);
 }
 
+/* One thread card in the older inbox version */
 .threadItem {
   border: 1px solid var(--border);
   border-radius: var(--r-2);
@@ -567,21 +679,25 @@ a {
   background: #fafafa;
 }
 
+/* Thread title */
 .threadTitle {
   font-weight: 650;
 }
 
+/* Thread metadata */
 .threadMeta {
   color: var(--muted);
   font-size: var(--text-sm);
 }
 
+/* Preview text for a thread */
 .threadPreview {
   margin-top: var(--s-2);
   line-height: 1.4;
 }
 
 /* ----- Preferences ----- */
+/* One preference row/card */
 .prefRow {
   border: 1px solid var(--border);
   border-radius: var(--r-2);
@@ -590,6 +706,7 @@ a {
   background: #fafafa;
 }
 
+/* Preference label layout */
 .prefRow label {
   font-weight: 600;
   display: flex;
@@ -598,11 +715,13 @@ a {
 }
 
 /* ----- Inbox redesign ----- */
+/* Outer shell for the earlier inbox redesign */
 .inboxShell {
   padding: 0;
   overflow: hidden;
 }
 
+/* Top bar with filters and compose button */
 .inboxTopbar {
   display: flex;
   align-items: center;
@@ -612,6 +731,7 @@ a {
   border-bottom: 1px solid var(--border);
 }
 
+/* Grid layout for inbox filter controls */
 .inboxFilters {
   flex: 1;
   display: grid;
@@ -619,6 +739,7 @@ a {
   gap: var(--s-3);
 }
 
+/* Shared styles for filter fields and compose fields */
 .selectControl,
 .inputControl,
 .searchInput,
@@ -634,6 +755,7 @@ a {
   transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 
+/* Focus style for those controls */
 .selectControl:focus,
 .inputControl:focus,
 .searchInput:focus,
@@ -642,16 +764,19 @@ a {
   box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.06);
 }
 
+/* Multiline compose text box */
 .textareaControl {
   resize: vertical;
   min-height: 180px;
   line-height: 1.6;
 }
 
+/* Wrapper for search input so icon can sit inside */
 .searchWrap {
   position: relative;
 }
 
+/* Search icon inside search field */
 .searchIcon {
   position: absolute;
   left: 12px;
@@ -661,10 +786,12 @@ a {
   pointer-events: none;
 }
 
+/* Adds left padding so text clears the icon */
 .searchInput {
   padding-left: 40px;
 }
 
+/* Main dark button used in older inbox redesign */
 .primaryBtn {
   border: 1px solid #111;
   background: #111;
@@ -677,34 +804,40 @@ a {
   transition: transform 120ms ease, box-shadow 120ms ease, opacity 120ms ease;
 }
 
+/* Hover effect for primary button */
 .primaryBtn:hover {
   transform: translateY(-1px);
   box-shadow: var(--shadow);
 }
 
+/* Disabled state for primary button */
 .primaryBtn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
+/* Main inbox split layout in older redesign */
 .inboxBody {
   display: grid;
   grid-template-columns: 360px 1fr;
   min-height: 640px;
 }
 
+/* Left sidebar in older inbox redesign */
 .threadSidebar {
   border-right: 1px solid var(--border);
   background: #fbfbfc;
   overflow: auto;
 }
 
+/* Vertical stack for thread cards */
 .threadListShell {
   padding: var(--s-3);
   display: grid;
   gap: var(--s-3);
 }
 
+/* One thread card */
 .threadCard {
   border: 1px solid var(--border);
   border-radius: var(--r-2);
@@ -716,18 +849,21 @@ a {
     background 120ms ease;
 }
 
+/* Hover effect for thread card */
 .threadCard:hover {
   border-color: #c7c8d0;
   box-shadow: var(--shadow);
   transform: translateY(-1px);
 }
 
+/* Selected thread card */
 .threadCard.selected {
   border-color: #cfd2dc;
   box-shadow: var(--shadow);
   background: #ffffff;
 }
 
+/* Top row inside thread card */
 .threadCardTop {
   display: flex;
   justify-content: space-between;
@@ -735,6 +871,7 @@ a {
   align-items: flex-start;
 }
 
+/* Subject row with subject + unread dot */
 .threadSubjectRow {
   display: flex;
   align-items: center;
@@ -742,17 +879,20 @@ a {
   min-width: 0;
 }
 
+/* Subject text */
 .threadSubject {
   font-weight: 700;
   line-height: 1.35;
 }
 
+/* Timestamp in thread card */
 .threadTimestamp {
   font-size: var(--text-xs);
   color: var(--muted);
   white-space: nowrap;
 }
 
+/* Unread dot */
 .unreadDot {
   width: 8px;
   height: 8px;
@@ -761,6 +901,7 @@ a {
   flex: 0 0 auto;
 }
 
+/* Participants text */
 .threadParticipants {
   margin-top: var(--s-2);
   color: #2f3440;
@@ -768,6 +909,7 @@ a {
   font-weight: 600;
 }
 
+/* Lower metadata row in thread card */
 .threadMetaRow {
   display: flex;
   justify-content: space-between;
@@ -776,6 +918,7 @@ a {
   margin-top: var(--s-3);
 }
 
+/* Course pill in older inbox redesign */
 .threadCoursePill {
   display: inline-flex;
   align-items: center;
@@ -788,15 +931,18 @@ a {
   padding: 4px 10px;
 }
 
+/* Extra spacing when that pill is used in viewer header */
 .viewerCoursePill {
   margin-bottom: var(--s-3);
 }
 
+/* Mailbox label text */
 .threadMailboxLabel {
   font-size: var(--text-xs);
   color: var(--muted);
 }
 
+/* Preview snippet in thread card */
 .threadPreview {
   margin-top: var(--s-3);
   color: var(--muted);
@@ -809,6 +955,7 @@ a {
   overflow: hidden;
 }
 
+/* Empty state in left sidebar */
 .emptySidebarState {
   border: 1px dashed var(--border);
   border-radius: var(--r-2);
@@ -817,6 +964,7 @@ a {
   background: #fff;
 }
 
+/* Right viewer panel in older inbox redesign */
 .threadViewer {
   padding: var(--s-6);
   display: flex;
@@ -825,6 +973,7 @@ a {
   background: #fff;
 }
 
+/* Header inside viewer */
 .viewerHeader {
   display: flex;
   justify-content: space-between;
@@ -834,25 +983,30 @@ a {
   border-bottom: 1px solid var(--border);
 }
 
+/* Viewer title */
 .viewerTitle {
   margin-bottom: 0;
 }
 
+/* Action buttons area */
 .viewerActions {
   display: flex;
   gap: var(--s-2);
   flex-wrap: wrap;
 }
 
+/* Danger text color for delete-like actions */
 .dangerBtn {
   color: #7a1f1f;
 }
 
+/* Stack of conversation messages */
 .messageStack {
   display: grid;
   gap: var(--s-4);
 }
 
+/* One conversation message bubble/card */
 .messageCard {
   max-width: 820px;
   border: 1px solid var(--border);
@@ -861,6 +1015,7 @@ a {
   background: #fafafa;
 }
 
+/* Style for messages sent by the current user */
 .messageCard.mine {
   margin-left: auto;
   background: #111;
@@ -868,6 +1023,7 @@ a {
   color: #fff;
 }
 
+/* Message metadata row */
 .messageMeta {
   display: flex;
   justify-content: space-between;
@@ -877,15 +1033,18 @@ a {
   color: var(--muted);
 }
 
+/* Lighter metadata text when inside dark message bubble */
 .messageCard.mine .messageMeta {
   color: rgba(255, 255, 255, 0.78);
 }
 
+/* Message body text */
 .messageBody {
   white-space: pre-wrap;
   line-height: 1.65;
 }
 
+/* Empty state for message viewer */
 .viewerEmpty {
   display: grid;
   place-items: center;
@@ -893,12 +1052,14 @@ a {
   text-align: center;
 }
 
+/* Large empty-state inbox icon */
 .inboxEmptyIcon {
   font-size: 3rem;
   margin-bottom: var(--s-3);
   opacity: 0.75;
 }
 
+/* Dark translucent overlay behind compose modal */
 .composeBackdrop {
   position: fixed;
   inset: 0;
@@ -910,10 +1071,12 @@ a {
   backdrop-filter: blur(3px);
 }
 
+/* White compose modal card */
 .composeCard {
   width: min(760px, 100%);
 }
 
+/* Compose modal header */
 .composeHeader {
   display: flex;
   align-items: center;
@@ -922,21 +1085,25 @@ a {
   margin-bottom: var(--s-4);
 }
 
+/* Close button alignment helper */
 .closeComposeBtn {
   flex: 0 0 auto;
 }
 
+/* Compose form layout */
 .composeForm {
   display: grid;
   gap: var(--s-3);
 }
 
+/* Two-column row in compose modal */
 .twoColFields {
   display: grid;
   grid-template-columns: 230px 1fr;
   gap: var(--s-3);
 }
 
+/* Bottom row in compose modal */
 .composeActions {
   display: flex;
   justify-content: space-between;
@@ -945,11 +1112,13 @@ a {
   margin-top: var(--s-2);
 }
 
+/* Buttons inside compose modal footer */
 .composeButtons {
   display: flex;
   gap: var(--s-2);
 }
 
+/* Responsive rules for older inbox redesign */
 @media (max-width: 1024px) {
   .inboxTopbar {
     flex-direction: column;
@@ -1005,6 +1174,7 @@ a {
 }
 
 /* ----- Responsive ----- */
+/* Global responsive rules for header, dashboard, and page layout */
 @media (max-width: 1024px) {
   .header {
     grid-template-columns: 1fr;
@@ -1045,6 +1215,7 @@ a {
 }
 
 /* ----- Classes page ----- */
+/* Grid layout for class cards */
 .classesGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -1052,6 +1223,7 @@ a {
   align-items: start;
 }
 
+/* One class card */
 .classCard {
   background: var(--panel);
   border: 1px solid var(--border);
@@ -1060,6 +1232,7 @@ a {
   box-shadow: var(--shadow);
 }
 
+/* Top row of class card */
 .classCardTop {
   display: flex;
   justify-content: space-between;
@@ -1067,6 +1240,7 @@ a {
   margin-bottom: var(--s-4);
 }
 
+/* Large grade text */
 .classGrade {
   font-size: 1.6rem;
   font-weight: 700;
@@ -1074,6 +1248,7 @@ a {
   color: #111;
 }
 
+/* List of upcoming class items */
 .classUpcomingList {
   list-style: none;
   padding: 0;
@@ -1084,6 +1259,7 @@ a {
   gap: var(--s-3);
 }
 
+/* One upcoming item row */
 .classUpcomingItem {
   display: grid;
   grid-template-columns: 22px 1fr auto;
@@ -1092,10 +1268,12 @@ a {
   font-size: var(--text-sm);
 }
 
+/* Small icon in class upcoming item */
 .classUpcomingIcon {
   font-size: 0.95rem;
 }
 
+/* Upcoming item title text */
 .classUpcomingTitle {
   font-weight: 600;
   white-space: nowrap;
@@ -1103,6 +1281,7 @@ a {
   text-overflow: ellipsis;
 }
 
+/* Upcoming item date text */
 .classUpcomingDate {
   color: var(--muted);
   font-size: 0.82rem;

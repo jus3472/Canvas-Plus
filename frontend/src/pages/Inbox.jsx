@@ -1,3 +1,7 @@
+// This file builds the Inbox page.
+// It fetches message headers from the backend, fetches one full message when clicked,
+// and controls the UI for filters, search, compose, reply, and delete.
+
 import { useEffect, useMemo, useState } from "react";
 import "../inbox.css";
 
