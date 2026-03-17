@@ -1,7 +1,9 @@
 package com.t33.canvas.config;
 
-import com.t33.canvas.dto.User;
+import com.t33.canvas.model.User;
 import com.t33.canvas.repository.UserRepo;
+import com.t33.canvas.service.UserDetailsServiceImpl;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
@@ -27,31 +29,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 @Slf4j
 public class ApplicationConfig {
 
-    private final UserRepo repository;
-
-    /**
-     * Defines the UserDetailsService bean for loading user details from the database. 
-     * It retrieves the user by their email (username) and throws a UsernameNotFoundException if the user is not found.
-     * @return the configured UserDetailsService
-     */
-    @Bean
-    public UserDetailsService userDetailsService() {
-        return username -> {
-            log.info("Loading user details for email: {}", username);
-            try {
-                User user = repository.findByEmail(username)
-                        .orElseThrow(() -> {
-                            log.error("User not found for email: {}", username);
-                            return new UsernameNotFoundException("User not found");
-                        });
-                log.info("User found: {}", user.getEmail());
-                return user;
-            } catch (Exception e) {
-                log.error("Error loading user details: {}", e.getMessage());
-                throw new UsernameNotFoundException("Error loading user details: " + e.getMessage());
-            }
-        };
-    }
+    private final UserDetailsServiceImpl userDetailsService;
 
     /**
      * Defines the AuthenticationProvider bean for handling authentication.    
@@ -60,7 +38,7 @@ public class ApplicationConfig {
      */
     @Bean
     public AuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userDetailsService());
+        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userDetailsService);
         authProvider.setPasswordEncoder(passwordEncoder());
         return authProvider;
     }

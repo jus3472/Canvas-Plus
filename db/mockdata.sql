@@ -6,14 +6,14 @@ USE CanvasPlus;
 
 -- USERS
 INSERT INTO users (id, first_name, last_name, email, password_hash, role) VALUES
-                                                                              (1, 'Alice',    'Morgan',  'alice.morgan@canvas.com',   'hashed_pw_1', 'admin'),
-                                                                              (2, 'James',    'Hartley', 'james.hartley@canvas.com',  'hashed_pw_2', 'teacher'),
-                                                                              (3, 'Sofia',    'Reyes',   'sofia.reyes@canvas.com',    'hashed_pw_3', 'teacher'),
-                                                                              (4, 'Ethan',    'Brooks',  'ethan.brooks@canvas.com',   'hashed_pw_4', 'student'),
-                                                                              (5, 'Maya',     'Patel',   'maya.patel@canvas.com',     'hashed_pw_5', 'student'),
-                                                                              (6, 'Jordan',   'Kim',     'jordan.kim@canvas.com',     'hashed_pw_6', 'student'),
-                                                                              (7, 'Priya',    'Nair',    'priya.nair@canvas.com',     'hashed_pw_7', 'student'),
-                                                                              (8, 'Carlos',   'Mendez',  'carlos.mendez@canvas.com',  'hashed_pw_8', 'student');
+(1, 'Alice',  'Morgan',  'alice.morgan@canvas.com',  '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'admin'),
+(2, 'James',  'Hartley', 'james.hartley@canvas.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'teacher'),
+(3, 'Sofia',  'Reyes',   'sofia.reyes@canvas.com',   '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'teacher'),
+(4, 'Ethan',  'Brooks',  'ethan.brooks@canvas.com',  '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'student'),
+(5, 'Maya',   'Patel',   'maya.patel@canvas.com',    '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'student'),
+(6, 'Jordan', 'Kim',     'jordan.kim@canvas.com',    '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'student'),
+(7, 'Priya',  'Nair',    'priya.nair@canvas.com',    '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'student'),
+(8, 'Carlos', 'Mendez',  'carlos.mendez@canvas.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'student');
 
 -- USER PREFERENCES
 INSERT INTO user_preferences (user_id, dark_theme, warm_theme, dyslexia_font, color_blind_mode) VALUES

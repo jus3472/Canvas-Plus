@@ -5,7 +5,7 @@ package com.t33.canvas.dto;
  * The roles include STUDENT, TEACHER, and ADMIN.
  */
 public enum Role {
-    STUDENT,
-    TEACHER,
-    ADMIN
+    student,
+    teacher,
+    admin
 }

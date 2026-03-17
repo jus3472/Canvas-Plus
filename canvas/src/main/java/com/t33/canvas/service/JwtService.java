@@ -28,7 +28,7 @@ public class JwtService {
     @Value("${jwt.secret}")
     private String secretKey;
 
-    @Value("${jwt.experiation}")
+    @Value("${jwt.expiration}")
     private long jwtExpiration;
 
     /**

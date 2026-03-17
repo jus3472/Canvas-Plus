@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.t33.canvas.dto.User;
+import com.t33.canvas.model.User;
 
 /**
  * UserRepo is a repository interface for managing User entities in the database.
