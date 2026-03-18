@@ -6,7 +6,6 @@ import java.util.List;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
-import com.t33.canvas.dto.CourseDTO;
 import com.t33.canvas.dto.TodoDTO;
 import com.t33.canvas.repository.ToDoRepo;
 
