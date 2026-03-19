@@ -1,0 +1,68 @@
+[
+  {
+    "id": "msg-1",
+    "course": "CS 2336 — Computer Science II",
+    "mailbox": "inbox",
+    "sender": "Dr. Nguyen",
+    "subject": "Project Check-in follow-up",
+    "timestamp": "2026-02-24T10:15:00",
+    "read": false,
+    "participants": ["Dr. Nguyen", "Justin Jiang"],
+    "body": "Hi Justin — your project check-in looks strong overall. Before lab, tighten the method breakdown and add a short note about your testing plan."
+  },
+  {
+    "id": "msg-2",
+    "course": "MATH 2414 — Calculus II",
+    "mailbox": "inbox",
+    "sender": "Prof. Patel",
+    "subject": "Office hours follow-up",
+    "timestamp": "2026-02-23T18:40:00",
+    "read": true,
+    "participants": ["Prof. Patel", "Justin Jiang"],
+    "body": "Looks much better. Your setup is correct now — just slow down when simplifying near the end."
+  },
+  {
+    "id": "msg-3",
+    "course": "HIST 1302 — U.S. History",
+    "mailbox": "inbox",
+    "sender": null,
+    "subject": "Essay source approval",
+    "timestamp": "2026-02-22T09:05:00",
+    "read": false,
+    "participants": ["Justin Jiang"],
+    "body": "One archive source is fine, but pair it with a peer-reviewed article so your analysis has stronger support."
+  },
+  {
+    "id": "msg-4",
+    "course": "HIST 1302 — U.S. History",
+    "mailbox": "inbox",
+    "sender": "Dr. Alvarez",
+    "subject": "Reminder about participation",
+    "timestamp": "2026-02-21T13:20:00",
+    "read": false,
+    "participants": ["Dr. Alvarez", "Justin Jiang"],
+    "body": ""
+  },
+  {
+    "id": "msg-5",
+    "course": "CS 2336 — Computer Science II",
+    "mailbox": "sent",
+    "sender": "Justin Jiang",
+    "subject": "Group project pairing",
+    "timestamp": "2026-02-20T16:10:00",
+    "read": true,
+    "participants": ["Justin Jiang", "Ariana Flores", "Marcus Lee"],
+    "body": "Hey team — I put together a rough plan for splitting the project into backend, UI, and testing. We can use that as a starting point in lab."
+  },
+  {
+    "id": "msg-6",
+    "course": "MATH 2414 — Calculus II",
+    "mailbox": "sent",
+    "sender": "Justin Jiang",
+    "subject": "Homework 5 extension request",
+    "timestamp": "2026-02-19T14:30:00",
+    "read": true,
+    "participants": ["Justin Jiang", "Prof. Patel"],
+    "body": "Hi Professor Patel — I’m finishing the last two problems and wanted to ask whether a short extension would be possible if needed."
+  }
+]

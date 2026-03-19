@@ -24,11 +24,16 @@ import "../inbox.css";
  * No POST / DELETE endpoint yet.
  */
 
-const STUDENT_NAME = "Justin Jiang";
+const DEMO_USER = {
+  headerValue: "ethan.brooks@canvas.com",
+  displayName: "Ethan Brooks",
+};
+
+const STUDENT_NAME = DEMO_USER.displayName;
 
 // Demo header sent to Spring Boot.
-// Matches your backend controller.
-const DEMO_HEADERS = { "X-Demo-User": "demo" };
+// Must match a real seeded user once data comes from MySQL.
+const DEMO_HEADERS = { "X-Demo-User": DEMO_USER.headerValue };
 
 // Blank draft state for compose modal.
 const EMPTY_DRAFT = { course: "", to: "", subject: "", body: "" };

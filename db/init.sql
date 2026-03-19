@@ -124,8 +124,10 @@ CREATE TABLE IF NOT EXISTS discussion_replies (
 -- CONVERSATIONS & MESSAGES
 CREATE TABLE IF NOT EXISTS conversations (
     id INT AUTO_INCREMENT PRIMARY KEY,
+    course_id INT DEFAULT NULL,
     subject VARCHAR(255),
-    created_at TIMESTAMP DEFAULT NOW()
+    created_at TIMESTAMP DEFAULT NOW(),
+    FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE SET NULL
     );
 
 CREATE TABLE IF NOT EXISTS conversation_participants (
