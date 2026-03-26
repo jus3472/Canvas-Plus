@@ -1,0 +1,18 @@
+{
+  "name": "Justin Jiang",
+  "biography": "Computer science student building a cleaner, more approachable Canvas experience. Focused on shipping practical UI improvements, keeping coursework organized, and making academic workflows easier to scan at a glance.",
+  "links": [
+    {
+      "label": "Email",
+      "url": "mailto:justin.jiang@example.edu"
+    },
+    {
+      "label": "GitHub",
+      "url": "https://github.com/justinjiang"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/justinjiang/"
+    }
+  ]
+}

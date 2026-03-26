@@ -64,7 +64,7 @@ export default function Header({ studentName, semester, routes }) {
   /**
    * Not every route should appear in the center navigation.
    *
-   * Inbox and Preferences still exist as pages,
+   * Inbox, Preferences, and Profile still exist as pages,
    * but we intentionally hide them from the center tab list
    * because we want them to be accessed from the right-side icon buttons instead.
    *
@@ -125,6 +125,7 @@ export default function Header({ studentName, semester, routes }) {
               ["navLink", isActive ? "active" : ""].filter(Boolean).join(" ")
             }
           >
+            {/* Small icon keeps the nav quick to scan. */}
             {/* The emoji/icon for the nav item */}
             <span className="navIcon" aria-hidden>
               {r.icon}
@@ -144,6 +145,8 @@ export default function Header({ studentName, semester, routes }) {
         {/* 
           Preferences button:
           sends the user to /preferences when clicked.
+          These right-side buttons are for utility pages
+          that should stay available from anywhere in the app.
         */}
         <button
           className="iconBtn"
@@ -182,6 +185,20 @@ export default function Header({ studentName, semester, routes }) {
           }}
         >
           🚪
+        </button>
+
+        {/* 
+          Profile button:
+          sends the user to /profile when clicked.
+          This is the main shortcut to the new profile page.
+        */}
+        <button
+          className="iconBtn"
+          aria-label="Profile"
+          title="Profile"
+          onClick={() => navigate("/profile")}
+        >
+          👤
         </button>
       </div>
     </header>

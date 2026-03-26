@@ -1393,6 +1393,104 @@ a {
 }
 
 /* --------------------------------------------------------------------------
+   Profile
+   These rules style the profile page so it feels like the other
+   frontend panels: soft corners, clean spacing, and simple actions.
+   -------------------------------------------------------------------------- */
+
+.profileSection {
+  /* 
+    Use a two-column layout on wider screens.
+    The fixed photo width keeps the card balanced,
+    while the text column can expand naturally.
+  */
+  display: grid;
+  grid-template-columns: 172px 1fr;
+  gap: var(--s-6);
+  align-items: center;
+}
+
+.profilePhotoFrame {
+  /* 
+    This frame gives the image the same soft, rounded feel
+    used by the rest of the app's cards and controls.
+  */
+  width: 172px;
+  aspect-ratio: 1;
+  justify-self: center;
+  overflow: hidden;
+  border-radius: 28px;
+  border: 1px solid var(--border);
+  background: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.profilePhoto {
+  /* Fill the frame neatly without stretching the image. */
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profileContent {
+  /* Allow text to shrink correctly inside the grid. */
+  min-width: 0;
+}
+
+.profileName {
+  /* Make the student's name the main visual anchor in the card. */
+  font-size: 1.6rem;
+}
+
+.profileBio {
+  /* 
+    Limit line length so the biography stays easy to read.
+    This also helps when someone is reading the text aloud.
+  */
+  max-width: 62ch;
+  margin-top: var(--s-3);
+  font-size: var(--text-base);
+}
+
+.profileLinks {
+  /* 
+    Keep links on one row when possible,
+    but allow them to wrap cleanly on smaller screens.
+  */
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+}
+
+.profileLink {
+  /* 
+    Style each link like a small pill button.
+    This matches the app's existing buttons and chips
+    without making the links feel too heavy.
+  */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #fff;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+}
+
+.profileLink:hover {
+  /* Small hover lift gives the links a little feedback. */
+  transform: translateY(-1px);
+  box-shadow: var(--shadow);
+  border-color: #c7c8d0;
+}
+
+/* --------------------------------------------------------------------------
    Agenda list
    Used in calendar and course detail pages
    -------------------------------------------------------------------------- */
@@ -2037,6 +2135,10 @@ a {
   .calendarStrip {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
+
+  .profileSection {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* 
@@ -2064,6 +2166,10 @@ a {
   .agendaRow,
   .todoItem {
     grid-template-columns: 32px 1fr;
+  }
+
+  .profilePhotoFrame {
+    width: min(172px, 100%);
   }
 }
 

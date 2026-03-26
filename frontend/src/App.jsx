@@ -2,9 +2,10 @@
  * App.jsx
  *
  * Main root component for the frontend app.
- * - Fetches courses from the real backend API using the JWT token
+ * - Fetches courses from the backend API using the JWT token
  * - Uses AuthContext for login/logout state
- * - Defines all routes including protected ones
+ * - Defines protected routes plus login/register routes
+ * - Keeps the profile page wired into the main app shell
  */
 
 import { useMemo, useEffect, useState } from "react";
@@ -17,6 +18,7 @@ import CalendarPage from "./pages/Calendar.jsx";
 import InboxPage from "./pages/Inbox.jsx";
 import PreferencesPage from "./pages/Preferences.jsx";
 import CoursePage from "./pages/Course.jsx";
+import ProfilePage from "./pages/Profile.jsx";
 import LoginPage from "./pages/Login.jsx";
 import RegisterPage from "./pages/Register.jsx";
 import ClassesPage from "./pages/Classes.jsx";
@@ -24,6 +26,7 @@ import ClassesPage from "./pages/Classes.jsx";
 import todos from "./data/todos.json";
 import feedback from "./data/feedback.json";
 import exams from "./data/exams.json";
+import profile from "./data/profile.json";
 
 const API_URL = "http://localhost:8080/api/v1/preferences";
 
@@ -33,7 +36,9 @@ const navLinks = [
   { to: "/calendar", label: "Calendar", icon: "🗓️", showInNav: true },
   { to: "/preferences", label: "Preferences", icon: "⚙️", showInNav: false },
   { to: "/inbox", label: "Inbox", icon: "💬", showInNav: false },
+  { to: "/profile", label: "Profile", icon: "👤", showInNav: false },
 ];
+
 function ProtectedRoute({ children }) {
   const { user } = useAuth();
   return user ? children : <Navigate to="/login" replace />;
@@ -71,7 +76,7 @@ function useCourses() {
         return res.json();
       })
       .then((data) => {
-        setCourses(data);
+        setCourses(Array.isArray(data) ? data : []);
         setLoading(false);
       })
       .catch((err) => {
@@ -89,7 +94,7 @@ function CourseRoute({ courses }) {
     () => courses.find((c) => String(c.id) === courseId),
     [courses, courseId]
   );
-  return <CoursePage course={course} />;
+  return <CoursePage course={course} todos={todos} />;
 }
 
 function AppShell({ darkTheme, warmTheme, highContrastUi, dyslexiaFont }) {
@@ -98,7 +103,7 @@ function AppShell({ darkTheme, warmTheme, highContrastUi, dyslexiaFont }) {
 
   const { courses, loading, error } = useCourses();
   const { user } = useAuth();
-  const studentName = user ? `${user.firstName} ${user.lastName}` : "";
+  const studentName = user ? `${user.firstName} ${user.lastName}` : profile.name;
 
   const calendar = <MiniCalendar todos={todos} />;
   const semester = courses?.[0]?.semester ?? "Spring 2026";
@@ -107,7 +112,11 @@ function AppShell({ darkTheme, warmTheme, highContrastUi, dyslexiaFont }) {
   if (error) return <p className="muted">Error: {error}</p>;
 
   return (
-    <div className={`app ${darkTheme ? "dark" : ""} ${warmTheme ? "warm" : ""} ${highContrastUi ? "high-contrast" : ""} ${dyslexiaFont ? "dyslexia" : ""}`}>
+    <div
+      className={`app ${darkTheme ? "dark" : ""} ${warmTheme ? "warm" : ""} ${
+        highContrastUi ? "high-contrast" : ""
+      } ${dyslexiaFont ? "dyslexia" : ""}`}
+    >
       <Header studentName={studentName} semester={semester} routes={navLinks} />
 
       <main className="page">
@@ -134,6 +143,7 @@ function AppShell({ darkTheme, warmTheme, highContrastUi, dyslexiaFont }) {
 
           <Route path="/inbox" element={<InboxPage />} />
           <Route path="/preferences" element={<PreferencesPage />} />
+          <Route path="/profile" element={<ProfilePage profile={profile} />} />
 
           <Route
             path="/courses/:courseId"
@@ -142,7 +152,7 @@ function AppShell({ darkTheme, warmTheme, highContrastUi, dyslexiaFont }) {
 
           <Route
             path="/classes"
-            element={<ClassesPage courses={courses} />}
+            element={<ClassesPage courses={courses} todos={todos} exams={exams} />}
           />
 
           <Route path="*" element={<NotFound />} />
