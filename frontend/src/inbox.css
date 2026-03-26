@@ -1,0 +1,443 @@
+/* ==========================================================================
+   This file holds the styling only for the final Inbox page.
+   It controls the inbox layout, the left message list, the right message viewer,
+   and the compose modal.
+   ========================================================================== */
+
+.inboxPageShell {
+    /* Removes extra panel padding and clips anything that spills outside */
+    padding: 0;
+    overflow: hidden;
+}
+
+.inboxToolbar {
+    /* Top row with filters on the left and Compose button on the right */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-4);
+    padding: var(--s-5);
+    border-bottom: 1px solid var(--border);
+    background: #fff;
+}
+
+.inboxToolbarFilters {
+    /* Makes the 3 controls sit in one row: course, mailbox, search */
+    flex: 1;
+    display: grid;
+    grid-template-columns: 230px 170px 1fr;
+    gap: var(--s-3);
+}
+
+.inboxSelect,
+.inboxInput,
+.inboxSearchInput,
+.inboxTextarea {
+    /* Shared input styling so all controls look consistent */
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--r-2);
+    background: #fff;
+    color: #111;
+    font: inherit;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.inboxSelect:focus,
+.inboxInput:focus,
+.inboxSearchInput:focus,
+.inboxTextarea:focus {
+    /* Soft highlight when user clicks into a field */
+    border-color: #c8ccd6;
+    box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.06);
+}
+
+.inboxTextarea {
+    /* Compose message box */
+    min-height: 180px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.inboxSearchWrap {
+    /* Lets the search icon sit inside the input */
+    position: relative;
+}
+
+.inboxSearchIcon {
+    /* Places the magnifying glass inside the search field */
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.inboxSearchInput {
+    /* Adds left space so typed text does not overlap the icon */
+    padding-left: 40px;
+}
+
+.inboxPrimaryBtn {
+    /* Dark button used for Compose and Send */
+    border: 1px solid #111;
+    background: #111;
+    color: #fff;
+    border-radius: var(--r-2);
+    padding: 11px 16px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease, box-shadow 120ms ease, opacity 120ms ease;
+}
+
+.inboxPrimaryBtn:hover {
+    /* Small lift on hover */
+    transform: translateY(-1px);
+    box-shadow: var(--shadow);
+}
+
+.inboxLayout {
+    /* Main inbox split: left message list + right message viewer */
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    min-height: 640px;
+}
+
+.inboxSidebar {
+    /* Left panel background and divider line */
+    background: #fbfbfc;
+    border-right: 1px solid var(--border);
+    overflow: auto;
+}
+
+.inboxList {
+    /* Vertical stack of message cards */
+    display: grid;
+    gap: var(--s-3);
+    padding: var(--s-3);
+}
+
+.inboxThreadCard {
+    /* One message row in the left list */
+    border: 1px solid var(--border);
+    border-radius: var(--r-2);
+    background: #fff;
+    padding: var(--s-4);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease,
+        background 120ms ease;
+}
+
+.inboxThreadCard:hover {
+    /* Hover effect for message cards */
+    border-color: #c7c8d0;
+    box-shadow: var(--shadow);
+    transform: translateY(-1px);
+}
+
+.inboxThreadCard.active {
+    /* Styling for the selected message in the left list */
+    border-color: #cfd2dc;
+    box-shadow: var(--shadow);
+    background: #ffffff;
+}
+
+.inboxThreadTop {
+    /* Top row inside a message card: subject on left, time on right */
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-3);
+    align-items: flex-start;
+}
+
+.inboxThreadSubjectRow {
+    /* Keeps subject and unread dot on one line */
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+}
+
+.inboxThreadSubject {
+    /* Subject text in left message list */
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.inboxUnreadDot {
+    /* Small dot to show unread message */
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #111;
+    flex: 0 0 auto;
+}
+
+.inboxThreadTime {
+    /* Timestamp on left message list */
+    white-space: nowrap;
+    color: var(--muted);
+    font-size: var(--text-xs);
+}
+
+.inboxThreadSender {
+    /* Sender name on left message list */
+    margin-top: var(--s-2);
+    font-size: var(--text-sm);
+    color: #2f3440;
+    font-weight: 600;
+}
+
+.inboxThreadMeta {
+    /* Bottom row in message card: course pill + read/unread/sent label */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-3);
+    margin-top: var(--s-3);
+}
+
+.inboxCoursePill {
+    /* Small rounded label for course name */
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    font-size: var(--text-xs);
+    color: var(--muted);
+    background: #f6f7fa;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 10px;
+}
+
+.inboxStatusLabel {
+    /* Small status label on the right side of message card */
+    color: var(--muted);
+    font-size: var(--text-xs);
+}
+
+.inboxViewer {
+    /* Right side where selected message is shown */
+    padding: var(--s-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+    background: #fff;
+    align-items: stretch;
+}
+
+.inboxViewerHeader {
+    /* Top section in the right panel: title on left, action buttons on right */
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--s-5);
+    padding-bottom: var(--s-4);
+    border-bottom: 1px solid var(--border);
+}
+
+.inboxViewerTitle {
+    /* Subject line in the right panel */
+    margin-top: var(--s-3);
+}
+
+.inboxActions {
+    /* Reply, Reply all, Delete buttons */
+    display: flex;
+    gap: var(--s-2);
+    flex-wrap: wrap;
+}
+
+.inboxDangerBtn {
+    /* Red-tinted button text for delete */
+    color: #7a1f1f;
+}
+
+.inboxDetailCard {
+    /* Stack of metadata rows and the body card */
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+}
+
+.inboxDetailRow {
+    /* One metadata row: label on left, value on right */
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: var(--s-3);
+    align-items: start;
+    font-size: var(--text-sm);
+}
+
+.inboxDetailLabel {
+    /* Label text such as From / Participants / Received */
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.inboxBodyCard {
+    /* Main message body box */
+    margin-top: var(--s-2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-2);
+    background: #fafafa;
+    padding: var(--s-5);
+    line-height: 1.7;
+    white-space: pre-wrap;
+}
+
+.inboxInfoState,
+.inboxErrorState {
+    /* Shared styling for loading / empty / error messages */
+    border: 1px dashed var(--border);
+    border-radius: var(--r-2);
+    padding: var(--s-5);
+    background: #fff;
+    color: var(--muted);
+}
+
+.inboxErrorState {
+    /* Slight red tone for errors */
+    color: #7a1f1f;
+    background: #fff8f8;
+    border-color: #f0d4d4;
+}
+
+.inboxEmptyViewer {
+    /* Centered empty state when nothing is selected */
+    display: grid;
+    place-items: center;
+    text-align: center;
+    min-height: 360px;
+}
+
+.inboxEmptyIcon {
+    /* Big mail icon in empty state */
+    font-size: 3rem;
+    margin-bottom: var(--s-3);
+    opacity: 0.75;
+}
+
+.inboxComposeBackdrop {
+    /* Dark translucent background behind the compose modal */
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    padding: var(--s-5);
+    background: rgba(17, 17, 17, 0.18);
+    backdrop-filter: blur(3px);
+}
+
+.inboxComposeCard {
+    /* White modal card */
+    width: min(760px, 100%);
+}
+
+.inboxComposeHeader {
+    /* Top row inside modal: title and close button */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-4);
+    margin-bottom: var(--s-4);
+}
+
+.inboxComposeForm {
+    /* Vertical layout for compose form fields */
+    display: grid;
+    gap: var(--s-3);
+}
+
+.inboxComposeTopRow {
+    /* Top row of compose form: course select + recipient input */
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: var(--s-3);
+}
+
+.inboxComposeFooter {
+    /* Bottom row in compose modal: helper text and buttons */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-3);
+    margin-top: var(--s-2);
+}
+
+.inboxComposeButtons {
+    /* Cancel and Send buttons in modal */
+    display: flex;
+    gap: var(--s-2);
+}
+
+@media (max-width: 1024px) {
+    .inboxToolbar {
+        /* Stack toolbar vertically on smaller screens */
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .inboxToolbarFilters {
+        /* Stack filters into one column */
+        grid-template-columns: 1fr;
+    }
+
+    .inboxLayout {
+        /* Put sidebar on top of viewer */
+        grid-template-columns: 1fr;
+    }
+
+    .inboxSidebar {
+        /* Remove side border and add bottom border instead */
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        max-height: 340px;
+    }
+
+    .inboxViewerHeader {
+        /* Stack header text and action buttons */
+        flex-direction: column;
+    }
+
+    .inboxComposeTopRow,
+    .inboxComposeFooter {
+        /* Make compose sections easier to fit on tablet widths */
+        grid-template-columns: 1fr;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .inboxComposeButtons {
+        justify-content: flex-end;
+    }
+}
+
+@media (max-width: 720px) {
+    .inboxViewer {
+        /* Slightly smaller padding on phones */
+        padding: var(--s-4);
+    }
+
+    .inboxThreadTop,
+    .inboxThreadMeta {
+        /* Stack message card rows so they fit better */
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .inboxThreadTime {
+        white-space: normal;
+    }
+
+    .inboxDetailRow {
+        /* Put label above value on small screens */
+        grid-template-columns: 1fr;
+    }
+}

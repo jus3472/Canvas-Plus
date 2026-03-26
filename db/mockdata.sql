@@ -16,15 +16,15 @@ INSERT INTO users (id, first_name, last_name, email, password_hash, role) VALUES
 (8, 'Carlos', 'Mendez',  'carlos.mendez@canvas.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'student');
 
 -- USER PREFERENCES
-INSERT INTO user_preferences (user_id, dark_theme, warm_theme, dyslexia_font, color_blind_mode) VALUES
-                                                                                        (1, FALSE, FALSE, FALSE),
-                                                                                        (2, FALSE, FALSE, FALSE),
-                                                                                        (3, TRUE,  FALSE, FALSE),
-                                                                                        (4, FALSE, FALSE, FALSE),
-                                                                                        (5, TRUE,  FALSE, FALSE),
-                                                                                        (6, FALSE, FALSE, FALSE),
-                                                                                        (7, FALSE, TRUE,  FALSE),
-                                                                                        (8, FALSE, FALSE, TRUE);
+INSERT INTO user_preferences (user_id, dark_theme, warm_theme, dyslexia_font) VALUES
+                                                                                    (1, FALSE, FALSE, FALSE),
+                                                                                    (2, FALSE, FALSE, FALSE),
+                                                                                    (3, TRUE,  FALSE, FALSE),
+                                                                                    (4, FALSE, FALSE, FALSE),
+                                                                                    (5, TRUE,  FALSE, FALSE),
+                                                                                    (6, FALSE, FALSE, FALSE),
+                                                                                    (7, FALSE, TRUE,  FALSE),
+                                                                                    (8, FALSE, FALSE, TRUE);
 
 -- NOTIFICATION PREFERENCES
 INSERT INTO notification_preferences (user_id, weekly_digest) VALUES
@@ -169,10 +169,10 @@ INSERT INTO discussion_replies (discussion_id, author_id, body) VALUES
                                                                     (5, 8, 'The ER diagram assignment was challenging but helpful.');
 
 -- CONVERSATIONS & MESSAGES
-INSERT INTO conversations (id, subject) VALUES
-                                            (1, 'Question about Hello World Lab'),
-                                            (2, 'Midterm grade concern'),
-                                            (3, 'Project 1 clarification');
+INSERT INTO conversations (id, course_id, subject) VALUES
+                                                        (1, 1, 'Question about Hello World Lab'),
+                                                        (2, 2, 'Midterm grade concern'),
+                                                        (3, 2, 'Project 1 clarification');
 
 INSERT INTO conversation_participants (conversation_id, user_id, is_read) VALUES
                                                                               (1, 4, TRUE),  (1, 2, TRUE),
@@ -189,4 +189,4 @@ INSERT INTO messages (conversation_id, sender_id, body, sent_at) VALUES
 
                                                                      (3, 5, 'Hi, for Project 1 are we allowed to use CSS frameworks like Bootstrap or do we need to write all CSS from scratch?',    '2025-10-01 09:00:00'),
                                                                      (3, 2, 'Great question Maya! For Project 1, please write your own CSS — no frameworks. Practice the fundamentals.',             '2025-10-01 10:15:00'),
-                                                                     (3, 5, 'Got it, thank you!',
+                                                                     (3, 5, 'Got it, thank you!',                                                                                                         '2025-10-01 10:30:00');

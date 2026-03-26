@@ -16,18 +16,19 @@ import tools.jackson.databind.ObjectMapper;
 public class ToDoService implements ToDoRepo {
 
     private final ObjectMapper mapper;
-    public ToDoService(ObjectMapper mapper) {this.mapper = mapper;}
 
+    public ToDoService(ObjectMapper mapper) {
+        this.mapper = mapper;
+    }
 
     @Override
     public List<TodoDTO> getTodos(String userId) {
         try (InputStream is = new ClassPathResource("mock/todo.json").getInputStream()) {
-            return mapper.readValue(is, new TypeReference<List<TodoDTO>>() {});
+            return mapper.readValue(is, new TypeReference<List<TodoDTO>>() {
+            });
         } catch (Exception e) {
             throw new RuntimeException("Failed to load mock todo.json", e);
         }
     }
-
-
 
 }
