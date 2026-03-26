@@ -42,7 +42,7 @@ public class User implements UserDetails {
     private String password;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, columnDefinition = "ENUM('student','teacher','admin')")
+    @Column(nullable = false)
     private Role role;
 
     @Override
