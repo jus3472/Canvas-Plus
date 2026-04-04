@@ -2403,3 +2403,65 @@ a {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* --------------------------------------------------------------------------
+   Info cards (bootstrap-like student planner)
+   -------------------------------------------------------------------------- */
+.infoCards {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.infoCardStack {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.infoCard {
+  border: 1px solid #dfe2e8;
+  border-radius: 12px;
+  padding: var(--s-4);
+  background: #fff;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(17, 24, 39, 0.06);
+  transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+}
+
+.infoCard:hover {
+  border-color: #c7cbd6;
+  transform: translateY(-2px);
+}
+
+.infoCard.open {
+  border-color: #b3b8c5;
+  box-shadow: 0 10px 20px rgba(17, 24, 39, 0.08);
+}
+
+.infoCardHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  align-items: flex-start;
+}
+
+.infoCardTitle {
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.infoCardSummary {
+  color: var(--muted);
+  margin-top: 6px;
+  font-size: var(--text-sm);
+}
+
+.infoCardChevron {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.infoCardDetail {
+  margin-top: var(--s-3);
+  line-height: 1.55;
+  color: #2f3440;
+}
