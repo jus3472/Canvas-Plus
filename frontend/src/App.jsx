@@ -97,7 +97,7 @@ function NotFound() {
  * We then search the courses data to find the matching course object,
  * and pass that course into CoursePage.
  */
-function CourseRoute() {
+function CourseRoute({ todos }) {
   /**
    * useParams reads values from the URL.
    * Here, it grabs the courseId from the route.
@@ -227,7 +227,7 @@ function AppShell() {
             Dynamic course route:
             example: /courses/1 or /courses/2
           */}
-          <Route path="/courses/:courseId" element={<CourseRoute />} />
+          <Route path="/courses/:courseId" element={<CourseRoute todos={todos} />} />
 
           {/* Classes page */}
           <Route
@@ -296,3 +296,4 @@ export default function App() {
     </AuthProvider>
   );
 }
+
