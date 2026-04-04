@@ -61,7 +61,7 @@ export default function TodoPanel() {
 
       {/* Todo List (capped at 6 items)*/}
       <ul className="todoList">
-        {sorted.slice(0, 6).map((t, idx) => (
+        {sorted.slice(1, 6).map((t, idx) => (
           <li
             key={t.id}
             className={`todoItem ${t.status}`}
