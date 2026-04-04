@@ -10,15 +10,17 @@ import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import com.t33.canvas.controller.ToDoController;
 import com.t33.canvas.dto.Role;
 import com.t33.canvas.model.User;
 import com.t33.canvas.repository.UserRepo;
+import com.t33.canvas.service.ToDoService;
 
 /**
  * Integration test: controller → service → repo → H2 database.
@@ -27,11 +29,9 @@ import com.t33.canvas.repository.UserRepo;
  * then exercises the /api/v1/todos endpoint end-to-end.
  */
 @SpringBootTest
-@AutoConfigureMockMvc
 @TestPropertySource(locations = "classpath:application-test.properties")
 class ToDoControllerTest {
 
-    @Autowired
     private MockMvc mockMvc;
 
     @Autowired
@@ -40,8 +40,13 @@ class ToDoControllerTest {
     @Autowired
     private UserRepo userRepo;
 
+    @Autowired
+    private ToDoService toDoService;
+
     @BeforeEach
     void setUpSchema() {
+        mockMvc = MockMvcBuilders.standaloneSetup(new ToDoController(toDoService)).build();
+
         jdbcTemplate.execute("DROP TABLE IF EXISTS assignments");
         jdbcTemplate.execute("DROP TABLE IF EXISTS enrollments");
         jdbcTemplate.execute("DROP TABLE IF EXISTS courses");
@@ -75,21 +80,22 @@ class ToDoControllerTest {
                 """);
 
         jdbcTemplate.update("INSERT INTO courses (id, name, course_code) VALUES (1, 'Intro CS', 'CS101')");
-        jdbcTemplate.update("INSERT INTO enrollments (id, user_id, course_id, role) VALUES (1, 7, 1, 'student')");
-        jdbcTemplate.update(
-                "INSERT INTO assignments (id, course_id, title, points_possible, due_at, is_published) VALUES (?, ?, ?, ?, ?, ?)",
-                501, 1, "Integration Lab", 75, Timestamp.from(Instant.parse("2099-02-01T12:00:00Z")), true);
 
-        // Ensure user exists for resolver
-        userRepo.findByEmail("ethan.brooks@canvas.com").ifPresentOrElse(
-                u -> {},
-                () -> userRepo.save(User.builder()
+        // Ensure user exists for resolver and capture generated id
+        Integer userId = userRepo.findByEmail("ethan.brooks@canvas.com")
+                .map(User::getId)
+                .orElseGet(() -> userRepo.save(User.builder()
                         .firstName("Ethan")
                         .lastName("Brooks")
                         .email("ethan.brooks@canvas.com")
                         .password("pw")
                         .role(Role.student)
-                        .build()));
+                        .build()).getId());
+
+        jdbcTemplate.update("INSERT INTO enrollments (id, user_id, course_id, role) VALUES (1, ?, 1, 'student')", userId);
+        jdbcTemplate.update(
+                "INSERT INTO assignments (id, course_id, title, points_possible, due_at, is_published) VALUES (?, ?, ?, ?, ?, ?)",
+                501, 1, "Integration Lab", 75, Timestamp.from(Instant.parse("2099-02-01T12:00:00Z")), true);
     }
 
     @Test

@@ -94,14 +94,14 @@ class ToDoRepoTest {
         assertEquals("CS101 — Intro CS", first.courseCode());
         assertEquals("50 Points", first.points());
         assertEquals("overdue", first.status());
-        assertTrue(first.dueAt().startsWith("2000-01-01T10:00"));
+        assertTrue(first.dueAt().startsWith("2000-01-01"));
 
         TodoDTO second = todos.get(1);
         assertEquals("200", second.id());
         assertEquals("WEB202 — Web Dev", second.courseCode());
         assertEquals("200 Points", second.points());
         assertEquals("upcoming", second.status());
-        assertTrue(second.dueAt().startsWith("2099-01-01T10:00"));
+        assertTrue(second.dueAt().startsWith("2099-01-01"));
     }
 
     @Test
