@@ -11,7 +11,7 @@
  * Think of this file as the "traffic controller" for the React app.
  */
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Routes, Route, Navigate, useNavigate, useParams } from "react-router-dom";
 import Header from "./components/Header.jsx";
 import MiniCalendar from "./components/MiniCalendar.jsx";
@@ -24,7 +24,7 @@ import CoursePage from "./pages/Course.jsx";
 // Mock data
 // For now, this app reads local JSON files instead of making real API calls.
 import courses from "./data/courses.json";
-import todos from "./data/todos.json";
+import todosMock from "./data/todos.json";
 import feedback from "./data/feedback.json";
 import exams from "./data/exams.json";
 import ClassesPage from "./pages/Classes.jsx";
@@ -82,7 +82,7 @@ function NotFound() {
  * We then search the courses data to find the matching course object,
  * and pass that course into CoursePage.
  */
-function CourseRoute() {
+function CourseRoute({ todos }) {
   /**
    * useParams reads values from the URL.
    * Here, it grabs the courseId from the route.
@@ -113,6 +113,27 @@ function CourseRoute() {
  * This is also where we define the app's routing.
  */
 function AppShell() {
+  // --- To-do data: fetch from backend, fallback to mock file --------------
+  const [todos, setTodos] = useState(todosMock);
+
+  useEffect(() => {
+    const base = import.meta.env.VITE_API_BASE_URL;
+    const url = base ? `${base.replace(/\/$/, "")}/api/v1/todos` : "/api/v1/todos";
+
+    fetch(url, {
+      headers: { "X-Demo-User": "ethan.brooks@canvas.com" },
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(await res.text());
+        return res.json();
+      })
+      .then((data) => setTodos(data))
+      .catch(() => {
+        // keep mock data if backend is unreachable
+        setTodos(todosMock);
+      });
+  }, []);
+
   /**
    * useNavigate lets us programmatically change pages.
    * We use it here to move to a course page when a course card is clicked.
@@ -199,7 +220,7 @@ function AppShell() {
             Dynamic course route:
             example: /courses/1 or /courses/2
           */}
-          <Route path="/courses/:courseId" element={<CourseRoute />} />
+          <Route path="/courses/:courseId" element={<CourseRoute todos={todos} />} />
 
           {/* Classes page */}
           <Route

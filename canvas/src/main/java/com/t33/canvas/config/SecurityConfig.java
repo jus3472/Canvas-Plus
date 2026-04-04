@@ -72,6 +72,9 @@ public class SecurityConfig {
                         // Inbox endpoints are public for the current demo flow
                         .requestMatchers(HttpMethod.GET, "/api/v1/inbox").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/messages/**").permitAll()
+                        // To-do list endpoints are public for the demo
+                        .requestMatchers(HttpMethod.GET, "/api/v1/todos").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/todo").permitAll()
 
                         // Allow browser preflight requests
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
