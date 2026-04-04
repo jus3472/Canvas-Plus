@@ -23,6 +23,11 @@ import PreferencesPage from "./pages/Preferences.jsx";
 import CoursePage from "./pages/Course.jsx";
 import LoginPage from "./pages/Login.jsx";
 import RegisterPage from "./pages/Register.jsx";
+
+import courses from "./data/courses.json";
+import feedback from "./data/feedback.json";
+import exams from "./data/exams.json";
+import ClassesPage from "./pages/Classes.jsx";
 import AOS from "aos";
 import { useAppData } from "./context/AppDataContext.jsx";
 
@@ -97,7 +102,7 @@ function NotFound() {
  * We then search the courses data to find the matching course object,
  * and pass that course into CoursePage.
  */
-function CourseRoute({ todos }) {
+function CourseRoute() {
   /**
    * useParams reads values from the URL.
    * Here, it grabs the courseId from the route.
@@ -129,7 +134,7 @@ function CourseRoute({ todos }) {
  * This is also where we define the app's routing.
  */
 function AppShell() {
-  const { todos, } = useAppData();
+  const { todos } = useAppData();
 
   // init AOS once
   useMemo(() => {
@@ -227,7 +232,7 @@ function AppShell() {
             Dynamic course route:
             example: /courses/1 or /courses/2
           */}
-          <Route path="/courses/:courseId" element={<CourseRoute todos={todos} />} />
+          <Route path="/courses/:courseId" element={<CourseRoute />} />
 
           {/* Classes page */}
           <Route
