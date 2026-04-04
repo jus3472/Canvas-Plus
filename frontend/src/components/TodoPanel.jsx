@@ -48,11 +48,11 @@ export default function TodoPanel({ todos }) {
   const next = sorted[0];
 
   return (
-    <section className="panel todoPanel">
+    <section className="panel todoPanel" data-aos="fade-up">
       <h2 className="panelTitle">To-Do List</h2>
 
       {/* Recommendation banner: always shows the most urgent item*/}
-      <div className="recommendation">
+      <div className="recommendation" data-aos="fade-up" data-aos-delay="50">
         <div className="muted">What to do next</div>
         <div className="recommendationTitle">
           {next ? next.title : "Nothing due soon 🎉"}
@@ -61,8 +61,13 @@ export default function TodoPanel({ todos }) {
 
       {/* Todo List (capped at 6 items)*/}
       <ul className="todoList">
-        {sorted.slice(0, 6).map((t) => (
-          <li key={t.id} className={`todoItem ${t.status}`}>
+        {sorted.slice(0, 6).map((t, idx) => (
+          <li
+            key={t.id}
+            className={`todoItem ${t.status}`}
+            data-aos="fade-up"
+            data-aos-delay={100 + idx * 60}
+          >
             <div className="todoIcon" aria-hidden>
               {t.icon ?? "📝"}
             </div>

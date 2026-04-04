@@ -22,6 +22,7 @@ import TodoPanel from "../components/TodoPanel.jsx";
 import MiniCalendar from "../components/MiniCalendar.jsx";
 import FeedbackPanel from "../components/FeedbackPanel.jsx";
 import ExamsPanel from "../components/ExamsPanel.jsx";
+import InfoCards from "../components/InfoCards.jsx";
 
 export default function Dashboard({ courses, todos, feedback, exams, onSelectCourse }) {
   return (
@@ -36,8 +37,9 @@ export default function Dashboard({ courses, todos, feedback, exams, onSelectCou
       {/* Right Column*/}
       <div className="dashboardColumn narrow">
         <TodoPanel todos={todos} />
-	<ExamsPanel exams = {exams} />
+        <ExamsPanel exams={exams} />
         <FeedbackPanel feedback={feedback} />
+        <InfoCards />
       </div>
     </div>
   );

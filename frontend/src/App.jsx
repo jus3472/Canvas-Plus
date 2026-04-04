@@ -28,6 +28,7 @@ import todosMock from "./data/todos.json";
 import feedback from "./data/feedback.json";
 import exams from "./data/exams.json";
 import ClassesPage from "./pages/Classes.jsx";
+import AOS from "aos";
 
 /**
  * navLinks
@@ -117,6 +118,8 @@ function AppShell() {
   const [todos, setTodos] = useState(todosMock);
 
   useEffect(() => {
+    AOS.init({ duration: 600, once: true, offset: 80 });
+
     const base = import.meta.env.VITE_API_BASE_URL;
     const url = base ? `${base.replace(/\/$/, "")}/api/v1/todos` : "/api/v1/todos";
 
