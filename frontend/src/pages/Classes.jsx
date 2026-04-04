@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useAppData } from "../context/AppDataContext.jsx";
 
 function formatDate(value) {
   const d = new Date(value);
@@ -50,7 +51,8 @@ function CourseCard({ course, todos, exams }) {
   );
 }
 
-export default function ClassesPage({ courses, todos, exams }) {
+export default function ClassesPage({ courses, exams }) {
+  const { todos } = useAppData();
   return (
     <div className="classesGrid">
       {courses.map((c) => (

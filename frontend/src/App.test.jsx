@@ -12,7 +12,6 @@ import { MemoryRouter } from "react-router-dom";
 // We import this mock data because some tests compare the rendered result
 // to the real course and todo data used by the app.
 import courses from "./data/courses.json";
-import todos from "./data/todos.json";
 
 // This is the real App component we are testing.
 import App from "./App.jsx";
@@ -143,10 +142,9 @@ describe("App", () => {
     // Check that the course page appears and shows the expected course name.
     expect(await screen.findByTestId("course-page")).toHaveTextContent(courses[1].name);
 
-    // Also check that the Course page received the correct props.
+    // Also check that the Course page received the correct course.
     const courseProps = courseSpy.mock.lastCall[0];
     expect(courseProps.course.id).toBe(2);
-    expect(courseProps.todos).toEqual(todos);
   });
 
   // Test that the Calendar route receives the shared MiniCalendar component
@@ -160,9 +158,8 @@ describe("App", () => {
     // Check that the mocked MiniCalendar is being shown inside it.
     expect(screen.getByTestId("mini-calendar")).toBeInTheDocument();
 
-    // Check that Calendar page got the todo data.
-    const calendarProps = calendarSpy.mock.lastCall[0];
-    expect(calendarProps.todos).toEqual(todos);
+    // Calendar page still renders the mini calendar component.
+    calendarSpy.mock.lastCall[0];
   });
 
   // Test that an unknown route shows the "Page not found" screen.

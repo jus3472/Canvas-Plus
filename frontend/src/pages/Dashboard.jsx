@@ -3,7 +3,6 @@
  *
  * Props:
  *  - courses        {Array}     Enrolled course list
- *  - todos          {Array}     Upcoming / overdue assignments
  *  - feedback       {Array}     Recent instructor feedback items
  *  - onSelectCourse {Function}  Navigates to /courses/:id when a course card is clicked
  *
@@ -24,19 +23,19 @@ import FeedbackPanel from "../components/FeedbackPanel.jsx";
 import ExamsPanel from "../components/ExamsPanel.jsx";
 import InfoCards from "../components/InfoCards.jsx";
 
-export default function Dashboard({ courses, todos, feedback, exams, onSelectCourse }) {
+export default function Dashboard({ courses, feedback, exams, onSelectCourse }) {
   return (
     <div className="dashboardLayout">
       
       {/* Left Column*/}
       <div className="dashboardColumn">
         <CourseGrid courses={courses} onSelectCourse={onSelectCourse} />
-        <MiniCalendar todos={todos} />
+        <MiniCalendar />
       </div>
 
       {/* Right Column*/}
       <div className="dashboardColumn narrow">
-        <TodoPanel todos={todos} />
+        <TodoPanel />
         <ExamsPanel exams={exams} />
         <FeedbackPanel feedback={feedback} />
         <InfoCards />

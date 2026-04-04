@@ -12,12 +12,15 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App.jsx";
 import "./styles.css"; //global design-system styles
 import "aos/dist/aos.css";
+import { AppDataProvider } from "./context/AppDataContext.jsx";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   // StrictMode enables extra runtime checks and double-invocation of effects in dev
   <React.StrictMode>
     <BrowserRouter>
-      <App />
+      <AppDataProvider>
+        <App />
+      </AppDataProvider>
     </BrowserRouter>
   </React.StrictMode>
 );

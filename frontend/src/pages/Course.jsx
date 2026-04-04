@@ -4,7 +4,6 @@
  * Props:
  *  - course  {Object|undefined}  The matched course object; undefined if the
  *                                courseId param didn't match any record
- *  - todos   {Array}             Full todo list; filtered to this course below
  *
  * Accessed via: /courses/:courseId (matched in App.jsx → CourseRoute)
  *
@@ -29,7 +28,10 @@ function formatDue(dueAt) {
   });
 }
 
-export default function CoursePage({ course, todos }) {
+import { useAppData } from "../context/AppDataContext.jsx";
+
+export default function CoursePage({ course }) {
+  const { todos } = useAppData();
   if (!course) {
     return (
       <section className="panel heroPanel">

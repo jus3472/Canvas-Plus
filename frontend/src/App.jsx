@@ -11,7 +11,7 @@
  * Think of this file as the "traffic controller" for the React app.
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Routes, Route, Navigate, useNavigate, useParams } from "react-router-dom";
 import Header from "./components/Header.jsx";
 import MiniCalendar from "./components/MiniCalendar.jsx";
@@ -21,14 +21,12 @@ import InboxPage from "./pages/Inbox.jsx";
 import PreferencesPage from "./pages/Preferences.jsx";
 import CoursePage from "./pages/Course.jsx";
 
-// Mock data
-// For now, this app reads local JSON files instead of making real API calls.
 import courses from "./data/courses.json";
-import todosMock from "./data/todos.json";
 import feedback from "./data/feedback.json";
 import exams from "./data/exams.json";
 import ClassesPage from "./pages/Classes.jsx";
 import AOS from "aos";
+import { useAppData } from "./context/AppDataContext.jsx";
 
 /**
  * navLinks
@@ -83,12 +81,13 @@ function NotFound() {
  * We then search the courses data to find the matching course object,
  * and pass that course into CoursePage.
  */
-function CourseRoute({ todos }) {
+function CourseRoute() {
   /**
    * useParams reads values from the URL.
    * Here, it grabs the courseId from the route.
    */
   const { courseId } = useParams();
+  const { todos } = useAppData();
 
   /**
    * useMemo remembers the result of this search unless courseId changes.
@@ -114,27 +113,12 @@ function CourseRoute({ todos }) {
  * This is also where we define the app's routing.
  */
 function AppShell() {
-  // --- To-do data: fetch from backend, fallback to mock file --------------
-  const [todos, setTodos] = useState(todosMock);
+  const { todos, user } = useAppData();
 
-  useEffect(() => {
+  // init AOS once
+  useMemo(() => {
     AOS.init({ duration: 600, once: true, offset: 80 });
-
-    const base = import.meta.env.VITE_API_BASE_URL;
-    const url = base ? `${base.replace(/\/$/, "")}/api/v1/todos` : "/api/v1/todos";
-
-    fetch(url, {
-      headers: { "X-Demo-User": "ethan.brooks@canvas.com" },
-    })
-      .then(async (res) => {
-        if (!res.ok) throw new Error(await res.text());
-        return res.json();
-      })
-      .then((data) => setTodos(data))
-      .catch(() => {
-        // keep mock data if backend is unreachable
-        setTodos(todosMock);
-      });
+    return null;
   }, []);
 
   /**
@@ -156,7 +140,7 @@ function AppShell() {
    * This lets us control the layout at this level,
    * instead of rebuilding it inside CalendarPage.
    */
-  const calendar = <MiniCalendar todos={todos} />;
+  const calendar = <MiniCalendar />;
 
   /**
    * We pull the semester from the first course in the courses data.
@@ -177,7 +161,7 @@ function AppShell() {
         - semester
         - routes
       */}
-      <Header studentName="Justin Jiang" semester={semester} routes={navLinks} />
+      <Header studentName={user.name} semester={semester} routes={navLinks} />
 
       {/* 
         The main page area where routed pages are displayed.
@@ -196,7 +180,6 @@ function AppShell() {
             element={
               <DashboardPage
                 courses={courses}
-                todos={todos}
                 feedback={feedback}
                 onSelectCourse={goToCourse}
                 exams={exams}
@@ -210,7 +193,7 @@ function AppShell() {
           */}
           <Route
             path="/calendar"
-            element={<CalendarPage todos={todos} calendarComponent={calendar} />}
+            element={<CalendarPage calendarComponent={calendar} />}
           />
 
           {/* Inbox page */}
@@ -223,12 +206,12 @@ function AppShell() {
             Dynamic course route:
             example: /courses/1 or /courses/2
           */}
-          <Route path="/courses/:courseId" element={<CourseRoute todos={todos} />} />
+          <Route path="/courses/:courseId" element={<CourseRoute />} />
 
           {/* Classes page */}
           <Route
             path="/classes"
-            element={<ClassesPage courses={courses} todos={todos} exams={exams} />}
+            element={<ClassesPage courses={courses} exams={exams} />}
           />
 
           {/* Catch-all route for anything unknown */}

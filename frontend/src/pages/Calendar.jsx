@@ -2,10 +2,7 @@
  * pages/Calendar.jsx — Full calendar page with upcoming items agenda
  *
  * Props:
- *  - todos             {Array}     Todo items to display in the agenda list
  *  - calendarComponent {ReactNode} Pre-built <MiniCalendar> passed in from App.jsx
- *                                  so the strip appears at the top of this page
- *                                  without re-importing todos here
  *
  * Layout (vertical stack):
  *  1. MiniCalendar strip (injected via prop)
@@ -36,7 +33,10 @@ function formatLong(dueAt) {
   });
 }
 
-export default function CalendarPage({ todos, calendarComponent }) {
+import { useAppData } from "../context/AppDataContext.jsx";
+
+export default function CalendarPage({ calendarComponent }) {
+  const { todos } = useAppData();
   const upcoming = sortByDate(todos);
 
   return (
