@@ -4,6 +4,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import "../inbox.css";
+import { useAuth } from "../context/AuthContext.jsx";
 
 /**
  * Inbox page
@@ -23,17 +24,6 @@ import "../inbox.css";
  * Those UI-only actions only change React state for now.
  * No POST / DELETE endpoint yet.
  */
-
-const DEMO_USER = {
-  headerValue: "ethan.brooks@canvas.com",
-  displayName: "Ethan Brooks",
-};
-
-const STUDENT_NAME = DEMO_USER.displayName;
-
-// Demo header sent to Spring Boot.
-// Must match a real seeded user once data comes from MySQL.
-const DEMO_HEADERS = { "X-Demo-User": DEMO_USER.headerValue };
 
 // Blank draft state for compose modal.
 const EMPTY_DRAFT = { course: "", to: "", subject: "", body: "" };
@@ -83,9 +73,10 @@ function formatLongTimestamp(value) {
 /**
  * Small fetch helper.
  * Throws if request fails.
+ * Accepts an authHeaders object so the caller can inject the JWT.
  */
-async function getJson(url) {
-  const response = await fetch(url, { headers: DEMO_HEADERS });
+async function getJson(url, authHeaders) {
+  const response = await fetch(url, { headers: authHeaders });
 
   if (!response.ok) {
     throw new Error(`Request failed with status ${response.status}`);
@@ -117,6 +108,10 @@ function matchesSearch(header, query) {
 }
 
 export default function InboxPage() {
+  const { user } = useAuth();
+  // Auth header sent with every API request.
+  const authHeaders = user ? { Authorization: `Bearer ${user.token}` } : {};
+
   // Left list data from /api/v1/inbox
   const [headers, setHeaders] = useState([]);
 
@@ -155,7 +150,7 @@ export default function InboxPage() {
         setLoadingHeaders(true);
         setListError("");
 
-        const data = await getJson("/api/v1/inbox");
+        const data = await getJson("/api/v1/inbox", authHeaders);
         if (ignore) return;
 
         // Safety check. If backend sends weird data, fall back to [].
@@ -259,7 +254,7 @@ export default function InboxPage() {
         setLoadingDetail(true);
         setDetailError("");
 
-        const detail = await getJson(`/api/v1/messages/${selectedId}`);
+        const detail = await getJson(`/api/v1/messages/${selectedId}`, authHeaders);
         if (ignore) return;
 
         // Save detail in cache.
@@ -358,7 +353,7 @@ export default function InboxPage() {
     const sender = safeText(selectedMessage.sender, "");
 
     // Remove current student from recipient list.
-    const others = participants.filter((name) => name !== STUDENT_NAME);
+    const others = participants.filter((name) => name !== `${user?.firstName ?? ""} ${user?.lastName ?? ""}`.trim());
 
     const replyTargets = replyAll
       ? others
@@ -403,7 +398,7 @@ export default function InboxPage() {
       id,
       course: draft.course || "General",
       mailbox: "sent",
-      sender: STUDENT_NAME,
+      sender: `${user?.firstName ?? ""} ${user?.lastName ?? ""}`.trim(),
       subject,
       timestamp,
       read: true,
@@ -412,7 +407,7 @@ export default function InboxPage() {
     // Full detail version.
     const newDetail = {
       ...newHeader,
-      participants: [STUDENT_NAME, ...recipients],
+      participants: [`${user?.firstName ?? ""} ${user?.lastName ?? ""}`.trim(), ...recipients],
       body,
     };
 

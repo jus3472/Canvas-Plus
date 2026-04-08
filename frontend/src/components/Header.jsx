@@ -15,6 +15,7 @@
 
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import logo from "../assets/canvas-logo.png";
+import { useAuth } from "../context/AuthContext.jsx";
 
 /**
  * Header
@@ -40,6 +41,7 @@ export default function Header({ studentName, semester, routes }) {
    * when they click one of the icon buttons.
    */
   const navigate = useNavigate();
+  const { logout } = useAuth();
 
   /**
    * This looks through all routes and finds the first one
@@ -166,19 +168,20 @@ export default function Header({ studentName, semester, routes }) {
           💬
         </button>
 
-        {/* 
-          Profile button:
-          we are keeping this button visible for the future,
-          but it does not do anything yet because the profile page
-          has not been built.
+        {/*
+          Logout button:
+          clears the auth session and sends the user back to /login.
         */}
         <button
           className="iconBtn"
-          aria-label="Profile (Coming soon)"
-          title="Profile (Coming soon)"
-          onClick={() => {}}
+          aria-label="Sign out"
+          title="Sign out"
+          onClick={() => {
+            logout();
+            navigate("/login", { replace: true });
+          }}
         >
-          👤
+          🚪
         </button>
       </div>
     </header>
