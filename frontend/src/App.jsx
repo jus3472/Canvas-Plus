@@ -24,15 +24,13 @@ import CoursePage from "./pages/Course.jsx";
 import LoginPage from "./pages/Login.jsx";
 import RegisterPage from "./pages/Register.jsx";
 
+// Mock data
 import courses from "./data/courses.json";
 import feedback from "./data/feedback.json";
 import exams from "./data/exams.json";
 import ClassesPage from "./pages/Classes.jsx";
 import AOS from "aos";
 import { useAppData } from "./context/AppDataContext.jsx";
-
-
-
 
 // TODO: replace with real auth
 const USER_ID = 4;
@@ -133,7 +131,7 @@ function CourseRoute() {
  *
  * This is also where we define the app's routing.
  */
-function AppShell() {
+function AppShell({ darkTheme, warmTheme, highContrastUi, dyslexiaFont }) {
   const { todos } = useAppData();
 
   // init AOS once
@@ -179,7 +177,6 @@ function AppShell() {
 
   return (
     <div className={`app ${darkTheme ? "dark" : ""} ${warmTheme ? "warm" : ""} ${highContrastUi ? "high-contrast" : ""} ${dyslexiaFont ? "dyslexia" : ""}`}>
-
       {/*
         The header appears on every page.
         We pass in:
