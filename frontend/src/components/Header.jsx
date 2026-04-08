@@ -200,6 +200,22 @@ export default function Header({ studentName, semester, routes }) {
         >
           👤
         </button>
+
+        {/*
+          Logout button:
+          clears the auth session and sends the user back to /login.
+        */}
+        <button
+          className="iconBtn"
+          aria-label="Sign out"
+          title="Sign out"
+          onClick={() => {
+            logout();
+            navigate("/login", { replace: true });
+          }}
+        >
+          🚪
+        </button>
       </div>
     </header>
   );

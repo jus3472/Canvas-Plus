@@ -28,7 +28,7 @@ import profile from "./data/profile.json";
 const API_URL = "http://localhost:8080/api/v1/preferences";
 
 /**
- * This array defines the routes that appear in the shared header.
+ * This array is the single source of truth for the header navigation.
  * Some pages stay hidden from the main nav because they open from icon buttons.
  */
 const navLinks = [
@@ -40,13 +40,17 @@ const navLinks = [
   { to: "/profile", label: "Profile", icon: "👤", showInNav: false },
 ];
 
-// Keep signed-out users on the login page until auth is available.
+/**
+ * Keep signed-out users on the login page until auth is available.
+ */
 function ProtectedRoute({ children }) {
   const { user } = useAuth();
   return user ? children : <Navigate to="/login" replace />;
 }
 
-// Show a small fallback page when the route does not exist.
+/**
+ * Show a small fallback page when the route does not exist.
+ */
 function NotFound() {
   return (
     <section className="panel heroPanel">
@@ -94,7 +98,9 @@ function useCourses() {
   return { courses, loading, error };
 }
 
-// Read the course id from the URL and pass the matching course into CoursePage.
+/**
+ * Read the course id from the URL and pass the matching course into CoursePage.
+ */
 function CourseRoute({ courses }) {
   const { courseId } = useParams();
   const course = useMemo(
@@ -179,6 +185,10 @@ function AppShell({ darkTheme, warmTheme, highContrastUi, dyslexiaFont }) {
   );
 }
 
+/**
+ * Wrap the app in AuthProvider so any screen can read auth state.
+ * The login and register pages stay public, and the app shell stays protected.
+ */
 export default function App() {
   const [darkTheme, setDarkTheme] = useState(false);
   const [warmTheme, setWarmTheme] = useState(false);
