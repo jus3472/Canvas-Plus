@@ -11,7 +11,7 @@
  * Think of this file as the "traffic controller" for the React app.
  */
 
-import { useMemo } from "react";
+import { useMemo, useEffect, useState } from "react";
 import { Routes, Route, Navigate, useNavigate, useParams } from "react-router-dom";
 import Header from "./components/Header.jsx";
 import MiniCalendar from "./components/MiniCalendar.jsx";
@@ -22,12 +22,15 @@ import PreferencesPage from "./pages/Preferences.jsx";
 import CoursePage from "./pages/Course.jsx";
 
 // Mock data
-// For now, this app reads local JSON files instead of making real API calls.
 import courses from "./data/courses.json";
 import todos from "./data/todos.json";
 import feedback from "./data/feedback.json";
 import exams from "./data/exams.json";
 import ClassesPage from "./pages/Classes.jsx";
+
+// TODO: replace with real auth
+const USER_ID = 4;
+const API_URL = "http://localhost:8080/api/v1/preferences";
 
 /**
  * navLinks
@@ -112,7 +115,7 @@ function CourseRoute() {
  *
  * This is also where we define the app's routing.
  */
-function AppShell() {
+function AppShell({darkTheme, warmTheme, highContrastUi, dyslexiaFont}) {
   /**
    * useNavigate lets us programmatically change pages.
    * We use it here to move to a course page when a course card is clicked.
@@ -145,8 +148,8 @@ function AppShell() {
   const semester = courses?.[0]?.semester ?? "Spring 2026";
 
   return (
-    <div className="app">
-      {/* 
+    <div className={`app ${darkTheme ? "dark" : ""} ${warmTheme ? "warm" : ""} ${highContrastUi ?  "high-contrast" : ""} ${dyslexiaFont ? "dyslexia" : ""}`}>
+      {/*
         The header appears on every page.
         We pass in:
         - studentName
@@ -155,12 +158,12 @@ function AppShell() {
       */}
       <Header studentName="Justin Jiang" semester={semester} routes={navLinks} />
 
-      {/* 
+      {/*
         The main page area where routed pages are displayed.
       */}
       <main className="page">
         <Routes>
-          {/* 
+          {/*
             If the user visits "/", automatically send them to "/dashboard".
             "replace" means this redirect does not add an extra history entry.
           */}
@@ -180,7 +183,7 @@ function AppShell() {
             }
           />
 
-          {/* 
+          {/*
             Calendar page
             We pass in the todo data and the prebuilt MiniCalendar component.
           */}
@@ -195,7 +198,7 @@ function AppShell() {
           {/* Preferences page */}
           <Route path="/preferences" element={<PreferencesPage />} />
 
-          {/* 
+          {/*
             Dynamic course route:
             example: /courses/1 or /courses/2
           */}
@@ -224,5 +227,37 @@ function AppShell() {
  * Keeping this wrapper makes the file structure easy to grow later.
  */
 export default function App() {
-  return <AppShell />;
+  const [darkTheme, setDarkTheme] = useState(false);
+  const [warmTheme, setWarmTheme] = useState(false);
+  const [highContrastUi, setHighContrastUi] = useState(false);
+  const [dyslexiaFont, setDyslexiaFont] = useState(false);
+
+  /**
+   * On mount, fetch the user's saved preferences and apply dark theme
+   * if it was previously enabled.
+
+   * TODO: replace USER_ID with real auth
+   */
+  useEffect(() => {
+    fetch(`${API_URL}/${USER_ID}`)
+      .then((res) => {
+        if (!res.ok) return null;
+        return res.json();
+      })
+      .then((data) => {
+        if (data) {
+          setDarkTheme(data.darkTheme ?? false);
+          setWarmTheme(data.warmTheme ?? false);
+          setHighContrastUi(data.highContrastUi ?? false);
+          setDyslexiaFont(data.dyslexiaFont ?? false);
+        }
+      })
+      .catch((err) => console.error("Failed to load preferences:", err));
+  }, []);
+
+  return <AppShell darkTheme={darkTheme}
+                   warmTheme={warmTheme}
+                   highContrastUi={highContrastUi}
+                   dyslexiaFont={dyslexiaFont}
+           />;
 }
