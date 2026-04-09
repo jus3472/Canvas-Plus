@@ -1453,6 +1453,42 @@ a {
   font-size: var(--text-base);
 }
 
+.profileMetaGrid {
+  /* 
+    Show the extra profile facts in a compact two-column grid.
+    This keeps the section easy to scan without adding another large block.
+  */
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+}
+
+.profileMetaItem {
+  /* 
+    Give each fact its own soft card so the labels and values
+    feel organized inside the larger profile panel.
+  */
+  border: 1px solid var(--border);
+  border-radius: var(--r-2);
+  background: rgba(255, 255, 255, 0.78);
+  padding: var(--s-4);
+}
+
+.profileMetaLabel {
+  /* Small muted label above each value. */
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.profileMetaValue {
+  /* Slightly stronger value text so the setting stands out. */
+  margin-top: var(--s-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
 .profileLinks {
   /* 
     Keep links on one row when possible,
@@ -2137,6 +2173,10 @@ a {
   }
 
   .profileSection {
+    grid-template-columns: 1fr;
+  }
+
+  .profileMetaGrid {
     grid-template-columns: 1fr;
   }
 }

@@ -3,6 +3,13 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
+  test: {
+    // Use jsdom so React components can render in a browser-like environment.
+    environment: "jsdom",
+
+    // Load shared test helpers before each test file runs.
+    setupFiles: "./src/test/setup.js",
+  },
   server: {
     proxy: {
       "/api": {
@@ -10,9 +17,5 @@ export default defineConfig({
         changeOrigin: true,
       },
     },
-  },
-  test: {
-    environment: "jsdom",
-    setupFiles: "./src/test/setup.js",
   },
 });

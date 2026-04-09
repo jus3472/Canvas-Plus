@@ -20,13 +20,32 @@ import profilePhoto from "../assets/profile-photo.svg";
  * Props:
  * - profile: an object with
  *   - name
+ *   - pronouns
+ *   - timeZone
+ *   - language
+ *   - notifications
  *   - biography
  *   - links
  *
  * The actual text content comes from profile.json.
  * This component only controls how that data is displayed.
+ *
+ * The details area now includes:
+ * - pronouns
+ * - time zone
+ * - language
+ * - notification preferences
  */
 export default function ProfileSection({ profile }) {
+  // These labeled details sit between the bio and the links.
+  // Keeping them in one array makes the markup easier to extend later.
+  const profileDetails = [
+    { label: "Pronouns", value: profile.pronouns },
+    { label: "Time zone", value: profile.timeZone },
+    { label: "Language", value: profile.language },
+    { label: "Notifications", value: profile.notifications },
+  ];
+
   return (
     <section className="panel heroPanel profileSection">
       {/* 
@@ -46,6 +65,20 @@ export default function ProfileSection({ profile }) {
         */}
         <h2 className="panelTitle profileName">{profile.name}</h2>
         <p className="muted profileBio">{profile.biography}</p>
+
+        {/* 
+          This small grid shows the extra profile facts the user asked for.
+          Each item has a short label and a plain-text value.
+          That makes the section easy to scan without turning it into a form.
+        */}
+        <div className="profileMetaGrid" aria-label={`${profile.name} profile details`}>
+          {profileDetails.map((detail) => (
+            <div key={detail.label} className="profileMetaItem">
+              <div className="profileMetaLabel">{detail.label}</div>
+              <div className="profileMetaValue">{detail.value}</div>
+            </div>
+          ))}
+        </div>
 
         {/* 
           Render each profile link as a pill-shaped action.
