@@ -204,6 +204,13 @@ class AuthenticationServiceTest {
     }
 
     @Test
+    void printBcryptHash() {
+        // Run this once to get the correct hash for "password", then paste it into mockdata.sql
+        String hash = new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder().encode("password");
+        System.out.println("BCrypt hash for 'password': " + hash);
+    }
+
+    @Test
     void login_callsAuthenticationManager() {
         LoginRequest request = new LoginRequest(
             "reeth@canvas.com", 

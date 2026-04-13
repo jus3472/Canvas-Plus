@@ -13,6 +13,7 @@
 
 import { useMemo } from "react";
 import { Routes, Route, Navigate, useNavigate, useParams } from "react-router-dom";
+import { AuthProvider, useAuth } from "./context/AuthContext.jsx";
 import Header from "./components/Header.jsx";
 import MiniCalendar from "./components/MiniCalendar.jsx";
 import DashboardPage from "./pages/Dashboard.jsx";
@@ -20,6 +21,8 @@ import CalendarPage from "./pages/Calendar.jsx";
 import InboxPage from "./pages/Inbox.jsx";
 import PreferencesPage from "./pages/Preferences.jsx";
 import CoursePage from "./pages/Course.jsx";
+import LoginPage from "./pages/Login.jsx";
+import RegisterPage from "./pages/Register.jsx";
 
 import courses from "./data/courses.json";
 import feedback from "./data/feedback.json";
@@ -51,6 +54,17 @@ const navLinks = [
   { to: "/preferences", label: "Preferences", icon: "⚙️", showInNav: false },
   { to: "/inbox", label: "Inbox", icon: "💬", showInNav: false },
 ];
+
+/**
+ * ProtectedRoute
+ *
+ * Wraps any route that requires authentication.
+ * If the user is not logged in, they are redirected to /login.
+ */
+function ProtectedRoute({ children }) {
+  const { user } = useAuth();
+  return user ? children : <Navigate to="/login" replace />;
+}
 
 /**
  * NotFound
@@ -152,16 +166,19 @@ function AppShell() {
    */
   const semester = courses?.[0]?.semester ?? "Spring 2026";
 
+  const { user } = useAuth();
+  const studentName = user ? `${user.firstName} ${user.lastName}` : "";
+
   return (
     <div className="app">
-      {/* 
+      {/*
         The header appears on every page.
         We pass in:
-        - studentName
+        - studentName (pulled from the logged-in user)
         - semester
         - routes
       */}
-      <Header studentName={user.name} semester={semester} routes={navLinks} />
+      <Header studentName={studentName} semester={semester} routes={navLinks} />
 
       {/* 
         The main page area where routed pages are displayed.
@@ -225,11 +242,26 @@ function AppShell() {
 /**
  * App
  *
- * This is the component exported to the rest of the project.
- * It simply returns AppShell.
- *
- * Keeping this wrapper makes the file structure easy to grow later.
+ * Wraps the entire app in AuthProvider so any component can access
+ * auth state. Routes are split into:
+ * - /login and /register: public, no header
+ * - everything else: protected behind ProtectedRoute, renders AppShell
  */
 export default function App() {
-  return <AppShell />;
+  return (
+    <AuthProvider>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route
+          path="/*"
+          element={
+            <ProtectedRoute>
+              <AppShell />
+            </ProtectedRoute>
+          }
+        />
+      </Routes>
+    </AuthProvider>
+  );
 }
