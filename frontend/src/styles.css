@@ -75,6 +75,600 @@
   --text-xl: 1.25rem;
 }
 
+/* ── Dark Theme ─────────────────────────────────────────────────────────── */
+/*
+ * The dark theme is activated by adding the "dark" class to the root .app div
+ * in App.jsx when the user's darkTheme preference is true.
+ *
+ * Overrides the CSS variables defined in :root, so every component
+ * that uses var(--panel), var(--border), etc. automatically switches to dark
+ * values without needing individual component changes.
+ *
+ * Additional .dark rules below target specific components that use hardcoded
+ * colors instead of CSS variables — those need to be overridden explicitly.
+ *
+ */
+.dark {
+  /* Page-level background and text color */
+  background: #12121a;
+  color: #e0e0f0;
+
+  /* Override CSS variables so all components using them go dark automatically */
+  --panel: #1e1e2e; /* Card and panel backgrounds */
+  --border: #3a3a4a; /* Border lines between elements */
+  --shadow: 0 10px 26px rgba(0, 0, 0, 0.4); /* Deeper shadow for dark backgrounds */
+  --muted: #a0a0b0; /* Secondary/muted text color */
+}
+
+.dark .header {
+  background: rgba(18, 18, 26, 0.92);
+  border-bottom: 1px solid var(--border);
+}
+
+.dark .nav {
+  background: #1e1e2e;
+  border: 1px solid var(--border);
+}
+
+.dark .navLink.active {
+  background: #e0e0f0;
+  color: #12121a;
+}
+
+.dark .iconBtn {
+  background: #1e1e2e;
+  border: 1px solid var(--border);
+  color: #e0e0f0;
+}
+
+.dark .courseCard {
+  background: #1e1e2e;
+  border-color: var(--border);
+}
+
+.dark .courseCard:hover {
+  background: #2a2a3e;
+}
+
+.dark .dayBtn {
+  background: #1e1e2e;
+  border-color: var(--border);
+  color: #e0e0f0;
+}
+
+.dark .ghostBtn {
+  background: #1e1e2e;
+  border-color: var(--border);
+  color: #e0e0f0;
+}
+
+/* Panels — dashboard, preferences, inbox sections */
+.dark .panel {
+  background: #1e1e2e;
+  border-color: var(--border);
+  color: #e0e0f0;
+}
+
+/* Page background */
+.dark .page {
+  background: #12121a;
+}
+
+/* All headings inside panels */
+.dark .panelTitle {
+  color: #e0e0f0;
+}
+
+/* Muted text */
+.dark .muted {
+  color: #a0a0b0;
+}
+
+/* Course cards text */
+.dark .courseName {
+  color: #e0e0f0;
+}
+
+/* to do list items */
+.dark .todoItem {
+  background: #1e1e2e;
+  border-color: var(--border);
+  color: #e0e0f0;
+}
+
+.dark .todoTitle {
+  color: #e0e0f0;
+}
+
+.dark .todoIcon {
+  background: #2a2a3e;
+}
+
+/* Feedback and exam items */
+.dark .feedbackItem {
+  background: #1e1e2e;
+  border-color: var(--border);
+}
+
+.dark .feedbackTitle {
+  color: #e0e0f0;
+}
+
+.dark .feedbackDate {
+  color: #a0a0b0;
+}
+
+/* Agenda rows — calendar page */
+.dark .agendaRow {
+  background: #1e1e2e;
+  border-color: var(--border);
+  color: #e0e0f0;
+}
+
+.dark .agendaIcon {
+  background: #2a2a3e;
+}
+
+.dark .agendaTitle {
+  color: #e0e0f0;
+}
+
+/* Day detail strip — mini calendar */
+.dark .dayDetails {
+  border-color: var(--border);
+  color: #e0e0f0;
+}
+
+/* Recommendation banner — to do list panel */
+.dark .recommendation {
+  background: #2a2a3e;
+  border-color: var(--border);
+  color: #e0e0f0;
+}
+
+.dark .recommendationTitle {
+  color: #e0e0f0;
+}
+
+/* Preferences rows */
+.dark .prefRow {
+  background: #1e1e2e;
+  border-color: var(--border);
+  color: #e0e0f0;
+}
+
+.dark .prefRow label {
+  color: #e0e0f0;
+}
+
+/* Hero panels */
+.dark .heroPanel {
+  background: linear-gradient(120deg, #1e1e2e, #2a2a3e);
+  color: #e0e0f0;
+}
+
+/* Class cards */
+.dark .classCard {
+  background: #1e1e2e;
+  border-color: var(--border);
+  color: #e0e0f0;
+}
+
+.dark .classGrade {
+  color: #e0e0f0;
+}
+
+.dark .classUpcomingList {
+  border-color: var(--border);
+}
+
+.dark .classUpcomingTitle {
+  color: #e0e0f0;
+}
+
+/* Progress bar */
+.dark .progress {
+  background: #2a2a3e;
+}
+
+/* Inbox — uses inbox.css separately */
+.dark .inboxPageShell {
+  background: #1e1e2e;
+}
+
+.dark .inboxToolbar {
+  background: #1e1e2e;
+  border-color: var(--border);
+}
+
+.dark .inboxSelect,
+.dark .inboxInput,
+.dark .inboxSearchInput,
+.dark .inboxTextarea {
+  background: #2a2a3e;
+  border-color: var(--border);
+  color: #e0e0f0;
+}
+
+.dark .inboxThreadCard {
+  background: #1e1e2e;
+  border-color: var(--border);
+  color: #e0e0f0;
+}
+
+.dark .inboxThreadCard:hover {
+  background: #2a2a3e;
+}
+
+.dark .inboxThreadCard.active {
+  background: #2a2a3e;
+}
+
+.dark .inboxThreadSubject {
+  color: #e0e0f0;
+}
+
+.dark .inboxSidebar {
+  background: #16162a;
+  border-color: var(--border);
+}
+
+.dark .inboxViewer {
+  background: #1e1e2e;
+}
+
+.dark .inboxViewerHeader {
+  border-color: var(--border);
+}
+
+.dark .inboxBodyCard {
+  background: #2a2a3e;
+  border-color: var(--border);
+  color: #e0e0f0;
+}
+
+.dark .inboxDetailRow {
+  color: #e0e0f0;
+}
+
+.dark .inboxCoursePill {
+  background: #2a2a3e;
+  border-color: var(--border);
+  color: #a0a0b0;
+}
+
+.dark .inboxComposeCard {
+  background: #1e1e2e;
+  color: #e0e0f0;
+}
+
+/* ── Warm Theme ──────────────────────────────────────────────────────────── */
+/*
+ * The warm theme shifts the color palette to warmer, earthy tones.
+ * It is activated by adding the "warm" class to the root .app div in App.jsx
+ * when the user's warmTheme preference is true.
+ *
+ * Adjusts border colors, accent colors, and background tints to feel
+ * more inviting and less stark. The progress bar and active nav link also
+ * shift to a burnt-orange accent color.
+ *
+ * The warm and dark themes can be active simultaneously without conflict
+ * since they target different CSS properties.
+ *
+ */
+.warm {
+  /* Override CSS variables with warmer equivalents */
+  --panel: #fffaf5;       /* Warm off-white panel background */
+  --border: #e8d5c0;      /* Warm beige border color */
+  --shadow: 0 10px 26px rgba(180, 100, 30, 0.08); /* Warm-tinted shadow */
+  --muted: #8a6a50;       /* Warm brown muted text */
+  background: #fdf6ee;    /* Warm page background */
+  color: #2c1a0e;         /* Dark warm brown text */
+}
+
+.warm .header {
+  background: rgba(253, 246, 238, 0.92);
+  border-bottom: 1px solid var(--border);
+}
+
+.warm .nav {
+  background: #fff8f0;
+  border: 1px solid var(--border);
+}
+
+.warm .navLink.active {
+  background: #c45e1a;
+  color: #fff;
+}
+
+.warm .navLink:hover {
+  background: rgba(196, 94, 26, 0.08);
+}
+
+.warm .iconBtn {
+  background: #fff8f0;
+  border: 1px solid var(--border);
+  color: #2c1a0e;
+}
+
+.warm .panel {
+  background: #fffaf5;
+  border-color: var(--border);
+}
+
+.warm .heroPanel {
+  background: linear-gradient(120deg, #fff8f0, #fdecd8);
+}
+
+.warm .courseCard {
+  background: #fffaf5;
+  border-color: var(--border);
+}
+
+.warm .courseCard:hover {
+  background: #fff3e6;
+}
+
+.warm .progressFill {
+  background: linear-gradient(90deg, #c45e1a, #e8853a);
+}
+
+.warm .todoItem {
+  background: #fffaf5;
+  border-color: var(--border);
+}
+
+.warm .todoIcon {
+  background: #fdecd8;
+}
+
+.warm .recommendation {
+  background: #fdecd8;
+  border-color: var(--border);
+}
+
+.warm .feedbackItem {
+  background: #fffaf5;
+  border-color: var(--border);
+}
+
+.warm .agendaRow {
+  background: #fffaf5;
+  border-color: var(--border);
+}
+
+.warm .agendaIcon {
+  background: #fdecd8;
+}
+
+.warm .prefRow {
+  background: #fffaf5;
+  border-color: var(--border);
+}
+
+.warm .classCard {
+  background: #fffaf5;
+  border-color: var(--border);
+}
+
+.warm .dayBtn {
+  background: #fffaf5;
+  border-color: var(--border);
+}
+
+.warm .ghostBtn {
+  background: #fff8f0;
+  border-color: var(--border);
+}
+
+/* ── High Contrast UI ────────────────────────────────────────────────────── */
+/*
+ * The high contrast theme maximizes visual distinction between elements
+ * to improve readability for users with low vision or visual impairments.
+ *
+ * Key changes:
+ * - All borders become solid black (2px) instead of subtle grey
+ * - Backgrounds are pure white, text is pure black
+ * - Font weights are increased for better readability
+ * - All shadows are removed to avoid visual noise
+ * - Active/selected states use pure black fills
+ *
+ * Activated by adding the "high-contrast" class to the root .app div
+ * in App.jsx when the user's highContrastUi preference is true.
+ */
+.high-contrast {
+  /* Override CSS variables for maximum contrast */
+  --panel: #ffffff;   /* Pure white panels */
+  --border: #000000;  /* Pure black borders */
+  --shadow: none;     /* No shadows — they reduce contrast */
+  --muted: #333333;   /* Dark grey for muted text (not pure black so it stays secondary) */
+  background: #ffffff;
+  color: #000000;
+}
+
+.high-contrast .header {
+  background: #ffffff;
+  border-bottom: 3px solid #000000;
+}
+
+.high-contrast .nav {
+  background: #ffffff;
+  border: 2px solid #000000;
+}
+
+.high-contrast .navLink {
+  color: #000000;
+  font-weight: 700;
+}
+
+.high-contrast .navLink.active {
+  background: #000000;
+  color: #ffffff;
+}
+
+.high-contrast .iconBtn {
+  background: #ffffff;
+  border: 2px solid #000000;
+  color: #000000;
+}
+
+.high-contrast .panel {
+  background: #ffffff;
+  border: 2px solid #000000;
+}
+
+.high-contrast .heroPanel {
+  background: #ffffff;
+  border: 2px solid #000000;
+}
+
+.high-contrast .panelTitle {
+  color: #000000;
+  font-weight: 800;
+}
+
+.high-contrast .muted {
+  color: #333333;
+  font-weight: 600;
+}
+
+.high-contrast .courseCard {
+  background: #ffffff;
+  border: 2px solid #000000;
+}
+
+.high-contrast .courseCard:hover {
+  background: #f0f0f0;
+  border-color: #000000;
+}
+
+.high-contrast .courseName {
+  color: #000000;
+  font-weight: 800;
+}
+
+.high-contrast .progressFill {
+  background: #000000;
+}
+
+.high-contrast .progress {
+  background: #cccccc;
+  border: 1px solid #000000;
+}
+
+.high-contrast .todoItem {
+  background: #ffffff;
+  border: 2px solid #000000;
+}
+
+.high-contrast .todoTitle {
+  color: #000000;
+  font-weight: 700;
+}
+
+.high-contrast .todoIcon {
+  background: #f0f0f0;
+  border: 1px solid #000000;
+}
+
+.high-contrast .recommendation {
+  background: #f0f0f0;
+  border: 2px solid #000000;
+}
+
+.high-contrast .recommendationTitle {
+  color: #000000;
+  font-weight: 800;
+}
+
+.high-contrast .feedbackItem {
+  background: #ffffff;
+  border: 2px solid #000000;
+}
+
+.high-contrast .feedbackTitle {
+  color: #000000;
+  font-weight: 700;
+}
+
+.high-contrast .agendaRow {
+  background: #ffffff;
+  border: 2px solid #000000;
+}
+
+.high-contrast .agendaTitle {
+  color: #000000;
+  font-weight: 700;
+}
+
+.high-contrast .agendaIcon {
+  background: #f0f0f0;
+  border: 1px solid #000000;
+}
+
+.high-contrast .prefRow {
+  background: #ffffff;
+  border: 2px solid #000000;
+}
+
+.high-contrast .prefRow label {
+  color: #000000;
+  font-weight: 700;
+}
+
+.high-contrast .classCard {
+  background: #ffffff;
+  border: 2px solid #000000;
+}
+
+.high-contrast .dayBtn {
+  background: #ffffff;
+  border: 2px solid #000000;
+  color: #000000;
+}
+
+.high-contrast .ghostBtn {
+  background: #ffffff;
+  border: 2px solid #000000;
+  color: #000000;
+  font-weight: 700;
+}
+
+.high-contrast .badge {
+  background: #000000;
+  color: #ffffff;
+  border-color: #000000;
+}
+
+/* ── Dyslexia-Friendly Font ──────────────────────────────────────────────── */
+/*
+ * Applies a dyslexia-friendly font stack when the dyslexiaFont preference
+ * is enabled. Uses widely available system fonts that are known to improve
+ * readability for users with dyslexia.
+ *
+ * Comic Sans MS is used as the primary font because its irregular letterforms
+ * make it easier for dyslexic users to distinguish between similar characters.
+ * OpenDyslexic is included as a fallback for systems where it is installed.
+ *
+ * The !important flag is necessary to override any component-level font
+ * declarations, ensuring the font change applies globally across all elements.
+ *
+ * Additional spacing adjustments:
+ * - letter-spacing: extra space between characters aids letter recognition
+ * - word-spacing: extra space between words reduces crowding
+ * - line-height: increased line height prevents lines from blending together
+ *
+ * Activated by adding the "dyslexia" class to the root .app div in App.jsx
+ * when the user's dyslexiaFont preference is true.
+ */
+.dyslexia,
+.dyslexia * {
+  font-family: "Comic Sans MS", "OpenDyslexic", "Arial", sans-serif !important;
+  letter-spacing: 0.05em;  /* Extra space between characters */
+  word-spacing: 0.1em;     /* Extra space between words */
+  line-height: 1.8;        /* Increased line height for better readability */
+}
+
 /* 
   This reset helps box sizing behave more predictably.
   It makes width and height calculations easier to reason about.

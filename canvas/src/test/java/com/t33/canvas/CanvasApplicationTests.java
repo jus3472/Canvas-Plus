@@ -10,6 +10,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 @TestPropertySource(locations = "classpath:application-test.properties")
 class CanvasApplicationTests {
 
+
 	@MockitoBean
 	PreferencesRepo preferencesRepo;
 
