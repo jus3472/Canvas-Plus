@@ -13,6 +13,7 @@
 
 import { useMemo, useEffect, useState } from "react";
 import { Routes, Route, Navigate, useNavigate, useParams } from "react-router-dom";
+import { AuthProvider, useAuth } from "./context/AuthContext.jsx";
 import Header from "./components/Header.jsx";
 import MiniCalendar from "./components/MiniCalendar.jsx";
 import DashboardPage from "./pages/Dashboard.jsx";
@@ -20,6 +21,8 @@ import CalendarPage from "./pages/Calendar.jsx";
 import InboxPage from "./pages/Inbox.jsx";
 import PreferencesPage from "./pages/Preferences.jsx";
 import CoursePage from "./pages/Course.jsx";
+import LoginPage from "./pages/Login.jsx";
+import RegisterPage from "./pages/Register.jsx";
 
 // Mock data
 import courses from "./data/courses.json";
@@ -55,6 +58,17 @@ const navLinks = [
   { to: "/preferences", label: "Preferences", icon: "⚙️", showInNav: false },
   { to: "/inbox", label: "Inbox", icon: "💬", showInNav: false },
 ];
+
+/**
+ * ProtectedRoute
+ *
+ * Wraps any route that requires authentication.
+ * If the user is not logged in, they are redirected to /login.
+ */
+function ProtectedRoute({ children }) {
+  const { user } = useAuth();
+  return user ? children : <Navigate to="/login" replace />;
+}
 
 /**
  * NotFound
@@ -147,16 +161,20 @@ function AppShell({darkTheme, warmTheme, highContrastUi, dyslexiaFont}) {
    */
   const semester = courses?.[0]?.semester ?? "Spring 2026";
 
+  const { user } = useAuth();
+  const studentName = user ? `${user.firstName} ${user.lastName}` : "";
+
   return (
     <div className={`app ${darkTheme ? "dark" : ""} ${warmTheme ? "warm" : ""} ${highContrastUi ?  "high-contrast" : ""} ${dyslexiaFont ? "dyslexia" : ""}`}>
+
       {/*
         The header appears on every page.
         We pass in:
-        - studentName
+        - studentName (pulled from the logged-in user)
         - semester
         - routes
       */}
-      <Header studentName="Justin Jiang" semester={semester} routes={navLinks} />
+      <Header studentName={studentName} semester={semester} routes={navLinks} />
 
       {/*
         The main page area where routed pages are displayed.
@@ -221,23 +239,17 @@ function AppShell({darkTheme, warmTheme, highContrastUi, dyslexiaFont}) {
 /**
  * App
  *
- * This is the component exported to the rest of the project.
- * It simply returns AppShell.
- *
- * Keeping this wrapper makes the file structure easy to grow later.
+ * Wraps the entire app in AuthProvider so any component can access
+ * auth state. Routes are split into:
+ * - /login and /register: public, no header
+ * - everything else: protected behind ProtectedRoute, renders AppShell
  */
 export default function App() {
-  const [darkTheme, setDarkTheme] = useState(false);
+const [darkTheme, setDarkTheme] = useState(false);
   const [warmTheme, setWarmTheme] = useState(false);
   const [highContrastUi, setHighContrastUi] = useState(false);
   const [dyslexiaFont, setDyslexiaFont] = useState(false);
 
-  /**
-   * On mount, fetch the user's saved preferences and apply dark theme
-   * if it was previously enabled.
-
-   * TODO: replace USER_ID with real auth
-   */
   useEffect(() => {
     fetch(`${API_URL}/${USER_ID}`)
       .then((res) => {
@@ -255,9 +267,25 @@ export default function App() {
       .catch((err) => console.error("Failed to load preferences:", err));
   }, []);
 
-  return <AppShell darkTheme={darkTheme}
-                   warmTheme={warmTheme}
-                   highContrastUi={highContrastUi}
-                   dyslexiaFont={dyslexiaFont}
-           />;
+  return (
+    <AuthProvider>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route
+          path="/*"
+          element={
+            <ProtectedRoute>
+              <AppShell
+                darkTheme={darkTheme}
+                warmTheme={warmTheme}
+                highContrastUi={highContrastUi}
+                dyslexiaFont={dyslexiaFont}
+              />
+            </ProtectedRoute>
+          }
+        />
+      </Routes>
+    </AuthProvider>
+  );
 }
