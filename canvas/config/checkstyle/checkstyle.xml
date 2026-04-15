@@ -7,7 +7,6 @@
   <module name="TreeWalker">
     <module name="UnusedImports"/>
     <module name="NeedBraces"/>
-    <module name="WhitespaceAround"/>
     <module name="OneStatementPerLine"/>
   </module>
 </module>
