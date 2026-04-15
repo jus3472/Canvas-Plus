@@ -122,7 +122,7 @@ export default function CalendarPage({ todos = [], calendarComponent }) {
           {upcoming.length === 0 ? (
             <EmptyState />
           ) : (
-            upcoming.map((item) => (
+            upcoming.map((item, index) => (
               <AgendaItem key={item.id ?? Math.random()} item={item} />
             ))
           )}
