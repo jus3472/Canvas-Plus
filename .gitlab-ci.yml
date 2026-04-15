@@ -1,0 +1,71 @@
+# GitLab CI/CD scaffold for linting, styling, and checking test coverage
+
+stages:
+  - lint
+  - test
+
+# frontend
+frontend_lint:
+  stage: lint
+  image: node:20
+  cache:
+    key: ${CI_PROJECT_NAME}-frontend-${CI_COMMIT_REF_SLUG}
+    paths:
+      - frontend/node_modules/
+  script:
+    - cd frontend
+    - npm ci
+    - npx prettier --check "src/**/*.{js,jsx,ts,tsx,css}"  # style check
+    - npm run lint                                          
+  artifacts:
+    when: on_failure
+    paths:
+      - frontend/
+
+# backend
+backend_lint:
+  stage: lint
+  image: gradle:8.7-jdk21
+  cache:
+    key: ${CI_PROJECT_NAME}-gradle-${CI_COMMIT_REF_SLUG}
+    paths:
+      - canvas/.gradle/
+  script:
+    - cd canvas
+    - ./gradlew checkstyleMain checkstyleTest --no-daemon   # style + lint
+  artifacts:
+    when: on_failure
+    paths:
+      - canvas/build/reports/checkstyle/
+
+backend_test:
+  stage: test
+  image: gradle:8.7-jdk21
+  services:
+    - name: mysql:8.0
+      alias: mysql
+  variables:
+    MYSQL_DATABASE: CanvasPlus
+    MYSQL_ROOT_PASSWORD: pass
+    SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/CanvasPlus?useSSL=false&allowPublicKeyRetrieval=true
+    SPRING_DATASOURCE_USERNAME: root
+    SPRING_DATASOURCE_PASSWORD: $MYSQL_ROOT_PASSWORD
+    GRADLE_USER_HOME: .gradle
+  cache:
+    key: ${CI_PROJECT_NAME}-gradle-${CI_COMMIT_REF_SLUG}
+    paths:
+      - canvas/.gradle/
+      - canvas/build/
+  before_script:
+    - apt-get update && apt-get install -y default-mysql-client
+    - until mysqladmin ping -hmysql -uroot -p$MYSQL_ROOT_PASSWORD --silent; do echo "waiting for mysql"; sleep 2; done
+    - mysql -hmysql -uroot -p$MYSQL_ROOT_PASSWORD < db/init.sql
+  script:
+    - cd canvas
+    - ./gradlew test jacocoTestReport jacocoTestCoverageVerification --no-daemon
+  artifacts:
+    when: always
+    paths:
+      - canvas/build/test-results/
+      - canvas/build/reports/tests/
+      - canvas/build/reports/jacoco/
