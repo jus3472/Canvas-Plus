@@ -67,7 +67,7 @@ function renderApp() {
   return render(
     <MemoryRouter initialEntries={["/dashboard"]}>
       <App />
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 }
 
@@ -82,8 +82,8 @@ function mockFetchWithPreferences(prefs) {
       Promise.resolve({
         ok: true,
         json: () => Promise.resolve(prefs),
-      })
-    )
+      }),
+    ),
   );
 }
 
@@ -97,15 +97,14 @@ function mockFetchWithFailure() {
     vi.fn(() =>
       Promise.resolve({
         ok: false,
-      })
-    )
+      }),
+    ),
   );
 }
 
 // ── Tests ───────────────────────────────────────────────────────────────────
 
 describe("App — theme preference classes", () => {
-
   // Clear mocks before each test so one test does not affect another
   beforeEach(() => {
     vi.restoreAllMocks();
@@ -155,7 +154,9 @@ describe("App — theme preference classes", () => {
 
     // Assert
     await waitFor(() => {
-      expect(document.querySelector(".app").classList.contains("dark")).toBe(true);
+      expect(document.querySelector(".app").classList.contains("dark")).toBe(
+        true,
+      );
     });
   });
 
@@ -177,7 +178,9 @@ describe("App — theme preference classes", () => {
 
     // Assert
     await waitFor(() => {
-      expect(document.querySelector(".app").classList.contains("warm")).toBe(true);
+      expect(document.querySelector(".app").classList.contains("warm")).toBe(
+        true,
+      );
     });
   });
 
@@ -199,7 +202,9 @@ describe("App — theme preference classes", () => {
 
     // Assert
     await waitFor(() => {
-      expect(document.querySelector(".app").classList.contains("high-contrast")).toBe(true);
+      expect(
+        document.querySelector(".app").classList.contains("high-contrast"),
+      ).toBe(true);
     });
   });
 
@@ -221,7 +226,9 @@ describe("App — theme preference classes", () => {
 
     // Assert
     await waitFor(() => {
-      expect(document.querySelector(".app").classList.contains("dyslexia")).toBe(true);
+      expect(
+        document.querySelector(".app").classList.contains("dyslexia"),
+      ).toBe(true);
     });
   });
 
@@ -292,7 +299,7 @@ describe("App — theme preference classes", () => {
 
     // Assert — fetch was called with the preferences endpoint
     expect(fetch).toHaveBeenCalledWith(
-      expect.stringContaining("/api/v1/preferences/")
+      expect.stringContaining("/api/v1/preferences/"),
     );
   });
 });

@@ -15,7 +15,7 @@
 
 /**
  * ProgressBar - thin visual indicator of course completion
- * 
+ *
  */
 function ProgressBar({ value }) {
   const pct = Math.max(0, Math.min(100, Math.round(value * 100)));

@@ -1,8 +1,8 @@
 /**
  * main.jsx - application entry point
- * 
+ *
  * Mounts React acpp into #root
- * BrowserRouter is placed here so the entire app tree has access to 
+ * BrowserRouter is placed here so the entire app tree has access to
  * React Router's context without any extra provider nesting
  */
 
@@ -18,5 +18,5 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     <BrowserRouter>
       <App />
     </BrowserRouter>
-  </React.StrictMode>
+  </React.StrictMode>,
 );

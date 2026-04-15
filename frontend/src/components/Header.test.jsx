@@ -37,11 +37,15 @@ function LocationDisplay() {
 function renderHeader(initialEntries) {
   return render(
     <MemoryRouter initialEntries={initialEntries}>
-      <Header studentName="Justin Jiang" semester="Spring 2026" routes={routes} />
+      <Header
+        studentName="Justin Jiang"
+        semester="Spring 2026"
+        routes={routes}
+      />
       <Routes>
         <Route path="*" element={<LocationDisplay />} />
       </Routes>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 }
 
@@ -55,17 +59,25 @@ describe("Header", () => {
     // Check the semester, student name, and page title.
     expect(screen.getByText("Spring 2026")).toBeInTheDocument();
     expect(screen.getByText("Justin Jiang")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Dashboard" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Dashboard" }),
+    ).toBeInTheDocument();
 
     // These routes should appear in the center nav.
-    expect(screen.getByRole("link", { name: /dashboard/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /dashboard/i }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /classes/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /calendar/i })).toBeInTheDocument();
 
     // These routes should NOT appear in the center nav,
     // because they are icon-only routes.
-    expect(screen.queryByRole("link", { name: /preferences/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /inbox/i })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /preferences/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /inbox/i }),
+    ).not.toBeInTheDocument();
   });
 
   // Test that nested URLs still map to the correct page title
@@ -74,17 +86,23 @@ describe("Header", () => {
     renderHeader(["/calendar/week"]);
 
     // Even though the path is nested, the title should still say "Calendar".
-    expect(screen.getByRole("heading", { name: "Calendar" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Calendar" }),
+    ).toBeInTheDocument();
 
     // The Calendar nav link should be marked as active.
-    expect(screen.getByRole("link", { name: /calendar/i })).toHaveClass("active");
+    expect(screen.getByRole("link", { name: /calendar/i })).toHaveClass(
+      "active",
+    );
   });
 
   // Test the fallback behavior when the current route does not match anything.
   it("falls back to Dashboard when the current path does not match a route", () => {
     renderHeader(["/unknown"]);
 
-    expect(screen.getByRole("heading", { name: "Dashboard" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Dashboard" }),
+    ).toBeInTheDocument();
   });
 
   // Test that the utility icon buttons navigate correctly.

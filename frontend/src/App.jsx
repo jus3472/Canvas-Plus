@@ -12,7 +12,13 @@
  */
 
 import { useMemo, useEffect, useState } from "react";
-import { Routes, Route, Navigate, useNavigate, useParams } from "react-router-dom";
+import {
+  Routes,
+  Route,
+  Navigate,
+  useNavigate,
+  useParams,
+} from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext.jsx";
 import Header from "./components/Header.jsx";
 import MiniCalendar from "./components/MiniCalendar.jsx";
@@ -83,7 +89,9 @@ function NotFound() {
   return (
     <section className="panel heroPanel">
       <h2 className="panelTitle">Page not found</h2>
-      <p className="muted">Use the navigation above to return to the dashboard.</p>
+      <p className="muted">
+        Use the navigation above to return to the dashboard.
+      </p>
     </section>
   );
 }
@@ -113,7 +121,10 @@ function CourseRoute() {
    * We convert c.id to a string because URL parameters are strings,
    * and our course IDs in the JSON are numbers.
    */
-  const course = useMemo(() => courses.find((c) => String(c.id) === courseId), [courseId]);
+  const course = useMemo(
+    () => courses.find((c) => String(c.id) === courseId),
+    [courseId],
+  );
 
   /**
    * Pass the found course and the todo list into CoursePage.
@@ -129,7 +140,7 @@ function CourseRoute() {
  *
  * This is also where we define the app's routing.
  */
-function AppShell({darkTheme, warmTheme, highContrastUi, dyslexiaFont}) {
+function AppShell({ darkTheme, warmTheme, highContrastUi, dyslexiaFont }) {
   /**
    * useNavigate lets us programmatically change pages.
    * We use it here to move to a course page when a course card is clicked.
@@ -165,8 +176,9 @@ function AppShell({darkTheme, warmTheme, highContrastUi, dyslexiaFont}) {
   const studentName = user ? `${user.firstName} ${user.lastName}` : "";
 
   return (
-    <div className={`app ${darkTheme ? "dark" : ""} ${warmTheme ? "warm" : ""} ${highContrastUi ?  "high-contrast" : ""} ${dyslexiaFont ? "dyslexia" : ""}`}>
-
+    <div
+      className={`app ${darkTheme ? "dark" : ""} ${warmTheme ? "warm" : ""} ${highContrastUi ? "high-contrast" : ""} ${dyslexiaFont ? "dyslexia" : ""}`}
+    >
       {/*
         The header appears on every page.
         We pass in:
@@ -207,7 +219,9 @@ function AppShell({darkTheme, warmTheme, highContrastUi, dyslexiaFont}) {
           */}
           <Route
             path="/calendar"
-            element={<CalendarPage todos={todos} calendarComponent={calendar} />}
+            element={
+              <CalendarPage todos={todos} calendarComponent={calendar} />
+            }
           />
 
           {/* Inbox page */}
@@ -225,7 +239,9 @@ function AppShell({darkTheme, warmTheme, highContrastUi, dyslexiaFont}) {
           {/* Classes page */}
           <Route
             path="/classes"
-            element={<ClassesPage courses={courses} todos={todos} exams={exams} />}
+            element={
+              <ClassesPage courses={courses} todos={todos} exams={exams} />
+            }
           />
 
           {/* Catch-all route for anything unknown */}
@@ -245,7 +261,7 @@ function AppShell({darkTheme, warmTheme, highContrastUi, dyslexiaFont}) {
  * - everything else: protected behind ProtectedRoute, renders AppShell
  */
 export default function App() {
-const [darkTheme, setDarkTheme] = useState(false);
+  const [darkTheme, setDarkTheme] = useState(false);
   const [warmTheme, setWarmTheme] = useState(false);
   const [highContrastUi, setHighContrastUi] = useState(false);
   const [dyslexiaFont, setDyslexiaFont] = useState(false);

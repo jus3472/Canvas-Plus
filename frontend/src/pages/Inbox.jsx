@@ -184,7 +184,8 @@ export default function InboxPage() {
 
   // Fallback course option.
   // Useful if list empty.
-  const selectableCourses = courseOptions.length > 0 ? courseOptions : ["General"];
+  const selectableCourses =
+    courseOptions.length > 0 ? courseOptions : ["General"];
 
   /**
    * If current course filter disappears after local delete,
@@ -231,7 +232,7 @@ export default function InboxPage() {
     }
 
     const selectionStillExists = filteredHeaders.some(
-      (header) => header.id === selectedId
+      (header) => header.id === selectedId,
     );
 
     if (!selectedId || !selectionStillExists) {
@@ -254,7 +255,10 @@ export default function InboxPage() {
         setLoadingDetail(true);
         setDetailError("");
 
-        const detail = await getJson(`/api/v1/messages/${selectedId}`, authHeaders);
+        const detail = await getJson(
+          `/api/v1/messages/${selectedId}`,
+          authHeaders,
+        );
         if (ignore) return;
 
         // Save detail in cache.
@@ -267,8 +271,8 @@ export default function InboxPage() {
         // Good enough for now until backend persistence exists.
         setHeaders((current) =>
           current.map((header) =>
-            header.id === selectedId ? { ...header, read: true } : header
-          )
+            header.id === selectedId ? { ...header, read: true } : header,
+          ),
         );
       } catch (error) {
         if (!ignore) {
@@ -293,7 +297,7 @@ export default function InboxPage() {
     filteredHeaders.find((header) => header.id === selectedId) ?? null;
 
   // Full selected message from detail cache.
-  const selectedMessage = selectedId ? detailsById[selectedId] ?? null : null;
+  const selectedMessage = selectedId ? (detailsById[selectedId] ?? null) : null;
 
   /**
    * Open compose modal.
@@ -328,7 +332,9 @@ export default function InboxPage() {
     if (!selectedId) return;
 
     // Remove header from left list.
-    setHeaders((current) => current.filter((header) => header.id !== selectedId));
+    setHeaders((current) =>
+      current.filter((header) => header.id !== selectedId),
+    );
 
     // Remove cached detail too.
     setDetailsById((current) => {
@@ -353,7 +359,10 @@ export default function InboxPage() {
     const sender = safeText(selectedMessage.sender, "");
 
     // Remove current student from recipient list.
-    const others = participants.filter((name) => name !== `${user?.firstName ?? ""} ${user?.lastName ?? ""}`.trim());
+    const others = participants.filter(
+      (name) =>
+        name !== `${user?.firstName ?? ""} ${user?.lastName ?? ""}`.trim(),
+    );
 
     const replyTargets = replyAll
       ? others
@@ -407,7 +416,10 @@ export default function InboxPage() {
     // Full detail version.
     const newDetail = {
       ...newHeader,
-      participants: [`${user?.firstName ?? ""} ${user?.lastName ?? ""}`.trim(), ...recipients],
+      participants: [
+        `${user?.firstName ?? ""} ${user?.lastName ?? ""}`.trim(),
+        ...recipients,
+      ],
       body,
     };
 
@@ -498,7 +510,10 @@ export default function InboxPage() {
               ) : (
                 filteredHeaders.map((header) => {
                   const isSelected = header.id === selectedId;
-                  const safeSender = safeText(header.sender, "[Unknown Sender]");
+                  const safeSender = safeText(
+                    header.sender,
+                    "[Unknown Sender]",
+                  );
                   const safeSubject = safeText(header.subject, "(No Subject)");
                   const isUnread = header.mailbox === "inbox" && !header.read;
 
@@ -511,11 +526,16 @@ export default function InboxPage() {
                     >
                       <div className="inboxThreadTop">
                         <div className="inboxThreadSubjectRow">
-                          <span className="inboxThreadSubject">{safeSubject}</span>
+                          <span className="inboxThreadSubject">
+                            {safeSubject}
+                          </span>
 
                           {/* Unread dot */}
                           {isUnread ? (
-                            <span className="inboxUnreadDot" aria-label="Unread" />
+                            <span
+                              className="inboxUnreadDot"
+                              aria-label="Unread"
+                            />
                           ) : null}
                         </div>
 
@@ -534,8 +554,8 @@ export default function InboxPage() {
                           {header.mailbox === "sent"
                             ? "Sent"
                             : isUnread
-                            ? "Unread"
-                            : "Read"}
+                              ? "Unread"
+                              : "Read"}
                         </span>
                       </div>
                     </button>
@@ -573,7 +593,9 @@ export default function InboxPage() {
                       {safeText(selectedMessage.subject, "(No Subject)")}
                     </h2>
                     <p className="muted">
-                      {selectedMessage.mailbox === "sent" ? "Sent message" : "Inbox message"}
+                      {selectedMessage.mailbox === "sent"
+                        ? "Sent message"
+                        : "Inbox message"}
                     </p>
                   </div>
 
@@ -607,7 +629,9 @@ export default function InboxPage() {
                 <article className="inboxDetailCard">
                   <div className="inboxDetailRow">
                     <span className="inboxDetailLabel">From</span>
-                    <span>{safeText(selectedMessage.sender, "[Unknown Sender]")}</span>
+                    <span>
+                      {safeText(selectedMessage.sender, "[Unknown Sender]")}
+                    </span>
                   </div>
 
                   <div className="inboxDetailRow">
@@ -622,7 +646,9 @@ export default function InboxPage() {
 
                   <div className="inboxDetailRow">
                     <span className="inboxDetailLabel">Received</span>
-                    <span>{formatLongTimestamp(selectedMessage.timestamp)}</span>
+                    <span>
+                      {formatLongTimestamp(selectedMessage.timestamp)}
+                    </span>
                   </div>
 
                   {/* Main message body */}
@@ -632,7 +658,9 @@ export default function InboxPage() {
                 </article>
               </>
             ) : (
-              <div className="inboxInfoState">Select a message to view its contents.</div>
+              <div className="inboxInfoState">
+                Select a message to view its contents.
+              </div>
             )}
           </section>
         </div>

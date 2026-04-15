@@ -358,12 +358,12 @@
  */
 .warm {
   /* Override CSS variables with warmer equivalents */
-  --panel: #fffaf5;       /* Warm off-white panel background */
-  --border: #e8d5c0;      /* Warm beige border color */
+  --panel: #fffaf5; /* Warm off-white panel background */
+  --border: #e8d5c0; /* Warm beige border color */
   --shadow: 0 10px 26px rgba(180, 100, 30, 0.08); /* Warm-tinted shadow */
-  --muted: #8a6a50;       /* Warm brown muted text */
-  background: #fdf6ee;    /* Warm page background */
-  color: #2c1a0e;         /* Dark warm brown text */
+  --muted: #8a6a50; /* Warm brown muted text */
+  background: #fdf6ee; /* Warm page background */
+  color: #2c1a0e; /* Dark warm brown text */
 }
 
 .warm .header {
@@ -478,10 +478,10 @@
  */
 .high-contrast {
   /* Override CSS variables for maximum contrast */
-  --panel: #ffffff;   /* Pure white panels */
-  --border: #000000;  /* Pure black borders */
-  --shadow: none;     /* No shadows — they reduce contrast */
-  --muted: #333333;   /* Dark grey for muted text (not pure black so it stays secondary) */
+  --panel: #ffffff; /* Pure white panels */
+  --border: #000000; /* Pure black borders */
+  --shadow: none; /* No shadows — they reduce contrast */
+  --muted: #333333; /* Dark grey for muted text (not pure black so it stays secondary) */
   background: #ffffff;
   color: #000000;
 }
@@ -664,9 +664,9 @@
 .dyslexia,
 .dyslexia * {
   font-family: "Comic Sans MS", "OpenDyslexic", "Arial", sans-serif !important;
-  letter-spacing: 0.05em;  /* Extra space between characters */
-  word-spacing: 0.1em;     /* Extra space between words */
-  line-height: 1.8;        /* Increased line height for better readability */
+  letter-spacing: 0.05em; /* Extra space between characters */
+  word-spacing: 0.1em; /* Extra space between words */
+  line-height: 1.8; /* Increased line height for better readability */
 }
 
 /* 
@@ -841,7 +841,10 @@ a {
 
   color: var(--muted);
   font-size: var(--text-sm);
-  transition: background 120ms ease, color 120ms ease, transform 120ms ease;
+  transition:
+    background 120ms ease,
+    color 120ms ease,
+    transform 120ms ease;
 }
 
 /* 
@@ -893,7 +896,10 @@ a {
   display: grid;
   place-items: center;
 
-  transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    background 120ms ease;
 }
 
 /* 
@@ -1018,7 +1024,10 @@ a {
   border-radius: var(--r-2);
   padding: var(--s-4);
   cursor: pointer;
-  transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease,
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease,
+    transform 120ms ease,
     background 120ms ease;
 }
 
@@ -1215,7 +1224,9 @@ a {
   text-align: left;
 
   min-height: 70px;
-  transition: transform 120ms ease, box-shadow 120ms ease;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
 }
 
 /* 
@@ -1576,7 +1587,9 @@ a {
   font: inherit;
   padding: 12px 14px;
   outline: none;
-  transition: border-color 120ms ease, box-shadow 120ms ease;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
 }
 
 /* Focus style for those controls */
@@ -1625,7 +1638,10 @@ a {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 120ms ease, box-shadow 120ms ease, opacity 120ms ease;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    opacity 120ms ease;
 }
 
 /* Hover effect for primary button */
@@ -1669,7 +1685,10 @@ a {
   padding: var(--s-4);
   text-align: left;
   cursor: pointer;
-  transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease,
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease,
+    transform 120ms ease,
     background 120ms ease;
 }
 
@@ -2000,7 +2019,6 @@ a {
 /* ----- Responsive ----- */
 /* Global responsive rules for header, dashboard, and page layout */
 @media (max-width: 1024px) {
-
   /* 
     Stack the header sections vertically if there is not enough horizontal space.
   */
@@ -2043,7 +2061,6 @@ a {
   Phone-sized adjustments.
 */
 @media (max-width: 720px) {
-
   /* 
     Reduce page padding on smaller screens.
   */
@@ -2264,7 +2281,9 @@ a {
   font-family: inherit;
   font-size: var(--text-base);
   background: #fff;
-  transition: border-color 120ms ease, box-shadow 120ms ease;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
   outline: none;
 }
 

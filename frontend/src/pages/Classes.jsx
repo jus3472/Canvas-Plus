@@ -1,4 +1,3 @@
-
 function formatDate(value) {
   const d = new Date(value);
   return d.toLocaleString(undefined, {
@@ -16,7 +15,9 @@ function CourseCard({ course, todos, exams }) {
   const upcoming = [
     ...courseTodos.map((t) => ({ ...t, type: "hw" })),
     ...courseExams.map((e) => ({ ...e, type: "exam", dueAt: e.date })),
-  ].sort((a, b) => new Date(a.dueAt) - new Date(b.dueAt)).slice(0, 3);
+  ]
+    .sort((a, b) => new Date(a.dueAt) - new Date(b.dueAt))
+    .slice(0, 3);
 
   return (
     <div className="classCard">
@@ -33,10 +34,14 @@ function CourseCard({ course, todos, exams }) {
           {upcoming.map((item) => (
             <li key={item.id} className="classUpcomingItem">
               <span className="classUpcomingIcon">
-                {item.type === "exam" ? "🧪" : item.icon ?? "📝"}
+                {item.type === "exam" ? "🧪" : (item.icon ?? "📝")}
               </span>
-              <span className="classUpcomingTitle">{item.title ?? item.name}</span>
-              <span className="classUpcomingDate">{formatDate(item.dueAt)}</span>
+              <span className="classUpcomingTitle">
+                {item.title ?? item.name}
+              </span>
+              <span className="classUpcomingDate">
+                {formatDate(item.dueAt)}
+              </span>
             </li>
           ))}
         </ul>

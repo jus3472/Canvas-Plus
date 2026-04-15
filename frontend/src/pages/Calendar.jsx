@@ -58,7 +58,9 @@ function formatLong(dueAt) {
 function EmptyState() {
   return (
     <li className="agendaEmpty">
-      <span role="img" aria-label="checkmark">✅</span>
+      <span role="img" aria-label="checkmark">
+        ✅
+      </span>
       <p>You&rsquo;re all caught up — nothing due in the next 14 days.</p>
     </li>
   );
@@ -75,9 +77,7 @@ function AgendaItem({ item }) {
       </div>
 
       <div className="agendaContent">
-        <div className="agendaTitle">
-          {item.title?.trim() || "(Untitled)"}
-        </div>
+        <div className="agendaTitle">{item.title?.trim() || "(Untitled)"}</div>
 
         <div className="agendaMeta">
           {item.courseCode ? `${item.courseCode} · ` : ""}
@@ -90,7 +90,11 @@ function AgendaItem({ item }) {
       </div>
 
       {overdue && (
-        <span className="badge badge--overdue" role="status" aria-label="Overdue">
+        <span
+          className="badge badge--overdue"
+          role="status"
+          aria-label="Overdue"
+        >
           Overdue
         </span>
       )}

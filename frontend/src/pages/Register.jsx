@@ -56,7 +56,9 @@ export default function RegisterPage() {
 
       if (!res.ok) {
         let msg = "Registration failed. Please try again.";
-        try { msg = JSON.parse(text).message ?? msg; } catch {}
+        try {
+          msg = JSON.parse(text).message ?? msg;
+        } catch {}
         setError(msg);
         return;
       }

@@ -23,10 +23,15 @@ import MiniCalendar from "../components/MiniCalendar.jsx";
 import FeedbackPanel from "../components/FeedbackPanel.jsx";
 import ExamsPanel from "../components/ExamsPanel.jsx";
 
-export default function Dashboard({ courses, todos, feedback, exams, onSelectCourse }) {
+export default function Dashboard({
+  courses,
+  todos,
+  feedback,
+  exams,
+  onSelectCourse,
+}) {
   return (
     <div className="dashboardLayout">
-      
       {/* Left Column*/}
       <div className="dashboardColumn">
         <CourseGrid courses={courses} onSelectCourse={onSelectCourse} />
@@ -36,7 +41,7 @@ export default function Dashboard({ courses, todos, feedback, exams, onSelectCou
       {/* Right Column*/}
       <div className="dashboardColumn narrow">
         <TodoPanel todos={todos} />
-	<ExamsPanel exams = {exams} />
+        <ExamsPanel exams={exams} />
         <FeedbackPanel feedback={feedback} />
       </div>
     </div>

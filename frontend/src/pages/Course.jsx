@@ -34,7 +34,9 @@ export default function CoursePage({ course, todos }) {
     return (
       <section className="panel heroPanel">
         <h2 className="panelTitle">Course not found</h2>
-        <p className="muted">Pick a course from the dashboard to open details.</p>
+        <p className="muted">
+          Pick a course from the dashboard to open details.
+        </p>
       </section>
     );
   }
@@ -73,7 +75,9 @@ export default function CoursePage({ course, todos }) {
                     Due {formatDue(t.dueAt)}
                   </div>
                 </div>
-                {t.status === "overdue" && <span className="badge">Overdue</span>}
+                {t.status === "overdue" && (
+                  <span className="badge">Overdue</span>
+                )}
               </li>
             ))}
           </ul>
