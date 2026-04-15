@@ -155,7 +155,7 @@ export default function InboxPage() {
 
         // Safety check. If backend sends weird data, fall back to [].
         setHeaders(Array.isArray(data) ? data : []);
-      } catch (_error) {
+      } catch {
         if (!ignore) {
           setListError("Could not load inbox messages.");
         }
@@ -274,7 +274,7 @@ export default function InboxPage() {
             header.id === selectedId ? { ...header, read: true } : header,
           ),
         );
-      } catch (_error) {
+      } catch {
         if (!ignore) {
           setDetailError("Could not load the selected message.");
         }
