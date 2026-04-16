@@ -46,7 +46,7 @@ public class AuthenticationService {
         log.info("User registered successfully: {}", user.getEmail());
 
         var token = jwtService.generateToken(user);
-        return new AuthResponse(token, user.getFirstName(), user.getLastName(), user.getEmail(), user.getRole().name());
+        return new AuthResponse(user.getId(), token, user.getFirstName(), user.getLastName(), user.getEmail(), user.getRole().name());
     }
 
     public AuthResponse login(LoginRequest request) {
@@ -64,6 +64,6 @@ public class AuthenticationService {
 
         var token = jwtService.generateToken(user);
         log.info("User authenticated successfully: {}", user.getEmail());
-        return new AuthResponse(token, user.getFirstName(), user.getLastName(), user.getEmail(), user.getRole().name());
+        return new AuthResponse(user.getId(), token, user.getFirstName(), user.getLastName(), user.getEmail(), user.getRole().name());
     }
 }
