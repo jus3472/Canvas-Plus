@@ -4,27 +4,46 @@
  * Props:
  *  - calendarComponent {ReactNode} Pre-built <MiniCalendar> passed in from App.jsx
  *
- * Layout (vertical stack):
- *  1. MiniCalendar strip (injected via prop)
- *  2. "Upcoming items" — all todos sorted by due date, labelled "14 days"
- *
+ * Edge cases handled (for manual testing with real backend data):
+ *  - null / undefined dueAt           → rendered as "No due date"
+ *  - invalid date strings             → rendered as "No due date"
+ *  - items with null dueAt sorted last
+ *  - empty todos array                → empty-state message shown
+ *  - missing title / courseCode       → safe fallback strings
+ *  - missing icon                     → default emoji
+ *  - overdue detection from dueAt     → badge shown even if status field absent
+ *  - status === "overdue" from backend → badge still shown
  */
 
-/**
- * sortByDate — Returns a new array sorted by dueAt ascending.
- * Pure function (non-mutating) so the original array is preserved.
- */
-function sortByDate(items) {
-  return [...items].sort((a, b) => new Date(a.dueAt) - new Date(b.dueAt));
+// ─── Helpers ────────────────────────────────────────────────────────────────
+
+function isValidDate(value) {
+  if (value == null || value === "") return false;
+  const d = new Date(value);
+  return !isNaN(d.getTime());
 }
 
-/**
- * formatLong — Full date/time label for the agenda list.
- * e.g. "Monday, Feb 24, 11:59 PM"
- */
+function isOverdue(item) {
+  if (item.status === "overdue") return true;
+  if (item.status === "completed") return false;
+  if (!isValidDate(item.dueAt)) return false;
+  return new Date(item.dueAt) < new Date();
+}
+
+function sortByDate(items) {
+  return [...items].sort((a, b) => {
+    const aValid = isValidDate(a.dueAt);
+    const bValid = isValidDate(b.dueAt);
+    if (!aValid && !bValid) return 0;
+    if (!aValid) return 1;
+    if (!bValid) return -1;
+    return new Date(a.dueAt) - new Date(b.dueAt);
+  });
+}
+
 function formatLong(dueAt) {
-  const d = new Date(dueAt);
-  return d.toLocaleString(undefined, {
+  if (!isValidDate(dueAt)) return "No due date";
+  return new Date(dueAt).toLocaleString(undefined, {
     weekday: "long",
     month: "short",
     day: "numeric",
@@ -33,15 +52,59 @@ function formatLong(dueAt) {
   });
 }
 
-import { useAppData } from "../context/AppDataContext.jsx";
+// ─── Sub-components ──────────────────────────────────────────────────────────
 
-export default function CalendarPage({ calendarComponent }) {
-  const { todos } = useAppData();
-  const upcoming = sortByDate(todos);
+function EmptyState() {
+  return (
+    <li className="agendaEmpty">
+      <span role="img" aria-label="checkmark">✅</span>
+      <p>You&rsquo;re all caught up — nothing due in the next 14 days.</p>
+    </li>
+  );
+}
+
+function AgendaItem({ item }) {
+  const overdue = isOverdue(item);
+  const dueDateLabel = formatLong(item.dueAt);
+
+  return (
+    <li className={`agendaRow${overdue ? " agendaRow--overdue" : ""}`}>
+      <div className="agendaIcon" aria-hidden="true">
+        {item.icon ?? "📝"}
+      </div>
+
+      <div className="agendaContent">
+        <div className="agendaTitle">
+          {item.title?.trim() || "(Untitled)"}
+        </div>
+
+        <div className="agendaMeta">
+          {item.courseCode ? `${item.courseCode} · ` : ""}
+          {dueDateLabel === "No due date" ? (
+            <span className="agendaMeta--noDate">No due date</span>
+          ) : (
+            <>Due {dueDateLabel}</>
+          )}
+        </div>
+      </div>
+
+      {overdue && (
+        <span className="badge badge--overdue" role="status" aria-label="Overdue">
+          Overdue
+        </span>
+      )}
+    </li>
+  );
+}
+
+// ─── Page ────────────────────────────────────────────────────────────────────
+
+export default function CalendarPage({ todos = [], calendarComponent }) {
+  const safeTodos = Array.isArray(todos) ? todos : [];
+  const upcoming = sortByDate(safeTodos);
 
   return (
     <div className="panelStack">
-      {/* Interactive day-strip calendar*/}
       {calendarComponent}
 
       <section className="panel">
@@ -49,21 +112,15 @@ export default function CalendarPage({ calendarComponent }) {
           <h2 className="panelTitle">Upcoming items</h2>
           <span className="panelHint">14 days</span>
         </div>
-        <ul className="agendaList">
-          {upcoming.map((item) => (
-            <li key={item.id} className="agendaRow">
-              <div className="agendaIcon">{item.icon ?? "📝"}</div>
-              <div>
-                <div className="agendaTitle">{item.title}</div>
-                <div className="agendaMeta">
-                  {item.courseCode} · Due {formatLong(item.dueAt)}
-                </div>
-              </div>
 
-              {/* Assign overdue badge when applicable*/}
-              {item.status === "overdue" && <span className="badge">Overdue</span>}
-            </li>
-          ))}
+        <ul className="agendaList" aria-label="Upcoming assignments and tasks">
+          {upcoming.length === 0 ? (
+            <EmptyState />
+          ) : (
+            upcoming.map((item) => (
+              <AgendaItem key={item.id ?? Math.random()} item={item} />
+            ))
+          )}
         </ul>
       </section>
     </div>

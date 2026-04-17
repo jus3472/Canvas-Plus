@@ -11,7 +11,7 @@
  * Think of this file as the "traffic controller" for the React app.
  */
 
-import { useMemo } from "react";
+import { useMemo, useEffect, useState } from "react";
 import { Routes, Route, Navigate, useNavigate, useParams } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext.jsx";
 import Header from "./components/Header.jsx";
@@ -23,13 +23,15 @@ import PreferencesPage from "./pages/Preferences.jsx";
 import CoursePage from "./pages/Course.jsx";
 import LoginPage from "./pages/Login.jsx";
 import RegisterPage from "./pages/Register.jsx";
-
-import courses from "./data/courses.json";
-import feedback from "./data/feedback.json";
-import exams from "./data/exams.json";
-import ClassesPage from "./pages/Classes.jsx";
 import AOS from "aos";
 import { useAppData } from "./context/AppDataContext.jsx";
+
+
+
+
+// TODO: replace with real auth
+const USER_ID = 4;
+const API_URL = "http://localhost:8080/api/v1/preferences";
 
 /**
  * navLinks
@@ -126,7 +128,8 @@ function CourseRoute() {
  *
  * This is also where we define the app's routing.
  */
-function AppShell() {
+
+function AppShell({darkTheme, warmTheme, highContrastUi, dyslexiaFont}) {
   const { todos, user } = useAppData();
 
   // init AOS once
@@ -134,6 +137,7 @@ function AppShell() {
     AOS.init({ duration: 600, once: true, offset: 80 });
     return null;
   }, []);
+
 
   /**
    * useNavigate lets us programmatically change pages.
@@ -170,7 +174,8 @@ function AppShell() {
   const studentName = user ? `${user.firstName} ${user.lastName}` : "";
 
   return (
-    <div className="app">
+    <div className={`app ${darkTheme ? "dark" : ""} ${warmTheme ? "warm" : ""} ${highContrastUi ?  "high-contrast" : ""} ${dyslexiaFont ? "dyslexia" : ""}`}>
+
       {/*
         The header appears on every page.
         We pass in:
@@ -180,12 +185,12 @@ function AppShell() {
       */}
       <Header studentName={studentName} semester={semester} routes={navLinks} />
 
-      {/* 
+      {/*
         The main page area where routed pages are displayed.
       */}
       <main className="page">
         <Routes>
-          {/* 
+          {/*
             If the user visits "/", automatically send them to "/dashboard".
             "replace" means this redirect does not add an extra history entry.
           */}
@@ -204,7 +209,7 @@ function AppShell() {
             }
           />
 
-          {/* 
+          {/*
             Calendar page
             We pass in the todo data and the prebuilt MiniCalendar component.
           */}
@@ -219,7 +224,7 @@ function AppShell() {
           {/* Preferences page */}
           <Route path="/preferences" element={<PreferencesPage />} />
 
-          {/* 
+          {/*
             Dynamic course route:
             example: /courses/1 or /courses/2
           */}
@@ -248,6 +253,28 @@ function AppShell() {
  * - everything else: protected behind ProtectedRoute, renders AppShell
  */
 export default function App() {
+const [darkTheme, setDarkTheme] = useState(false);
+  const [warmTheme, setWarmTheme] = useState(false);
+  const [highContrastUi, setHighContrastUi] = useState(false);
+  const [dyslexiaFont, setDyslexiaFont] = useState(false);
+
+  useEffect(() => {
+    fetch(`${API_URL}/${USER_ID}`)
+      .then((res) => {
+        if (!res.ok) return null;
+        return res.json();
+      })
+      .then((data) => {
+        if (data) {
+          setDarkTheme(data.darkTheme ?? false);
+          setWarmTheme(data.warmTheme ?? false);
+          setHighContrastUi(data.highContrastUi ?? false);
+          setDyslexiaFont(data.dyslexiaFont ?? false);
+        }
+      })
+      .catch((err) => console.error("Failed to load preferences:", err));
+  }, []);
+
   return (
     <AuthProvider>
       <Routes>
@@ -257,7 +284,12 @@ export default function App() {
           path="/*"
           element={
             <ProtectedRoute>
-              <AppShell />
+              <AppShell
+                darkTheme={darkTheme}
+                warmTheme={warmTheme}
+                highContrastUi={highContrastUi}
+                dyslexiaFont={dyslexiaFont}
+              />
             </ProtectedRoute>
           }
         />
