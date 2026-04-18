@@ -5,5 +5,6 @@ public record AuthResponse(
     String firstName,
     String lastName,
     String email,
-    String role
+    String role,
+    Integer id
 ) {}
