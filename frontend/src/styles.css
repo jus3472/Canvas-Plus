@@ -2323,3 +2323,77 @@ a {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+.classCardClickable {
+  border: 1px solid var(--border);
+  border-radius: var(--r-3);
+  padding: var(--s-5);
+  box-shadow: var(--shadow);
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+  background: var(--panel);
+  transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+}
+
+.classCardClickable:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(17, 24, 39, 0.1);
+  border-color: #c7c8d0;
+}
+
+.classCardFooter {
+  margin-top: var(--s-4);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--border);
+}
+
+.classCardCta {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.classCardClickable:hover .classCardCta {
+  color: #111;
+}
+
+.courseBackBtn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  font-weight: 600;
+  transition: color 120ms ease;
+  align-self: flex-start;
+}
+
+.courseBackBtn:hover {
+  color: #111;
+}
+
+.courseHero {
+  background: linear-gradient(135deg, #ffffff, #f0f1f6);
+  padding: var(--s-6) !important;
+}
+
+.courseHeroEyebrow {
+  font-size: var(--text-xs);
+  color: var(--muted);
+  margin: 0 0 var(--s-2) 0;
+}
+
+.courseHeroTitle {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 var(--s-2) 0;
+  color: #111;
+}
+
+.courseHeroInstructor {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  margin: 0;
+}
