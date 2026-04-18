@@ -1,0 +1,20 @@
+<svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="28" y1="22" x2="210" y2="226" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F9FAFB" />
+      <stop offset="1" stop-color="#E7EBF2" />
+    </linearGradient>
+    <linearGradient id="card" x1="68" y1="138" x2="178" y2="228" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#111827" />
+      <stop offset="1" stop-color="#4B5563" />
+    </linearGradient>
+  </defs>
+  <rect width="240" height="240" rx="42" fill="url(#bg)" />
+  <circle cx="52" cy="54" r="18" fill="white" fill-opacity="0.75" />
+  <circle cx="190" cy="188" r="30" fill="white" fill-opacity="0.65" />
+  <path d="M32 214C49.3333 171.333 78.6667 150 120 150C161.333 150 190.667 171.333 208 214V240H32V214Z" fill="#D8DEE8" />
+  <circle cx="120" cy="94" r="35" fill="#F0C7A4" />
+  <path d="M84 99C84 67.5198 99.2233 48 120 48C140.777 48 156 67.5198 156 99V103H84V99Z" fill="#111111" />
+  <path d="M74 209C74 173.654 94.5949 145 120 145C145.405 145 166 173.654 166 209V240H74V209Z" fill="url(#card)" />
+  <path d="M86 83C92.9819 71.6917 104.772 66.0376 121.37 66.0376C137.967 66.0376 149.353 71.6917 155.528 83C149.97 88.8255 138.584 91.7383 121.37 91.7383C104.155 91.7383 92.3653 88.8255 86 83Z" fill="#111111" />
+</svg>

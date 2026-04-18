@@ -30,6 +30,7 @@ const routes = [
   { to: "/calendar", label: "Calendar", icon: "🗓️", showInNav: true },
   { to: "/preferences", label: "Preferences", icon: "⚙️", showInNav: false },
   { to: "/inbox", label: "Inbox", icon: "💬", showInNav: false },
+  { to: "/profile", label: "Profile", icon: "👤", showInNav: false },
 ];
 
 // This tiny helper component shows the current URL path on the screen.
@@ -74,6 +75,7 @@ describe("Header", () => {
     // because they are icon-only routes.
     expect(screen.queryByRole("link", { name: /preferences/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /inbox/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /profile/i })).not.toBeInTheDocument();
   });
 
   // Test that nested URLs still map to the correct page title
@@ -106,5 +108,8 @@ describe("Header", () => {
     // Click Inbox button and make sure the route changes again.
     fireEvent.click(screen.getByRole("button", { name: "Inbox" }));
     expect(screen.getByTestId("location")).toHaveTextContent("/inbox");
+
+    fireEvent.click(screen.getByRole("button", { name: "Profile" }));
+    expect(screen.getByTestId("location")).toHaveTextContent("/profile");
   });
 });

@@ -42,11 +42,17 @@ public class AuthenticationService {
                 .role(Role.student)
                 .build();
 
-        userRepo.save(user);
-        log.info("User registered successfully: {}", user.getEmail());
+        var savedUser = userRepo.save(user);
+        log.info("User registered successfully: {}", savedUser.getEmail());
 
-        var token = jwtService.generateToken(user);
-        return new AuthResponse(user.getId(), token, user.getFirstName(), user.getLastName(), user.getEmail(), user.getRole().name());
+        var token = jwtService.generateToken(savedUser);
+        return new AuthResponse(
+                savedUser.getId(),
+                token,
+                savedUser.getFirstName(),
+                savedUser.getLastName(),
+                savedUser.getEmail(),
+                savedUser.getRole().name());
     }
 
     public AuthResponse login(LoginRequest request) {
@@ -64,6 +70,12 @@ public class AuthenticationService {
 
         var token = jwtService.generateToken(user);
         log.info("User authenticated successfully: {}", user.getEmail());
-        return new AuthResponse(user.getId(), token, user.getFirstName(), user.getLastName(), user.getEmail(), user.getRole().name());
+        return new AuthResponse(
+                user.getId(),
+                token,
+                user.getFirstName(),
+                user.getLastName(),
+                user.getEmail(),
+                user.getRole().name());
     }
 }

@@ -65,6 +65,10 @@ vi.mock("./pages/Preferences.jsx", () => ({
   default: () => <section data-testid="preferences-page">Preferences page</section>,
 }));
 
+vi.mock("./pages/Profile.jsx", () => ({
+  default: () => <section data-testid="profile-page">Profile page</section>,
+}));
+
 vi.mock("./pages/Course.jsx", () => ({
   default: (props) => {
     courseSpy(props);
@@ -76,10 +80,25 @@ vi.mock("./pages/Classes.jsx", () => ({
   default: () => <section data-testid="classes-page">Classes page</section>,
 }));
 
-// FIX: mock fetch so PreferencesLoader doesn't hang waiting for a real backend
-vi.stubGlobal("fetch", vi.fn(() =>
-  Promise.resolve({ ok: false, status: 404 })
-));
+// Return real course data for /courses, and a 404 for preferences.
+// This keeps the app routes testable without needing a live backend.
+function mockAppFetch() {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url) => {
+      if (String(url).includes("/courses")) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve(courses),
+        });
+      }
+
+      return Promise.resolve({ ok: false, status: 404 });
+    })
+  );
+}
+
+mockAppFetch();
 
 function renderApp(initialEntries) {
   return render(
@@ -92,10 +111,7 @@ function renderApp(initialEntries) {
 describe("App", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    // Re-stub fetch after clearAllMocks resets it
-    vi.stubGlobal("fetch", vi.fn(() =>
-      Promise.resolve({ ok: false, status: 404 })
-    ));
+    mockAppFetch();
   });
 
   it("redirects the root path to the dashboard and passes header props", async () => {
@@ -114,6 +130,7 @@ describe("App", () => {
       "/calendar",
       "/preferences",
       "/inbox",
+      "/profile",
     ]);
   });
 
