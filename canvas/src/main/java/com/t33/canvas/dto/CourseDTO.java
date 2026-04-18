@@ -6,6 +6,6 @@ public record CourseDTO(
     String code,
     String professor,
     String semester,
-    double gpa,
+    double grade,
     double completion
 ) {} 

@@ -36,22 +36,22 @@ export default function CourseGrid({ courses, onSelectCourse }) {
       <div className="courseGrid">
         {courses.map((c) => (
           <button
-            type="button"
-            key={c.id}
-            className="courseCard"
-            onClick={() => onSelectCourse?.(c.id)}
-          >
+  type="button"
+  key={c.id}
+  className="courseCard classCardClickable"
+  onClick={() => onSelectCourse?.(c.id)}
+>
             <div className="courseName">{c.name}</div>
             <div className="muted">{c.code}</div>
             <div className="muted">{c.professor}</div>
             <div className="muted">{c.semester}</div>
 
             <div className="row">
-              <div>GPA: {c.gpa.toFixed(1)}</div>
-              <div className="muted">{Math.round(c.completion * 100)}%</div>
+              <div>Grade: {c.grade != null ? c.grade.toFixed(2) : "N/A"}</div>
+              <div className="muted">{c.completion != null ? Math.round(c.completion * 100) : 0}%</div>
             </div>
 
-            <ProgressBar value={c.completion} />
+            <ProgressBar value={c.completion ?? 0} />
           </button>
         ))}
       </div>
