@@ -25,7 +25,14 @@ import todos from "./data/todos.json";
 import feedback from "./data/feedback.json";
 import exams from "./data/exams.json";
 
-const API_URL = "http://localhost:8080/api/v1/preferences";
+const PREFERENCES_API_URL = "http://localhost:8080/api/v1/preferences";
+const COURSES_API_URL = "http://localhost:8080/courses";
+const DEFAULT_THEME = {
+  darkTheme: false,
+  warmTheme: false,
+  highContrastUi: false,
+  dyslexiaFont: false,
+};
 
 const navLinks = [
   { to: "/dashboard", label: "Dashboard", icon: "🏠", showInNav: true },
@@ -39,6 +46,10 @@ function ProtectedRoute({ children }) {
   return user ? children : <Navigate to="/login" replace />;
 }
 
+function getAuthHeaders(user) {
+  return user?.token ? { Authorization: `Bearer ${user.token}` } : {};
+}
+
 function NotFound() {
   return (
     <section className="panel heroPanel">
@@ -48,39 +59,95 @@ function NotFound() {
   );
 }
 
-function useCourses() {
+function useCourses(user) {
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const stored = localStorage.getItem("canvas_auth");
-    const token = stored ? JSON.parse(stored)?.token : null;
-
-    if (!token) {
+    if (!user?.token) {
+      setCourses([]);
       setError("not_logged_in");
       setLoading(false);
       return;
     }
 
-    fetch("http://localhost:8080/courses", {
-      headers: { Authorization: `Bearer ${token}` },
+    let ignore = false;
+
+    setLoading(true);
+    setError(null);
+
+    fetch(COURSES_API_URL, {
+      headers: getAuthHeaders(user),
     })
       .then((res) => {
         if (!res.ok) throw new Error(`Server returned ${res.status}`);
         return res.json();
       })
       .then((data) => {
+        if (ignore) return;
         setCourses(data);
         setLoading(false);
       })
       .catch((err) => {
+        if (ignore) return;
         setError(err.message);
         setLoading(false);
       });
-  }, []);
+
+    return () => {
+      ignore = true;
+    };
+  }, [user?.token]);
 
   return { courses, loading, error };
+}
+
+function useThemePreferences(user) {
+  const [theme, setTheme] = useState(DEFAULT_THEME);
+
+  useEffect(() => {
+    if (!user?.id || !user?.token) {
+      setTheme(DEFAULT_THEME);
+      return;
+    }
+
+    let ignore = false;
+
+    fetch(`${PREFERENCES_API_URL}/${user.id}`, {
+      headers: getAuthHeaders(user),
+    })
+      .then((res) => {
+        if (!res.ok) return null;
+        return res.json();
+      })
+      .then((data) => {
+        if (ignore) return;
+
+        if (!data) {
+          setTheme(DEFAULT_THEME);
+          return;
+        }
+
+        setTheme({
+          darkTheme: data.darkTheme ?? false,
+          warmTheme: data.warmTheme ?? false,
+          highContrastUi: data.highContrastUi ?? false,
+          dyslexiaFont: data.dyslexiaFont ?? false,
+        });
+      })
+      .catch(() => {
+        if (!ignore) {
+          setTheme(DEFAULT_THEME);
+        }
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [user?.id, user?.token]);
+
+  return theme;
 }
 
 function CourseRoute({ courses }) {
@@ -92,12 +159,14 @@ function CourseRoute({ courses }) {
   return <CoursePage course={course} />;
 }
 
-function AppShell({ darkTheme, warmTheme, highContrastUi, dyslexiaFont }) {
+function AppShell() {
   const navigate = useNavigate();
   const goToCourse = (id) => navigate(`/courses/${id}`);
 
-  const { courses, loading, error } = useCourses();
   const { user } = useAuth();
+  const { courses, loading, error } = useCourses(user);
+  const { darkTheme, warmTheme, highContrastUi, dyslexiaFont } =
+    useThemePreferences(user);
   const studentName = user ? `${user.firstName} ${user.lastName}` : "";
 
   const calendar = <MiniCalendar todos={todos} />;
@@ -153,32 +222,6 @@ function AppShell({ darkTheme, warmTheme, highContrastUi, dyslexiaFont }) {
 }
 
 export default function App() {
-  const [darkTheme, setDarkTheme] = useState(false);
-  const [warmTheme, setWarmTheme] = useState(false);
-  const [highContrastUi, setHighContrastUi] = useState(false);
-  const [dyslexiaFont, setDyslexiaFont] = useState(false);
-
-  useEffect(() => {
-    const stored = localStorage.getItem("canvas_auth");
-    const userId = stored ? JSON.parse(stored)?.id : null;
-    if (!userId) return;
-
-    fetch(`${API_URL}/${userId}`)
-      .then((res) => {
-        if (!res.ok) return null;
-        return res.json();
-      })
-      .then((data) => {
-        if (data) {
-          setDarkTheme(data.darkTheme ?? false);
-          setWarmTheme(data.warmTheme ?? false);
-          setHighContrastUi(data.highContrastUi ?? false);
-          setDyslexiaFont(data.dyslexiaFont ?? false);
-        }
-      })
-      .catch((err) => console.error("Failed to load preferences:", err));
-  }, []);
-
   return (
     <AuthProvider>
       <Routes>
@@ -188,12 +231,7 @@ export default function App() {
           path="/*"
           element={
             <ProtectedRoute>
-              <AppShell
-                darkTheme={darkTheme}
-                warmTheme={warmTheme}
-                highContrastUi={highContrastUi}
-                dyslexiaFont={dyslexiaFont}
-              />
+              <AppShell />
             </ProtectedRoute>
           }
         />

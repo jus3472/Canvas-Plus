@@ -21,6 +21,20 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import App from "./App.jsx";
 
+function seedAuthenticatedUser() {
+  localStorage.setItem(
+    "canvas_auth",
+    JSON.stringify({
+      id: 4,
+      token: "theme-token",
+      firstName: "Ethan",
+      lastName: "Brooks",
+      email: "ethan.brooks@canvas.com",
+      role: "student",
+    })
+  );
+}
+
 // ── Mock all child components ───────────────────────────────────────────────
 // We mock all pages and components so this test file focuses purely
 // on App-level theme class behavior, not the rendering of child pages.
@@ -78,12 +92,23 @@ function renderApp() {
 function mockFetchWithPreferences(prefs) {
   vi.stubGlobal(
     "fetch",
-    vi.fn(() =>
-      Promise.resolve({
-        ok: true,
-        json: () => Promise.resolve(prefs),
-      })
-    )
+    vi.fn((url) => {
+      if (url === "http://localhost:8080/courses") {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve([]),
+        });
+      }
+
+      if (url === "http://localhost:8080/api/v1/preferences/4") {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve(prefs),
+        });
+      }
+
+      return Promise.reject(new Error(`Unexpected fetch URL: ${url}`));
+    })
   );
 }
 
@@ -94,11 +119,22 @@ function mockFetchWithPreferences(prefs) {
 function mockFetchWithFailure() {
   vi.stubGlobal(
     "fetch",
-    vi.fn(() =>
-      Promise.resolve({
-        ok: false,
-      })
-    )
+    vi.fn((url) => {
+      if (url === "http://localhost:8080/courses") {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve([]),
+        });
+      }
+
+      if (url === "http://localhost:8080/api/v1/preferences/4") {
+        return Promise.resolve({
+          ok: false,
+        });
+      }
+
+      return Promise.reject(new Error(`Unexpected fetch URL: ${url}`));
+    })
   );
 }
 
@@ -109,6 +145,8 @@ describe("App — theme preference classes", () => {
   // Clear mocks before each test so one test does not affect another
   beforeEach(() => {
     vi.restoreAllMocks();
+    localStorage.clear();
+    seedAuthenticatedUser();
   });
 
   /**
@@ -292,7 +330,10 @@ describe("App — theme preference classes", () => {
 
     // Assert — fetch was called with the preferences endpoint
     expect(fetch).toHaveBeenCalledWith(
-      expect.stringContaining("/api/v1/preferences/")
+      "http://localhost:8080/api/v1/preferences/4",
+      {
+        headers: { Authorization: "Bearer theme-token" },
+      }
     );
   });
 });

@@ -14,12 +14,14 @@
     */
 
    import { useState, useEffect } from "react";
+   import { useAuth } from "../context/AuthContext.jsx";
 
-   // Temporary hardcoded user ID until auth is implemented
-   const USER_ID = 4;
    const API_URL = "http://localhost:8080/api/v1/preferences";
 
    export default function PreferencesPage() {
+     const { user } = useAuth();
+     const userId = user?.id;
+
      const [prefs, setPrefs] = useState({
        warmTheme: false,
        darkTheme: false,
@@ -36,12 +38,16 @@
      const [saveStatus, setSaveStatus] = useState("");
 
      /**
-      * On mount, fetch the user's saved preferences from the backend.
-      * If found (200), populate state and mark prefsExist = true.
-      * If not found (404), keep defaults and mark prefsExist = false.
-      */
+     * On mount, fetch the user's saved preferences from the backend.
+     * If found (200), populate state and mark prefsExist = true.
+     * If not found (404), keep defaults and mark prefsExist = false.
+     */
      useEffect(() => {
-       fetch(`${API_URL}/${USER_ID}`)
+       if (!userId || !user?.token) return;
+
+       fetch(`${API_URL}/${userId}`, {
+         headers: { Authorization: `Bearer ${user.token}` },
+       })
          .then((res) => {
            if (res.status === 404) {
              setPrefsExist(false);
@@ -63,25 +69,33 @@
            }
          })
          .catch((err) => console.error("Error loading preferences:", err));
-     }, []);
+     }, [userId, user?.token]);
 
      // Immutably flips a single boolean preference by key
      const toggle = (key) => setPrefs((p) => ({ ...p, [key]: !p[key] }));
 
      /**
-      * Saves preferences to the backend.
-      * Sends POST if no row exists yet, PUT if one already does.
-      * Updates prefsExist to true after a successful POST.
-      */
+     * Saves preferences to the backend.
+     * Sends POST if no row exists yet, PUT if one already does.
+     * Updates prefsExist to true after a successful POST.
+     */
      const handleSave = () => {
+       if (!userId || !user?.token) {
+         setSaveStatus("Could not determine the current user.");
+         return;
+       }
+
        const method = prefsExist ? "PUT" : "POST";
-       const url = prefsExist ? `${API_URL}/${USER_ID}` : API_URL;
+       const url = prefsExist ? `${API_URL}/${userId}` : API_URL;
 
        fetch(url, {
          method,
-         headers: { "Content-Type": "application/json" },
+         headers: {
+           Authorization: `Bearer ${user.token}`,
+           "Content-Type": "application/json",
+         },
          body: JSON.stringify({
-           userId: USER_ID,
+           userId,
            accentColor: prefs.accentColor,
            warmTheme: prefs.warmTheme,
            darkTheme: prefs.darkTheme,

@@ -3,7 +3,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 
 // These are the basic Vitest testing tools.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 // MemoryRouter gives us fake routing for tests.
 // Route and Routes let us define simple test routes.
@@ -12,6 +12,12 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 
 // This is the real Header component we are testing.
 import Header from "./Header.jsx";
+
+vi.mock("../context/AuthContext.jsx", () => ({
+  useAuth: () => ({
+    logout: vi.fn(),
+  }),
+}));
 
 // This route list matches the kind of data Header expects from App.
 // Some routes are visible in the center nav,

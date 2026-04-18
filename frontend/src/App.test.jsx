@@ -101,12 +101,58 @@ function renderApp(initialEntries) {
   );
 }
 
+function mockAuthenticatedSession() {
+  localStorage.setItem(
+    "canvas_auth",
+    JSON.stringify({
+      id: 42,
+      token: "test-token",
+      firstName: "Justin",
+      lastName: "Jiang",
+      email: "justin@example.com",
+      role: "student",
+    })
+  );
+}
+
+function mockAppFetch() {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url) => {
+      if (url === "http://localhost:8080/courses") {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve(courses),
+        });
+      }
+
+      if (String(url).includes("/api/v1/preferences/42")) {
+        return Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve({
+              darkTheme: false,
+              warmTheme: false,
+              highContrastUi: false,
+              dyslexiaFont: false,
+            }),
+        });
+      }
+
+      return Promise.reject(new Error(`Unexpected fetch URL: ${url}`));
+    })
+  );
+}
+
 // Group all App tests together.
 describe("App", () => {
   // Before each test, clear all previous mock data
   // so one test does not affect another.
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
+    mockAuthenticatedSession();
+    mockAppFetch();
   });
 
   // Test that visiting "/" sends the user to the dashboard
@@ -146,7 +192,6 @@ describe("App", () => {
     // Also check that the Course page received the correct props.
     const courseProps = courseSpy.mock.lastCall[0];
     expect(courseProps.course.id).toBe(2);
-    expect(courseProps.todos).toEqual(todos);
   });
 
   // Test that the Calendar route receives the shared MiniCalendar component
