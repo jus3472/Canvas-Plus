@@ -10,7 +10,7 @@
  *
  * Think of this file as the "traffic controller" for the React app.
  */
-
+ 
 import { useMemo, useEffect, useState } from "react";
 import { Routes, Route, Navigate, useNavigate, useParams } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext.jsx";
@@ -23,16 +23,16 @@ import PreferencesPage from "./pages/Preferences.jsx";
 import CoursePage from "./pages/Course.jsx";
 import LoginPage from "./pages/Login.jsx";
 import RegisterPage from "./pages/Register.jsx";
-
-// Mock data
-import courses from "./data/courses.json";
+import ClassesPage from "./pages/Classes.jsx";
+ 
+// Static mock data — used as fallback and for todos/feedback/exams
+// which are not yet fetched from the backend
 import todos from "./data/todos.json";
 import feedback from "./data/feedback.json";
 import exams from "./data/exams.json";
-import ClassesPage from "./pages/Classes.jsx";
-
+ 
 const API_URL = "http://localhost:8080/api/v1/preferences";
-
+ 
 const navLinks = [
   { to: "/dashboard", label: "Dashboard", icon: "🏠", showInNav: true },
   { to: "/classes", label: "Classes", icon: "📚", showInNav: true },
@@ -40,12 +40,18 @@ const navLinks = [
   { to: "/preferences", label: "Preferences", icon: "⚙️", showInNav: false },
   { to: "/inbox", label: "Inbox", icon: "💬", showInNav: false },
 ];
-
+ 
+/**
+ * ProtectedRoute
+ *
+ * Wraps any route that requires authentication.
+ * If the user is not logged in, they are redirected to /login.
+ */
 function ProtectedRoute({ children }) {
   const { user } = useAuth();
   return user ? children : <Navigate to="/login" replace />;
 }
-
+ 
 function NotFound() {
   return (
     <section className="panel heroPanel">
@@ -54,13 +60,63 @@ function NotFound() {
     </section>
   );
 }
-
-function CourseRoute() {
+ 
+/**
+ * useCourses
+ *
+ * Fetches courses from the real backend API.
+ * Added by teammate — keeps course data live from the server.
+ */
+function useCourses() {
+  const [courses, setCourses] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+ 
+  useEffect(() => {
+    const stored = localStorage.getItem("canvas_auth");
+    const token = stored ? JSON.parse(stored)?.token : null;
+ 
+    if (!token) {
+      setError("not_logged_in");
+      setLoading(false);
+      return;
+    }
+ 
+    fetch("http://localhost:8080/courses", {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error(`Server returned ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        setCourses(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err.message);
+        setLoading(false);
+      });
+  }, []);
+ 
+  return { courses, loading, error };
+}
+ 
+/**
+ * CourseRoute
+ *
+ * Reads courseId from the URL and finds the matching course
+ * from the courses list passed down from AppShell.
+ */
+function CourseRoute({ courses }) {
   const { courseId } = useParams();
-  const course = useMemo(() => courses.find((c) => String(c.id) === courseId), [courseId]);
+  const course = useMemo(
+    () => courses.find((c) => String(c.id) === courseId),
+    [courses, courseId]
+  );
   return <CoursePage course={course} todos={todos} />;
 }
-
+ 
 /**
  * PreferencesLoader
  *
@@ -72,10 +128,10 @@ function CourseRoute() {
  */
 function PreferencesLoader({ setDarkTheme, setWarmTheme, setHighContrastUi, setDyslexiaFont, setAccentColor }) {
   const { user } = useAuth();
-
+ 
   useEffect(() => {
     if (!user) return;
-
+ 
     fetch(`${API_URL}/${user.id}`, {
       headers: { Authorization: `Bearer ${user.token}` },
     })
@@ -86,31 +142,38 @@ function PreferencesLoader({ setDarkTheme, setWarmTheme, setHighContrastUi, setD
           setWarmTheme(data.warmTheme ?? false);
           setHighContrastUi(data.highContrastUi ?? false);
           setDyslexiaFont(data.dyslexiaFont ?? false);
-          setAccentColor(data.accentColor ?? '#E66000');
+          setAccentColor(data.accentColor ?? "#E66000");
         }
       })
       .catch((err) => console.error("Failed to load preferences:", err));
   }, [user]);
-
+ 
   return null;
 }
-
+ 
 /**
  * AppShell
  *
- * Main layout wrapper. Receives current theme flags and the
- * onPreferencesChange callback from App, and passes the callback
- * through to PreferencesPage so saving updates the shell immediately.
+ * Main layout wrapper. Uses the real useCourses() hook to fetch
+ * live course data from the backend. Also receives theme flags and
+ * the onPreferencesChange callback from App.
  */
 function AppShell({ darkTheme, warmTheme, highContrastUi, dyslexiaFont, accentColor, onPreferencesChange }) {
   const navigate = useNavigate();
   const goToCourse = (id) => navigate(`/courses/${id}`);
-  const calendar = <MiniCalendar todos={todos} />;
-  const semester = courses?.[0]?.semester ?? "Spring 2026";
-
+ 
+  // Fetch real courses from the backend
+  const { courses, loading, error } = useCourses();
+ 
   const { user } = useAuth();
   const studentName = user ? `${user.firstName} ${user.lastName}` : "";
-
+ 
+  const calendar = <MiniCalendar todos={todos} />;
+  const semester = courses?.[0]?.semester ?? "Spring 2026";
+ 
+  if (loading) return <p className="muted">Loading...</p>;
+  if (error && error !== "not_logged_in") return <p className="muted">Error: {error}</p>;
+ 
   return (
     <div
       className={`app ${darkTheme ? "dark" : ""} ${warmTheme ? "warm" : ""} ${highContrastUi ? "high-contrast" : ""} ${dyslexiaFont ? "dyslexia" : ""}`}
@@ -141,7 +204,7 @@ function AppShell({ darkTheme, warmTheme, highContrastUi, dyslexiaFont, accentCo
             path="/preferences"
             element={<PreferencesPage onPreferencesChange={onPreferencesChange} />}
           />
-          <Route path="/courses/:courseId" element={<CourseRoute />} />
+          <Route path="/courses/:courseId" element={<CourseRoute courses={courses} />} />
           <Route
             path="/classes"
             element={<ClassesPage courses={courses} todos={todos} exams={exams} />}
@@ -152,7 +215,7 @@ function AppShell({ darkTheme, warmTheme, highContrastUi, dyslexiaFont, accentCo
     </div>
   );
 }
-
+ 
 /**
  * App
  *
@@ -169,16 +232,16 @@ export default function App() {
   const [warmTheme, setWarmTheme] = useState(false);
   const [highContrastUi, setHighContrastUi] = useState(false);
   const [dyslexiaFont, setDyslexiaFont] = useState(false);
-  const [accentColor, setAccentColor] = useState('#E66000');
-
+  const [accentColor, setAccentColor] = useState("#E66000");
+ 
   function handlePreferencesChange(prefs) {
     setDarkTheme(prefs.darkTheme ?? false);
     setWarmTheme(prefs.warmTheme ?? false);
     setHighContrastUi(prefs.highContrastUi ?? false);
     setDyslexiaFont(prefs.dyslexiaFont ?? false);
-    setAccentColor(prefs.accentColor ?? '#E66000');
+    setAccentColor(prefs.accentColor ?? "#E66000");
   }
-
+ 
   return (
     <AuthProvider>
       {/* PreferencesLoader lives inside AuthProvider so useAuth() works */}
