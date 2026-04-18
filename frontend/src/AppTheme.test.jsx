@@ -1,18 +1,7 @@
 /**
  * AppTheme.test.jsx
  *
- * Tests for the theme preference work in App.jsx
- *
- * App.jsx was updated to:
- * - Fetch user preferences from the backend on mount
- * - Apply CSS theme classes to the root div based on saved preferences:
- *   - darkTheme      → "dark" class
- *   - warmTheme      → "warm" class
- *   - highContrastUi → "high-contrast" class
- *   - dyslexiaFont   → "dyslexia" class
- *
- * These tests verify that the correct classes are applied to the root div
- * based on the fetched preferences, and that the fetch is called correctly.
+ * Tests for the theme preference work in App.jsx.
  */
 
 import { render, screen, waitFor } from "@testing-library/react";
@@ -20,7 +9,21 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import App from "./App.jsx";
 
-// ── Mock all child components ───────────────────────────────────────────────
+vi.mock("./context/AuthContext.jsx", () => ({
+  AuthProvider: ({ children }) => <>{children}</>,
+  useAuth: () => ({
+    user: {
+      id: 4,
+      token: "theme-token",
+      firstName: "Ethan",
+      lastName: "Brooks",
+      email: "ethan.brooks@canvas.com",
+      role: "student",
+    },
+    logout: vi.fn(),
+    saveUser: vi.fn(),
+  }),
+}));
 
 vi.mock("./components/Header.jsx", () => ({
   default: (props) => <div data-testid="header-mock">{props.studentName}</div>,
@@ -54,21 +57,9 @@ vi.mock("./pages/Classes.jsx", () => ({
   default: () => <section data-testid="classes-page">Classes</section>,
 }));
 
-vi.mock("./context/AuthContext.jsx", () => ({
-  AuthProvider: ({ children }) => <>{children}</>,
-  useAuth: () => ({
-    user: {
-      id: 4,
-      token: "test-token",
-      firstName: "Ethan",
-      lastName: "Brooks",
-    },
-    logout: vi.fn(),
-    saveUser: vi.fn(),
-  }),
+vi.mock("./pages/Profile.jsx", () => ({
+  default: () => <section data-testid="profile-page">Profile</section>,
 }));
-
-// ── Helpers ──────────────────────────────────────────────────────────────────
 
 function renderApp() {
   return render(
@@ -81,30 +72,49 @@ function renderApp() {
 function mockFetchWithPreferences(prefs) {
   vi.stubGlobal(
     "fetch",
-    vi.fn(() =>
-      Promise.resolve({
-        ok: true,
-        json: () => Promise.resolve(prefs),
-      })
-    )
+    vi.fn((url) => {
+      if (url === "http://localhost:8080/courses") {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve([]),
+        });
+      }
+
+      if (url === "http://localhost:8080/api/v1/preferences/4") {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve(prefs),
+        });
+      }
+
+      return Promise.reject(new Error(`Unexpected fetch URL: ${url}`));
+    })
   );
 }
 
 function mockFetchWithFailure() {
   vi.stubGlobal(
     "fetch",
-    vi.fn(() =>
-      Promise.resolve({
-        ok: false,
-      })
-    )
+    vi.fn((url) => {
+      if (url === "http://localhost:8080/courses") {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve([]),
+        });
+      }
+
+      if (url === "http://localhost:8080/api/v1/preferences/4") {
+        return Promise.resolve({
+          ok: false,
+        });
+      }
+
+      return Promise.reject(new Error(`Unexpected fetch URL: ${url}`));
+    })
   );
 }
 
-// ── Tests ─────────────────────────────────────────────────────────────────────
-
 describe("App — theme preference classes", () => {
-
   beforeEach(() => {
     vi.restoreAllMocks();
   });
@@ -172,7 +182,9 @@ describe("App — theme preference classes", () => {
     await screen.findByTestId("dashboard-page");
 
     await waitFor(() => {
-      expect(document.querySelector(".app").classList.contains("high-contrast")).toBe(true);
+      expect(document.querySelector(".app").classList.contains("high-contrast")).toBe(
+        true
+      );
     });
   });
 
@@ -237,9 +249,8 @@ describe("App — theme preference classes", () => {
     renderApp();
     await screen.findByTestId("dashboard-page");
 
-    expect(fetch).toHaveBeenCalledWith(
-      expect.stringContaining("/api/v1/preferences/"),
-      expect.anything()
-    );
+    expect(fetch).toHaveBeenCalledWith("http://localhost:8080/api/v1/preferences/4", {
+      headers: { Authorization: "Bearer theme-token" },
+    });
   });
 });

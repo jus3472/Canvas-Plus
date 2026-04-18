@@ -25,7 +25,14 @@ import feedback from "./data/feedback.json";
 import exams from "./data/exams.json";
 import profile from "./data/profile.json";
 
-const API_URL = "http://localhost:8080/api/v1/preferences";
+const PREFERENCES_API_URL = "http://localhost:8080/api/v1/preferences";
+const COURSES_API_URL = "http://localhost:8080/courses";
+const DEFAULT_THEME = {
+  darkTheme: false,
+  warmTheme: false,
+  highContrastUi: false,
+  dyslexiaFont: false,
+};
 
 /**
  * This array is the shared route list for the header.
@@ -48,6 +55,10 @@ function ProtectedRoute({ children }) {
   return user ? children : <Navigate to="/login" replace />;
 }
 
+function getAuthHeaders(user) {
+  return user?.token ? { Authorization: `Bearer ${user.token}` } : {};
+}
+
 /**
  * Show a small fallback page when the route does not exist.
  */
@@ -64,36 +75,48 @@ function NotFound() {
  * Fetch courses from the backend for the signed-in user.
  * If the request fails, keep the app usable and fall back to an empty list.
  */
-function useCourses() {
-  const { user } = useAuth();
-  const token = user?.token ?? null;
+function useCourses(user) {
   const [courses, setCourses] = useState([]);
-  const [loading, setLoading] = useState(() => Boolean(token));
-  const error = token ? null : "not_logged_in";
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (!token) {
+    if (!user?.token) {
+      setCourses([]);
+      setError("not_logged_in");
       setLoading(false);
       return;
     }
 
-    fetch("http://localhost:8080/courses", {
-      headers: { Authorization: `Bearer ${token}` },
+    let ignore = false;
+
+    setLoading(true);
+    setError(null);
+
+    fetch(COURSES_API_URL, {
+      headers: getAuthHeaders(user),
     })
       .then((res) => {
         if (!res.ok) throw new Error(`Server returned ${res.status}`);
         return res.json();
       })
       .then((data) => {
+        if (ignore) return;
         setCourses(Array.isArray(data) ? data : []);
         setLoading(false);
       })
       .catch((err) => {
+        if (ignore) return;
         console.error("Failed to load courses:", err);
         setCourses([]);
+        setError(err.message);
         setLoading(false);
       });
-  }, [token]);
+
+    return () => {
+      ignore = true;
+    };
+  }, [user?.token]);
 
   return { courses, loading, error };
 }
@@ -124,23 +147,61 @@ function PreferencesLoader({
   const { user } = useAuth();
 
   useEffect(() => {
-    if (!user) return;
+    if (!user?.id || !user?.token) {
+      setDarkTheme(DEFAULT_THEME.darkTheme);
+      setWarmTheme(DEFAULT_THEME.warmTheme);
+      setHighContrastUi(DEFAULT_THEME.highContrastUi);
+      setDyslexiaFont(DEFAULT_THEME.dyslexiaFont);
+      setAccentColor("#E66000");
+      return;
+    }
 
-    fetch(`${API_URL}/${user.id}`, {
-      headers: { Authorization: `Bearer ${user.token}` },
+    let ignore = false;
+
+    fetch(`${PREFERENCES_API_URL}/${user.id}`, {
+      headers: getAuthHeaders(user),
     })
       .then((res) => (!res.ok ? null : res.json()))
       .then((data) => {
-        if (data) {
-          setDarkTheme(data.darkTheme ?? false);
-          setWarmTheme(data.warmTheme ?? false);
-          setHighContrastUi(data.highContrastUi ?? false);
-          setDyslexiaFont(data.dyslexiaFont ?? false);
-          setAccentColor(data.accentColor ?? "#E66000");
+        if (ignore) return;
+
+        if (!data) {
+          setDarkTheme(DEFAULT_THEME.darkTheme);
+          setWarmTheme(DEFAULT_THEME.warmTheme);
+          setHighContrastUi(DEFAULT_THEME.highContrastUi);
+          setDyslexiaFont(DEFAULT_THEME.dyslexiaFont);
+          setAccentColor("#E66000");
+          return;
         }
+
+        setDarkTheme(data.darkTheme ?? false);
+        setWarmTheme(data.warmTheme ?? false);
+        setHighContrastUi(data.highContrastUi ?? false);
+        setDyslexiaFont(data.dyslexiaFont ?? false);
+        setAccentColor(data.accentColor ?? "#E66000");
       })
-      .catch((err) => console.error("Failed to load preferences:", err));
-  }, [user, setAccentColor, setDarkTheme, setDyslexiaFont, setHighContrastUi, setWarmTheme]);
+      .catch((err) => {
+        if (ignore) return;
+        console.error("Failed to load preferences:", err);
+        setDarkTheme(DEFAULT_THEME.darkTheme);
+        setWarmTheme(DEFAULT_THEME.warmTheme);
+        setHighContrastUi(DEFAULT_THEME.highContrastUi);
+        setDyslexiaFont(DEFAULT_THEME.dyslexiaFont);
+        setAccentColor("#E66000");
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [
+    user?.id,
+    user?.token,
+    setAccentColor,
+    setDarkTheme,
+    setDyslexiaFont,
+    setHighContrastUi,
+    setWarmTheme,
+  ]);
 
   return null;
 }
@@ -158,8 +219,8 @@ function AppShell({
   onPreferencesChange,
 }) {
   const navigate = useNavigate();
-  const { courses, loading, error } = useCourses();
   const { user } = useAuth();
+  const { courses, loading, error } = useCourses(user);
 
   const goToCourse = (id) => navigate(`/courses/${id}`);
   const studentName = user ? `${user.firstName} ${user.lastName}` : profile.name;

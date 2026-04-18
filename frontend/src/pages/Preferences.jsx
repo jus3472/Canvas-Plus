@@ -21,8 +21,9 @@ import { useAuth } from "../context/AuthContext.jsx";
 
 const API_URL = "http://localhost:8080/api/v1/preferences";
 
-export default function PreferencesPage({ onPreferencesChange }) {  // FIX 1: accept prop
+export default function PreferencesPage({ onPreferencesChange }) {
   const { user } = useAuth();
+  const userId = user?.id;
 
   const [prefs, setPrefs] = useState({
     warmTheme: false,
@@ -32,26 +33,22 @@ export default function PreferencesPage({ onPreferencesChange }) {  // FIX 1: ac
     accentColor: "#E66000",
   });
 
-  // Tracks whether a preferences row already exists for this user.
-  // Determines whether Save sends POST (create) or PUT (update).
   const [prefsExist, setPrefsExist] = useState(false);
-
-  // Status message shown after saving
   const [saveStatus, setSaveStatus] = useState("");
 
   useEffect(() => {
-    if (!user) return;
+    if (!userId || !user?.token) return;
 
-    fetch(`${API_URL}/${user.id}`, {   // FIX 2: user.id not user.user.id
+    fetch(`${API_URL}/${userId}`, {
       headers: { Authorization: `Bearer ${user.token}` },
     })
       .then((res) => {
         if (res.status === 404) {
-          setPrefsExist(false);  // FIX 3: 404 = no row yet, prefsExist = false
+          setPrefsExist(false);
           return null;
         }
         if (!res.ok) throw new Error("Failed to load preferences");
-        setPrefsExist(true);   // FIX 3: 200 = row exists, prefsExist = true
+        setPrefsExist(true);
         return res.json();
       })
       .then((data) => {
@@ -66,25 +63,27 @@ export default function PreferencesPage({ onPreferencesChange }) {  // FIX 1: ac
         }
       })
       .catch((err) => console.error("Error loading preferences:", err));
-  }, [user]);
+  }, [userId, user?.token]);
 
-  // Immutably flips a single boolean preference by key
-  const toggle = (key) => setPrefs((p) => ({ ...p, [key]: !p[key] }));
+  const toggle = (key) => setPrefs((current) => ({ ...current, [key]: !current[key] }));
 
   const handleSave = () => {
-    if (!user) return;
+    if (!userId || !user?.token) {
+      setSaveStatus("Could not determine the current user.");
+      return;
+    }
 
     const method = prefsExist ? "PUT" : "POST";
-    const url = prefsExist ? `${API_URL}/${user.id}` : API_URL;
+    const url = prefsExist ? `${API_URL}/${userId}` : API_URL;
 
     fetch(url, {
       method,
       headers: {
-        "Content-Type": "application/json",
         Authorization: `Bearer ${user.token}`,
+        "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        userId: user.id,   // FIX 4: user.id not USER_ID
+        userId,
         accentColor: prefs.accentColor,
         warmTheme: prefs.warmTheme,
         darkTheme: prefs.darkTheme,
@@ -113,8 +112,6 @@ export default function PreferencesPage({ onPreferencesChange }) {  // FIX 1: ac
 
   return (
     <div className="panelStack">
-
-      {/* Hero */}
       <section className="panel heroPanel">
         <h2 className="panelTitle">Preferences</h2>
         <p className="muted">
@@ -122,7 +119,6 @@ export default function PreferencesPage({ onPreferencesChange }) {  // FIX 1: ac
         </p>
       </section>
 
-      {/* Accessibility */}
       <section className="panel">
         <h3 className="panelTitle">Accessibility</h3>
         <div className="prefRow">
@@ -149,7 +145,6 @@ export default function PreferencesPage({ onPreferencesChange }) {  // FIX 1: ac
         </div>
       </section>
 
-      {/* Appearance */}
       <section className="panel">
         <h3 className="panelTitle">Appearance</h3>
         <div className="prefRow">
@@ -180,37 +175,35 @@ export default function PreferencesPage({ onPreferencesChange }) {  // FIX 1: ac
             <input
               type="color"
               value={prefs.accentColor}
-              onChange={(e) => setPrefs((p) => ({ ...p, accentColor: e.target.value }))}
+              onChange={(event) =>
+                setPrefs((current) => ({
+                  ...current,
+                  accentColor: event.target.value,
+                }))
+              }
             />
           </label>
           <p className="muted">Choose a custom accent color for the UI.</p>
         </div>
       </section>
 
-      {/* Notifications */}
       <section className="panel">
         <h3 className="panelTitle">Notifications</h3>
         <div className="prefRow">
           <label>
-            <input
-              type="checkbox"
-              checked={false}
-              disabled
-            />
+            <input type="checkbox" checked={false} disabled />
             Weekly summary email
           </label>
           <p className="muted">Coming soon — notification preferences will be wired soon.</p>
         </div>
       </section>
 
-      {/* Save */}
       <section className="panel">
         <button className="ghostBtn" onClick={handleSave}>
           Save Preferences
         </button>
         {saveStatus && <p className="muted">{saveStatus}</p>}
       </section>
-
     </div>
   );
 }

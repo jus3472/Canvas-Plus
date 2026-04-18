@@ -80,8 +80,6 @@ vi.mock("./pages/Classes.jsx", () => ({
   default: () => <section data-testid="classes-page">Classes page</section>,
 }));
 
-// Return real course data for /courses, and a 404 for preferences.
-// This keeps the app routes testable without needing a live backend.
 function mockAppFetch() {
   vi.stubGlobal(
     "fetch",
@@ -97,8 +95,6 @@ function mockAppFetch() {
     })
   );
 }
-
-mockAppFetch();
 
 function renderApp(initialEntries) {
   return render(
@@ -120,8 +116,6 @@ describe("App", () => {
     expect(await screen.findByTestId("dashboard-page")).toBeInTheDocument();
 
     const headerProps = headerSpy.mock.lastCall[0];
-
-    // FIX: studentName now comes from the mocked auth user (Ethan Brooks)
     expect(headerProps.studentName).toBe("Ethan Brooks");
     expect(headerProps.semester).toBe("Spring 2026");
     expect(headerProps.routes.map((route) => route.to)).toEqual([
