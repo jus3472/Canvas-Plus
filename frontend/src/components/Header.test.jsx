@@ -3,15 +3,23 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 
 // These are the basic Vitest testing tools.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 // MemoryRouter gives us fake routing for tests.
 // Route and Routes let us define simple test routes.
 // useLocation lets us read the current path.
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 
+
 // This is the real Header component we are testing.
 import Header from "./Header.jsx";
+
+vi.mock("../context/AuthContext.jsx", () => ({
+  useAuth: () => ({
+    user: { id: 4, firstName: "Justin", lastName: "Jiang" },
+    logout: vi.fn(),
+  }),
+}));
 
 // This route list matches the kind of data Header expects from App.
 // Some routes are visible in the center nav,
@@ -22,6 +30,7 @@ const routes = [
   { to: "/calendar", label: "Calendar", icon: "🗓️", showInNav: true },
   { to: "/preferences", label: "Preferences", icon: "⚙️", showInNav: false },
   { to: "/inbox", label: "Inbox", icon: "💬", showInNav: false },
+  { to: "/profile", label: "Profile", icon: "👤", showInNav: false },
 ];
 
 // This tiny helper component shows the current URL path on the screen.
@@ -66,6 +75,7 @@ describe("Header", () => {
     // because they are icon-only routes.
     expect(screen.queryByRole("link", { name: /preferences/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /inbox/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /profile/i })).not.toBeInTheDocument();
   });
 
   // Test that nested URLs still map to the correct page title
@@ -98,5 +108,8 @@ describe("Header", () => {
     // Click Inbox button and make sure the route changes again.
     fireEvent.click(screen.getByRole("button", { name: "Inbox" }));
     expect(screen.getByTestId("location")).toHaveTextContent("/inbox");
+
+    fireEvent.click(screen.getByRole("button", { name: "Profile" }));
+    expect(screen.getByTestId("location")).toHaveTextContent("/profile");
   });
 });

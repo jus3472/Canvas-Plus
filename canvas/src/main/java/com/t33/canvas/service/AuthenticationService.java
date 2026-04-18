@@ -47,12 +47,12 @@ public class AuthenticationService {
 
         var token = jwtService.generateToken(savedUser);
         return new AuthResponse(
+                savedUser.getId(),
                 token,
                 savedUser.getFirstName(),
                 savedUser.getLastName(),
                 savedUser.getEmail(),
-                savedUser.getRole().name(),
-                savedUser.getId());
+                savedUser.getRole().name());
     }
 
     public AuthResponse login(LoginRequest request) {
@@ -71,11 +71,11 @@ public class AuthenticationService {
         var token = jwtService.generateToken(user);
         log.info("User authenticated successfully: {}", user.getEmail());
         return new AuthResponse(
+                user.getId(),
                 token,
                 user.getFirstName(),
                 user.getLastName(),
                 user.getEmail(),
-                user.getRole().name(),
-                user.getId());
+                user.getRole().name());
     }
 }
