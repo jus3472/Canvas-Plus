@@ -2469,7 +2469,6 @@ a {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-
 .classCardClickable {
   border: 1px solid var(--border);
   border-radius: var(--r-3);

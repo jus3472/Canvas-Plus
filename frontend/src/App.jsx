@@ -41,6 +41,18 @@ const navLinks = [
 ];
 
 /**
+ * Read the saved auth object without crashing if localStorage is empty or invalid.
+ */
+function readStoredAuth() {
+  try {
+    const stored = localStorage.getItem("canvas_auth");
+    return stored ? JSON.parse(stored) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Keep signed-out users on the login page until auth is available.
  */
 function ProtectedRoute({ children }) {
@@ -64,19 +76,13 @@ function NotFound() {
  * Load courses with the saved JWT token so each signed-in user sees their own data.
  */
 function useCourses() {
+  const token = readStoredAuth()?.token ?? null;
   const [courses, setCourses] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(() => Boolean(token));
+  const [error, setError] = useState(() => (token ? null : "not_logged_in"));
 
   useEffect(() => {
-    const stored = localStorage.getItem("canvas_auth");
-    const token = stored ? JSON.parse(stored)?.token : null;
-
-    if (!token) {
-      setError("not_logged_in");
-      setLoading(false);
-      return;
-    }
+    if (!token) return;
 
     fetch("http://localhost:8080/courses", {
       headers: { Authorization: `Bearer ${token}` },
@@ -93,7 +99,7 @@ function useCourses() {
         setError(err.message);
         setLoading(false);
       });
-  }, []);
+  }, [token]);
 
   return { courses, loading, error };
 }
@@ -200,9 +206,7 @@ export default function App() {
    * If there is no stored user yet, leave the default theme values in place.
    */
   useEffect(() => {
-    const stored = localStorage.getItem("canvas_auth");
-    const userId = stored ? JSON.parse(stored)?.id : null;
-
+    const userId = readStoredAuth()?.id ?? null;
     if (!userId) return;
 
     fetch(`${API_URL}/${userId}`)
