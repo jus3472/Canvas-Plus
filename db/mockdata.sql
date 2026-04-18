@@ -15,6 +15,14 @@ INSERT INTO users (id, first_name, last_name, email, password_hash, role) VALUES
 (7, 'Priya',  'Nair',    'priya.nair@canvas.com',    '$2a$10$vLV80Tzw6tamViyFCOtH5OGltlIhX.aMVj76K5QnsMY9W9usMflFG', 'student'),
 (8, 'Carlos', 'Mendez',  'carlos.mendez@canvas.com', '$2a$10$vLV80Tzw6tamViyFCOtH5OGltlIhX.aMVj76K5QnsMY9W9usMflFG', 'student');
 
+INSERT INTO users (first_name, last_name, email, password_hash, role) VALUES
+('testfirstname', 'testlastname', 'test@wisc.edu', '$2a$10$ViEDeOfAEGwPGLxa/JZSVO7mJD/CHpr5KzxoOgM33bfd/n86TKLUy', 'student')
+ON DUPLICATE KEY UPDATE
+    first_name = VALUES(first_name),
+    last_name = VALUES(last_name),
+    password_hash = VALUES(password_hash),
+    role = VALUES(role);
+
 -- USER PREFERENCES
 INSERT INTO user_preferences (user_id, dark_theme, warm_theme, dyslexia_font) VALUES
                                                                                     (1, FALSE, FALSE, FALSE),
@@ -26,6 +34,16 @@ INSERT INTO user_preferences (user_id, dark_theme, warm_theme, dyslexia_font) VA
                                                                                     (7, FALSE, TRUE,  FALSE),
                                                                                     (8, FALSE, FALSE, TRUE);
 
+INSERT INTO user_preferences (user_id, accent_color, dark_theme, warm_theme, dyslexia_font, high_contrast_ui)
+SELECT u.id, '#C5050C', FALSE, TRUE, FALSE, FALSE
+FROM users u
+WHERE u.email = 'test@wisc.edu'
+  AND NOT EXISTS (
+      SELECT 1
+      FROM user_preferences prefs
+      WHERE prefs.user_id = u.id
+  );
+
 -- NOTIFICATION PREFERENCES
 INSERT INTO notification_preferences (user_id, weekly_digest) VALUES
                                                                   (1, TRUE),
@@ -36,6 +54,16 @@ INSERT INTO notification_preferences (user_id, weekly_digest) VALUES
                                                                   (6, FALSE),
                                                                   (7, TRUE),
                                                                   (8, FALSE);
+
+INSERT INTO notification_preferences (user_id, weekly_digest)
+SELECT u.id, TRUE
+FROM users u
+WHERE u.email = 'test@wisc.edu'
+  AND NOT EXISTS (
+      SELECT 1
+      FROM notification_preferences prefs
+      WHERE prefs.user_id = u.id
+  );
 
 -- COURSES
 INSERT INTO courses (id, name, course_code, semester, start_date, end_date, status) VALUES
@@ -59,6 +87,13 @@ INSERT INTO enrollments (user_id, course_id, role) VALUES
                                                        (7, 1, 'student'), (7, 4, 'student'),
                                                        -- Carlos: CS101, WEB202, DB301
                                                        (8, 1, 'student'), (8, 2, 'student'), (8, 3, 'student');
+
+INSERT INTO enrollments (user_id, course_id, role) VALUES
+                                                       ((SELECT id FROM users WHERE email = 'test@wisc.edu'), 1, 'student'),
+                                                       ((SELECT id FROM users WHERE email = 'test@wisc.edu'), 2, 'student'),
+                                                       ((SELECT id FROM users WHERE email = 'test@wisc.edu'), 3, 'student')
+ON DUPLICATE KEY UPDATE
+    role = VALUES(role);
 
 -- ASSIGNMENTS
 INSERT INTO assignments (id, course_id, title, points_possible, due_at, is_published, assignment_type, icon) VALUES
@@ -142,6 +177,49 @@ INSERT INTO submissions (assignment_id, user_id, score, grade, submitted_at, gra
                                                                                                                              (12, 8, 88, 'B+',   '2025-09-09 14:00:00', '2025-09-11 10:00:00', FALSE, 3, 'Solid diagram.'),
                                                                                                                              (13, 8, 92, 'A-',   '2025-09-18 16:00:00', '2025-09-20 09:00:00', FALSE, 3, 'Nice clean queries.');
 
+INSERT INTO submissions (assignment_id, user_id, score, grade, submitted_at, graded_at, late, grader_id, grader_comment)
+SELECT 2, u.id, 45, '90%', '2025-09-08 21:15:00', '2025-09-09 10:00:00', FALSE, 2, 'Good structure. Watch naming consistency.'
+FROM users u
+WHERE u.email = 'test@wisc.edu'
+  AND NOT EXISTS (
+      SELECT 1 FROM submissions s WHERE s.assignment_id = 2 AND s.user_id = u.id
+  )
+UNION ALL
+SELECT 3, u.id, 68, '90.67%', '2025-09-14 19:40:00', '2025-09-16 11:00:00', FALSE, 2, 'Nice progress. Add a little more detail in your explanations.'
+FROM users u
+WHERE u.email = 'test@wisc.edu'
+  AND NOT EXISTS (
+      SELECT 1 FROM submissions s WHERE s.assignment_id = 3 AND s.user_id = u.id
+  )
+UNION ALL
+SELECT 7, u.id, 94, '94%', '2025-09-11 18:20:00', '2025-09-13 10:00:00', FALSE, 2, 'Strong semantic HTML and thoughtful layout choices.'
+FROM users u
+WHERE u.email = 'test@wisc.edu'
+  AND NOT EXISTS (
+      SELECT 1 FROM submissions s WHERE s.assignment_id = 7 AND s.user_id = u.id
+  )
+UNION ALL
+SELECT 8, u.id, 91, '91%', '2025-09-21 20:10:00', '2025-09-23 09:00:00', FALSE, 2, 'Responsive behavior looks solid on mobile.'
+FROM users u
+WHERE u.email = 'test@wisc.edu'
+  AND NOT EXISTS (
+      SELECT 1 FROM submissions s WHERE s.assignment_id = 8 AND s.user_id = u.id
+  )
+UNION ALL
+SELECT 12, u.id, 87, 'B+', '2025-09-10 17:45:00', '2025-09-11 10:00:00', FALSE, 3, 'Clear ER diagram. Cardinality notes could be tighter.'
+FROM users u
+WHERE u.email = 'test@wisc.edu'
+  AND NOT EXISTS (
+      SELECT 1 FROM submissions s WHERE s.assignment_id = 12 AND s.user_id = u.id
+  )
+UNION ALL
+SELECT 13, u.id, 93, 'A-', '2025-09-19 18:30:00', '2025-09-20 09:00:00', FALSE, 3, 'Nice use of joins and filtering.'
+FROM users u
+WHERE u.email = 'test@wisc.edu'
+  AND NOT EXISTS (
+      SELECT 1 FROM submissions s WHERE s.assignment_id = 13 AND s.user_id = u.id
+  );
+
 -- DISCUSSIONS
 INSERT INTO discussions (id, course_id, author_id, title, body, is_announcement) VALUES
                                                                                      (1, 1, 2, 'Welcome to CS101!',
@@ -174,10 +252,49 @@ INSERT INTO conversations (id, course_id, subject) VALUES
                                                         (2, 2, 'Midterm grade concern'),
                                                         (3, 2, 'Project 1 clarification');
 
+INSERT INTO conversations (id, course_id, subject) VALUES
+                                                        (4, 1, 'Clarification on the If/Else practice assignment'),
+                                                        (5, 3, 'Checking in about the database project topic')
+ON DUPLICATE KEY UPDATE
+    course_id = VALUES(course_id),
+    subject = VALUES(subject);
+
 INSERT INTO conversation_participants (conversation_id, user_id, is_read) VALUES
                                                                               (1, 4, TRUE),  (1, 2, TRUE),
                                                                               (2, 6, TRUE),  (2, 2, FALSE),
                                                                               (3, 5, TRUE),  (3, 2, TRUE);
+
+INSERT INTO conversation_participants (conversation_id, user_id, is_read)
+SELECT 4, u.id, FALSE
+FROM users u
+WHERE u.email = 'test@wisc.edu'
+  AND NOT EXISTS (
+      SELECT 1 FROM conversation_participants cp
+      WHERE cp.conversation_id = 4 AND cp.user_id = u.id
+  );
+
+INSERT INTO conversation_participants (conversation_id, user_id, is_read)
+SELECT 4, 2, TRUE
+WHERE NOT EXISTS (
+    SELECT 1 FROM conversation_participants cp
+    WHERE cp.conversation_id = 4 AND cp.user_id = 2
+);
+
+INSERT INTO conversation_participants (conversation_id, user_id, is_read)
+SELECT 5, u.id, TRUE
+FROM users u
+WHERE u.email = 'test@wisc.edu'
+  AND NOT EXISTS (
+      SELECT 1 FROM conversation_participants cp
+      WHERE cp.conversation_id = 5 AND cp.user_id = u.id
+  );
+
+INSERT INTO conversation_participants (conversation_id, user_id, is_read)
+SELECT 5, 3, TRUE
+WHERE NOT EXISTS (
+    SELECT 1 FROM conversation_participants cp
+    WHERE cp.conversation_id = 5 AND cp.user_id = 3
+);
 
 INSERT INTO messages (conversation_id, sender_id, body, sent_at) VALUES
                                                                      (1, 4, 'Hi Dr. Hartley, I submitted the Hello World lab but I am not sure if I did the file upload correctly. Can you confirm?', '2025-09-08 15:30:00'),
@@ -190,3 +307,15 @@ INSERT INTO messages (conversation_id, sender_id, body, sent_at) VALUES
                                                                      (3, 5, 'Hi, for Project 1 are we allowed to use CSS frameworks like Bootstrap or do we need to write all CSS from scratch?',    '2025-10-01 09:00:00'),
                                                                      (3, 2, 'Great question Maya! For Project 1, please write your own CSS — no frameworks. Practice the fundamentals.',             '2025-10-01 10:15:00'),
                                                                      (3, 5, 'Got it, thank you!',                                                                                                         '2025-10-01 10:30:00');
+
+INSERT INTO messages (id, conversation_id, sender_id, body, sent_at) VALUES
+                                                                           (9, 4, (SELECT id FROM users WHERE email = 'test@wisc.edu'), 'Hi Dr. Hartley, I wanted to double-check whether we should include a short reflection with the If/Else practice assignment submission.', '2025-09-22 08:10:00'),
+                                                                           (10, 4, 2, 'Yes please — a brief reflection is perfect. I also left a quick note on your last submission with an example of the level of detail I am looking for.', '2025-09-22 09:05:00'),
+                                                                           (11, 5, (SELECT id FROM users WHERE email = 'test@wisc.edu'), 'Hi Dr. Reyes, I am thinking about doing the database project on campus event scheduling. Does that sound focused enough for the proposal?', '2025-09-24 14:20:00'),
+                                                                           (12, 5, 3, 'That is a strong topic. If you include users, locations, and recurring events in your schema, it will give you enough complexity to show normalization decisions.', '2025-09-24 16:00:00'),
+                                                                           (13, 5, (SELECT id FROM users WHERE email = 'test@wisc.edu'), 'Perfect, thank you! I will sketch the entities tonight and bring questions to office hours if I get stuck.', '2025-09-24 16:18:00')
+ON DUPLICATE KEY UPDATE
+    conversation_id = VALUES(conversation_id),
+    sender_id = VALUES(sender_id),
+    body = VALUES(body),
+    sent_at = VALUES(sent_at);

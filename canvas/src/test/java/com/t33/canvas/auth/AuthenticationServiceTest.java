@@ -81,6 +81,7 @@ class AuthenticationServiceTest {
 
         assertNotNull(response);
         assertEquals("mock.jwt.token", response.token());
+        assertEquals(1, response.id());
         verify(userRepo).save(any(User.class));
     }
 
@@ -175,6 +176,7 @@ class AuthenticationServiceTest {
 
         assertNotNull(response);
         assertEquals("mock.jwt.token", response.token());
+        assertEquals(1, response.id());
     }
 
     @Test
