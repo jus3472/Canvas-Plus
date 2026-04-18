@@ -128,9 +128,8 @@ function CourseRoute() {
  *
  * This is also where we define the app's routing.
  */
-
-function AppShell({darkTheme, warmTheme, highContrastUi, dyslexiaFont}) {
-  const { todos, user } = useAppData();
+function AppShell() {
+  const { todos, } = useAppData();
 
   // init AOS once
   useMemo(() => {
@@ -174,7 +173,7 @@ function AppShell({darkTheme, warmTheme, highContrastUi, dyslexiaFont}) {
   const studentName = user ? `${user.firstName} ${user.lastName}` : "";
 
   return (
-    <div className={`app ${darkTheme ? "dark" : ""} ${warmTheme ? "warm" : ""} ${highContrastUi ?  "high-contrast" : ""} ${dyslexiaFont ? "dyslexia" : ""}`}>
+    <div className={`app ${darkTheme ? "dark" : ""} ${warmTheme ? "warm" : ""} ${highContrastUi ? "high-contrast" : ""} ${dyslexiaFont ? "dyslexia" : ""}`}>
 
       {/*
         The header appears on every page.
@@ -253,7 +252,7 @@ function AppShell({darkTheme, warmTheme, highContrastUi, dyslexiaFont}) {
  * - everything else: protected behind ProtectedRoute, renders AppShell
  */
 export default function App() {
-const [darkTheme, setDarkTheme] = useState(false);
+  const [darkTheme, setDarkTheme] = useState(false);
   const [warmTheme, setWarmTheme] = useState(false);
   const [highContrastUi, setHighContrastUi] = useState(false);
   const [dyslexiaFont, setDyslexiaFont] = useState(false);
