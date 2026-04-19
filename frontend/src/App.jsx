@@ -1,14 +1,9 @@
 /**
  * App.jsx
  *
- * This file is the main root component for the frontend app.
- * It does a few important jobs:
- * - imports the main pages
- * - imports the mock data
- * - defines the routes for the app
- * - creates the shared app shell with the Header at the top
- *
- * Think of this file as the "traffic controller" for the React app.
+ * This file wires the main app together.
+ * It keeps auth-protected routing in one place, loads theme preferences,
+ * fetches live course data, and keeps the profile page in the app shell.
  */
 
 import { useMemo, useEffect, useState } from "react";
@@ -21,64 +16,55 @@ import CalendarPage from "./pages/Calendar.jsx";
 import InboxPage from "./pages/Inbox.jsx";
 import PreferencesPage from "./pages/Preferences.jsx";
 import CoursePage from "./pages/Course.jsx";
+import ProfilePage from "./pages/Profile.jsx";
 import LoginPage from "./pages/Login.jsx";
 import RegisterPage from "./pages/Register.jsx";
-
-// Mock data
-import courses from "./data/courses.json";
 import feedback from "./data/feedback.json";
 import exams from "./data/exams.json";
 import ClassesPage from "./pages/Classes.jsx";
 import AOS from "aos";
 import { useAppData } from "./context/AppDataContext.jsx";
+import feedback from "./data/feedback.json";
+import exams from "./data/exams.json";
+import profile from "./data/profile.json";
 
-// TODO: replace with real auth
-const USER_ID = 4;
-const API_URL = "http://localhost:8080/api/v1/preferences";
+
+const PREFERENCES_API_URL = "http://localhost:8080/api/v1/preferences";
+const COURSES_API_URL = "http://localhost:8080/courses";
+const DEFAULT_THEME = {
+  darkTheme: false,
+  warmTheme: false,
+  highContrastUi: false,
+  dyslexiaFont: false,
+};
 
 /**
- * navLinks
- *
- * This array is the single source of truth for the header navigation.
- * Each object describes one route:
- * - to: the URL path
- * - label: the text shown to the user
- * - icon: the emoji/icon shown beside the label
- * - showInNav: whether this route should appear in the center navigation
- *
- * Inbox and Preferences are still real routes,
- * but they are hidden from the center nav because they are accessed
- * through the icon buttons on the right side of the header instead.
+ * This array is the shared route list for the header.
+ * Some pages stay hidden from the center nav because they open from icon buttons.
  */
 const navLinks = [
   { to: "/dashboard", label: "Dashboard", icon: "🏠", showInNav: true },
   { to: "/classes", label: "Classes", icon: "📚", showInNav: true },
   { to: "/calendar", label: "Calendar", icon: "🗓️", showInNav: true },
-
-  // Hidden from the top-middle navigation tabs
   { to: "/preferences", label: "Preferences", icon: "⚙️", showInNav: false },
   { to: "/inbox", label: "Inbox", icon: "💬", showInNav: false },
+  { to: "/profile", label: "Profile", icon: "👤", showInNav: false },
 ];
 
 /**
- * ProtectedRoute
- *
- * Wraps any route that requires authentication.
- * If the user is not logged in, they are redirected to /login.
+ * Keep signed-out users on the login page until auth is available.
  */
 function ProtectedRoute({ children }) {
   const { user } = useAuth();
   return user ? children : <Navigate to="/login" replace />;
 }
 
+function getAuthHeaders(user) {
+  return user?.token ? { Authorization: `Bearer ${user.token}` } : {};
+}
+
 /**
- * NotFound
- *
- * This small component is shown if the user visits a route
- * that does not exist in the app.
- *
- * Example:
- * If someone types a bad URL, this page appears instead of crashing.
+ * Show a small fallback page when the route does not exist.
  */
 function NotFound() {
   return (
@@ -90,114 +76,192 @@ function NotFound() {
 }
 
 /**
- * CourseRoute
- *
- * This helper component is used for the dynamic route "/courses/:courseId".
- *
- * When the user visits something like "/courses/2",
- * React Router gives us the "2" as a route parameter.
- *
- * We then search the courses data to find the matching course object,
- * and pass that course into CoursePage.
+ * Fetch courses from the backend for the signed-in user.
+ * If the request fails, keep the app usable and fall back to an empty list.
  */
-function CourseRoute() {
-  /**
-   * useParams reads values from the URL.
-   * Here, it grabs the courseId from the route.
-   */
+function useCourses(user) {
+  const [courses, setCourses] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    if (!user?.token) {
+      setCourses([]);
+      setError("not_logged_in");
+      setLoading(false);
+      return;
+    }
+
+    let ignore = false;
+
+    setLoading(true);
+    setError(null);
+
+    fetch(COURSES_API_URL, {
+      headers: getAuthHeaders(user),
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error(`Server returned ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        if (ignore) return;
+        setCourses(Array.isArray(data) ? data : []);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (ignore) return;
+        console.error("Failed to load courses:", err);
+        setCourses([]);
+        setError(err.message);
+        setLoading(false);
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [user?.token]);
+
+  return { courses, loading, error };
+}
+
+/**
+ * Read the course id from the URL and pass the matching course into CoursePage.
+ */
+function CourseRoute({ courses }) {
   const { courseId } = useParams();
   const { todos } = useAppData();
-
-  /**
-   * useMemo remembers the result of this search unless courseId changes.
-   * This is a small performance improvement and also keeps the logic clean.
-   *
-   * We convert c.id to a string because URL parameters are strings,
-   * and our course IDs in the JSON are numbers.
-   */
-  const course = useMemo(() => courses.find((c) => String(c.id) === courseId), [courseId]);
-
-  /**
-   * Pass the found course and the todo list into CoursePage.
-   */
+  const course = useMemo(
+    () => courses.find((c) => String(c.id) === courseId),
+    [courses, courseId]
+  );
   return <CoursePage course={course} todos={todos} />;
 }
 
 /**
- * AppShell
- *
- * This is the main layout wrapper for the app.
- * It places the Header at the top and the currently selected page below it.
- *
- * This is also where we define the app's routing.
+ * Load saved preferences after login and push them into App state.
+ * This lives inside AuthProvider because it needs useAuth().
  */
-function AppShell({ darkTheme, warmTheme, highContrastUi, dyslexiaFont }) {
-  const { todos } = useAppData();
 
-  // init AOS once
+function PreferencesLoader({
+  setDarkTheme,
+  setWarmTheme,
+  setHighContrastUi,
+  setDyslexiaFont,
+  setAccentColor,
+}) {
+  const { user } = useAuth();
+
+  useEffect(() => {
+    if (!user?.id || !user?.token) {
+      setDarkTheme(DEFAULT_THEME.darkTheme);
+      setWarmTheme(DEFAULT_THEME.warmTheme);
+      setHighContrastUi(DEFAULT_THEME.highContrastUi);
+      setDyslexiaFont(DEFAULT_THEME.dyslexiaFont);
+      setAccentColor("#E66000");
+      return;
+    }
+
+    let ignore = false;
+
+    fetch(`${PREFERENCES_API_URL}/${user.id}`, {
+      headers: getAuthHeaders(user),
+    })
+      .then((res) => (!res.ok ? null : res.json()))
+      .then((data) => {
+        if (ignore) return;
+
+        if (!data) {
+          setDarkTheme(DEFAULT_THEME.darkTheme);
+          setWarmTheme(DEFAULT_THEME.warmTheme);
+          setHighContrastUi(DEFAULT_THEME.highContrastUi);
+          setDyslexiaFont(DEFAULT_THEME.dyslexiaFont);
+          setAccentColor("#E66000");
+          return;
+        }
+
+        setDarkTheme(data.darkTheme ?? false);
+        setWarmTheme(data.warmTheme ?? false);
+        setHighContrastUi(data.highContrastUi ?? false);
+        setDyslexiaFont(data.dyslexiaFont ?? false);
+        setAccentColor(data.accentColor ?? "#E66000");
+      })
+      .catch((err) => {
+        if (ignore) return;
+        console.error("Failed to load preferences:", err);
+        setDarkTheme(DEFAULT_THEME.darkTheme);
+        setWarmTheme(DEFAULT_THEME.warmTheme);
+        setHighContrastUi(DEFAULT_THEME.highContrastUi);
+        setDyslexiaFont(DEFAULT_THEME.dyslexiaFont);
+        setAccentColor("#E66000");
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [
+    user?.id,
+    user?.token,
+    setAccentColor,
+    setDarkTheme,
+    setDyslexiaFont,
+    setHighContrastUi,
+    setWarmTheme,
+  ]);
+
+  return null;
+}
+
+/**
+ * AppShell is the shared layout for signed-in pages.
+ * It keeps the header in place and renders the current route below it.
+ */
+function AppShell({
+  darkTheme,
+  warmTheme,
+  highContrastUi,
+  dyslexiaFont,
+  accentColor,
+  onPreferencesChange,
+}) {
+
+const { todos } = useAppData();
+
+
   useMemo(() => {
     AOS.init({ duration: 600, once: true, offset: 80 });
     return null;
   }, []);
 
-
-  /**
-   * useNavigate lets us programmatically change pages.
-   * We use it here to move to a course page when a course card is clicked.
-   */
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { courses, loading, error } = useCourses(user);
 
-  /**
-   * This helper function takes a course ID
-   * and sends the user to that course's detail page.
-   */
   const goToCourse = (id) => navigate(`/courses/${id}`);
 
-  /**
-   * We create the MiniCalendar element once here
-   * and pass it down into the Calendar page.
-   *
-   * This lets us control the layout at this level,
-   * instead of rebuilding it inside CalendarPage.
-   */
-  const calendar = <MiniCalendar />;
+  const studentName = user ? `${user.firstName} ${user.lastName}` : profile.name;
+  const calendar = <MiniCalendar todos={todos} />;
 
-  /**
-   * We pull the semester from the first course in the courses data.
-   * Since the mock data all uses the same semester,
-   * this is a simple way to get a semester label for the header.
-   *
-   * If something ever goes wrong and courses is empty,
-   * we fall back to "Spring 2026".
-   */
   const semester = courses?.[0]?.semester ?? "Spring 2026";
 
-  const { user } = useAuth();
-  const studentName = user ? `${user.firstName} ${user.lastName}` : "";
+  if (loading) return <p className="muted">Loading...</p>;
+  if (error && error !== "not_logged_in") return <p className="muted">Error: {error}</p>;
 
   return (
-    <div className={`app ${darkTheme ? "dark" : ""} ${warmTheme ? "warm" : ""} ${highContrastUi ? "high-contrast" : ""} ${dyslexiaFont ? "dyslexia" : ""}`}>
-      {/*
-        The header appears on every page.
-        We pass in:
-        - studentName (pulled from the logged-in user)
-        - semester
-        - routes
-      */}
+
+    <div
+      className={`app ${darkTheme ? "dark" : ""} ${warmTheme ? "warm" : ""} ${
+        highContrastUi ? "high-contrast" : ""
+      } ${dyslexiaFont ? "dyslexia" : ""}`}
+      style={{ "--accent": accentColor }}
+    >
+
       <Header studentName={studentName} semester={semester} routes={navLinks} />
 
-      {/*
-        The main page area where routed pages are displayed.
-      */}
       <main className="page">
         <Routes>
-          {/*
-            If the user visits "/", automatically send them to "/dashboard".
-            "replace" means this redirect does not add an extra history entry.
-          */}
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
-          {/* Dashboard page */}
           <Route
             path="/dashboard"
             element={
@@ -210,34 +274,24 @@ function AppShell({ darkTheme, warmTheme, highContrastUi, dyslexiaFont }) {
             }
           />
 
-          {/*
-            Calendar page
-            We pass in the todo data and the prebuilt MiniCalendar component.
-          */}
           <Route
             path="/calendar"
             element={<CalendarPage calendarComponent={calendar} />}
           />
 
-          {/* Inbox page */}
           <Route path="/inbox" element={<InboxPage />} />
+          <Route
+            path="/preferences"
+            element={<PreferencesPage onPreferencesChange={onPreferencesChange} />}
+          />
+          <Route path="/profile" element={<ProfilePage profile={profile} />} />
+          <Route path="/courses/:courseId" element={<CourseRoute courses={courses} />} />
 
-          {/* Preferences page */}
-          <Route path="/preferences" element={<PreferencesPage />} />
-
-          {/*
-            Dynamic course route:
-            example: /courses/1 or /courses/2
-          */}
-          <Route path="/courses/:courseId" element={<CourseRoute />} />
-
-          {/* Classes page */}
           <Route
             path="/classes"
             element={<ClassesPage courses={courses} exams={exams} />}
           />
 
-          {/* Catch-all route for anything unknown */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
@@ -246,38 +300,33 @@ function AppShell({ darkTheme, warmTheme, highContrastUi, dyslexiaFont }) {
 }
 
 /**
- * App
- *
- * Wraps the entire app in AuthProvider so any component can access
- * auth state. Routes are split into:
- * - /login and /register: public, no header
- * - everything else: protected behind ProtectedRoute, renders AppShell
+ * Own the theme state for the whole app.
+ * PreferencesLoader hydrates it from the backend, and PreferencesPage updates it after saves.
  */
 export default function App() {
   const [darkTheme, setDarkTheme] = useState(false);
   const [warmTheme, setWarmTheme] = useState(false);
   const [highContrastUi, setHighContrastUi] = useState(false);
   const [dyslexiaFont, setDyslexiaFont] = useState(false);
+  const [accentColor, setAccentColor] = useState("#E66000");
 
-  useEffect(() => {
-    fetch(`${API_URL}/${USER_ID}`)
-      .then((res) => {
-        if (!res.ok) return null;
-        return res.json();
-      })
-      .then((data) => {
-        if (data) {
-          setDarkTheme(data.darkTheme ?? false);
-          setWarmTheme(data.warmTheme ?? false);
-          setHighContrastUi(data.highContrastUi ?? false);
-          setDyslexiaFont(data.dyslexiaFont ?? false);
-        }
-      })
-      .catch((err) => console.error("Failed to load preferences:", err));
-  }, []);
+  function handlePreferencesChange(prefs) {
+    setDarkTheme(prefs.darkTheme ?? false);
+    setWarmTheme(prefs.warmTheme ?? false);
+    setHighContrastUi(prefs.highContrastUi ?? false);
+    setDyslexiaFont(prefs.dyslexiaFont ?? false);
+    setAccentColor(prefs.accentColor ?? "#E66000");
+  }
 
   return (
     <AuthProvider>
+      <PreferencesLoader
+        setDarkTheme={setDarkTheme}
+        setWarmTheme={setWarmTheme}
+        setHighContrastUi={setHighContrastUi}
+        setDyslexiaFont={setDyslexiaFont}
+        setAccentColor={setAccentColor}
+      />
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
@@ -290,6 +339,8 @@ export default function App() {
                 warmTheme={warmTheme}
                 highContrastUi={highContrastUi}
                 dyslexiaFont={dyslexiaFont}
+                accentColor={accentColor}
+                onPreferencesChange={handlePreferencesChange}
               />
             </ProtectedRoute>
           }

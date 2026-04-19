@@ -19,7 +19,7 @@
    and more polished without changing the overall structure of the app.
    ========================================================================== */
 
-/* 
+/*
   :root is where we store shared design values.
   These are like global variables for CSS.
 
@@ -39,7 +39,7 @@
   --shadow: 0 10px 26px rgba(17, 24, 39, 0.06);
   --muted: #60626b;
 
-  /* 
+  /*
     New spacing and sizing tokens.
 
     These help us keep spacing consistent across the app.
@@ -66,6 +66,11 @@
   --r-2: 12px;
   --r-3: 14px;
   --r-4: 16px;
+
+  /* Accent color — used for active nav, buttons, progress bar, and dots.
+     Overridden at runtime by the user's saved accentColor preference
+     via an inline CSS variable on the root .app div in App.jsx. */
+  --accent: #E66000;
 
   /* Font size scale */
   --text-xs: 0.8rem;
@@ -115,8 +120,8 @@
 }
 
 .dark .navLink.active {
-  background: #e0e0f0;
-  color: #12121a;
+  background: var(--accent);
+  color: #fff;
 }
 
 .dark .iconBtn {
@@ -686,7 +691,7 @@
   /* Increased line height for better readability */
 }
 
-/* 
+/*
   This reset helps box sizing behave more predictably.
   It makes width and height calculations easier to reason about.
 */
@@ -696,7 +701,7 @@
   box-sizing: border-box;
 }
 
-/* 
+/*
   Basic page styling.
   We remove the browser's default margin
   and set the page background and text color.
@@ -711,7 +716,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* 
+/*
   Remove default link underline and keep links using normal text color.
 */
 a {
@@ -719,14 +724,14 @@ a {
   text-decoration: none;
 }
 
-/* 
+/*
   Make the full app at least as tall as the screen.
 */
 .app {
   min-height: 100vh;
 }
 
-/* 
+/*
   This is the main content container under the header.
   It limits the width so the UI does not stretch too wide on large screens,
   and it adds padding so content is not pressed against the edges.
@@ -742,7 +747,7 @@ a {
    These styles control the sticky top bar of the app.
    -------------------------------------------------------------------------- */
 
-/* 
+/*
   The header stays at the top while scrolling.
   It uses a 3-column grid:
   - left: logo + semester + page title
@@ -768,14 +773,14 @@ a {
   top: 0;
   z-index: 2;
 
-  /* 
+  /*
     This adds a subtle blur behind the header
     so it feels a little more polished while staying minimal.
   */
   backdrop-filter: blur(10px);
 }
 
-/* 
+/*
   Left section of the header:
   logo and text group.
 */
@@ -786,7 +791,7 @@ a {
   min-width: 220px;
 }
 
-/* 
+/*
   Larger logo size so the branding is more visible.
 */
 .logo {
@@ -794,7 +799,7 @@ a {
   width: auto;
 }
 
-/* 
+/*
   Small text above the page title.
   We use this to show the semester.
 */
@@ -803,7 +808,7 @@ a {
   color: var(--muted);
 }
 
-/* 
+/*
   Row containing the page title and student name.
 */
 .titleRow {
@@ -812,7 +817,7 @@ a {
   align-items: baseline;
 }
 
-/* 
+/*
   Main page title in the header.
 */
 .pageTitle {
@@ -821,7 +826,7 @@ a {
   letter-spacing: -0.01em;
 }
 
-/* 
+/*
   Student name shown beside the page title.
   It is slightly muted so the page title stays more visually important.
 */
@@ -830,7 +835,7 @@ a {
   font-size: var(--text-sm);
 }
 
-/* 
+/*
   Center nav area.
   This is the pill-shaped container around the main tabs.
 */
@@ -845,7 +850,7 @@ a {
   box-shadow: var(--shadow);
 }
 
-/* 
+/*
   Individual nav links inside the pill.
   They use inline-flex so the emoji and label stay nicely aligned.
 */
@@ -861,7 +866,7 @@ a {
   transition: background 120ms ease, color 120ms ease, transform 120ms ease;
 }
 
-/* 
+/*
   Hover state for nav links.
   This gives slight feedback when the user moves their mouse over a tab.
 */
@@ -870,23 +875,23 @@ a {
   transform: translateY(-1px);
 }
 
-/* 
+/*
   Active nav link.
   This is the tab for the current page.
 */
 .navLink.active {
-  background: #111;
+  background: var(--accent);
   color: #fff;
 }
 
-/* 
+/*
   Emoji/icon inside each nav item.
 */
 .navIcon {
   font-size: 1.05rem;
 }
 
-/* 
+/*
   Right side of the header where the icon buttons live.
 */
 .headerRight {
@@ -894,7 +899,7 @@ a {
   gap: var(--s-2);
 }
 
-/* 
+/*
   Small square icon buttons for Preferences, Inbox, and Profile.
   These are more consistent now:
   same width, same height, same shape.
@@ -913,7 +918,7 @@ a {
   transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
 }
 
-/* 
+/*
   Hover effect for icon buttons.
 */
 .iconBtn:hover {
@@ -926,7 +931,7 @@ a {
    These rules control the two-column dashboard.
    -------------------------------------------------------------------------- */
 
-/* 
+/*
   The main dashboard has:
   - a wide left side for major content
   - a narrower right side for panels like To-Do and Exams
@@ -938,7 +943,7 @@ a {
   align-items: start;
 }
 
-/* 
+/*
   Each dashboard column stacks its child panels with consistent spacing.
 */
 .dashboardColumn {
@@ -946,7 +951,7 @@ a {
   gap: var(--s-6);
 }
 
-/* 
+/*
   The narrow column keeps its rows automatic,
   which helps panels size naturally based on content.
 */
@@ -959,7 +964,7 @@ a {
    Used by many cards and sections across the app.
    -------------------------------------------------------------------------- */
 
-/* 
+/*
   Base panel look:
   white background, rounded corners, soft shadow, comfortable padding.
 */
@@ -971,7 +976,7 @@ a {
   box-shadow: var(--shadow);
 }
 
-/* 
+/*
   Top row inside a panel,
   usually holding a title on the left and small info on the right.
 */
@@ -983,16 +988,17 @@ a {
   margin-bottom: var(--s-3);
 }
 
-/* 
+/*
   Standard panel title styling.
 */
 .panelTitle {
   margin: 0;
   font-size: var(--text-lg);
   letter-spacing: -0.01em;
+  color: var(--accent);
 }
 
-/* 
+/*
   Small helper text shown on the right side of some panel headers.
 */
 .panelHint {
@@ -1000,7 +1006,7 @@ a {
   font-size: var(--text-xs);
 }
 
-/* 
+/*
   Reusable muted text style.
 */
 .muted {
@@ -1014,7 +1020,7 @@ a {
    Course cards
    -------------------------------------------------------------------------- */
 
-/* 
+/*
   The course grid shows course cards in 2 columns on larger screens.
 */
 .courseGrid {
@@ -1023,7 +1029,7 @@ a {
   gap: var(--s-4);
 }
 
-/* 
+/*
   Each course card is a clickable button-like panel.
 */
 .courseCard {
@@ -1039,17 +1045,17 @@ a {
     background 120ms ease;
 }
 
-/* 
+/*
   Slight hover lift for course cards.
 */
 .courseCard:hover {
-  border-color: #c7c8d0;
+  border-color: var(--accent);
   box-shadow: var(--shadow);
   transform: translateY(-1px);
   background: #fff;
 }
 
-/* 
+/*
   Course title inside each card.
 */
 .courseName {
@@ -1057,7 +1063,7 @@ a {
   margin-bottom: var(--s-2);
 }
 
-/* 
+/*
   Reusable row for horizontal spacing between two pieces of information.
 */
 .row {
@@ -1068,7 +1074,7 @@ a {
   font-size: var(--text-sm);
 }
 
-/* 
+/*
   Progress bar background.
 */
 .progress {
@@ -1079,31 +1085,32 @@ a {
   overflow: hidden;
 }
 
-/* 
+/*
   Filled part of the progress bar.
   Keeping the original gradient that was already in your project.
 */
 .progressFill {
   height: 100%;
-  background: linear-gradient(90deg, #111, #4b5563);
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 60%, #fff));
 }
 
 /* --------------------------------------------------------------------------
    To-do panel
    -------------------------------------------------------------------------- */
 
-/* 
+/*
   Highlight box at the top of the todo panel
   that tells the user what to do next.
 */
 .todoPanel .recommendation {
   border: 1px dashed var(--border);
+  border-left: 3px solid var(--accent);
   border-radius: var(--r-2);
   padding: var(--s-4);
   margin-bottom: var(--s-4);
 }
 
-/* 
+/*
   Main title inside the recommendation box.
 */
 .recommendationTitle {
@@ -1111,7 +1118,7 @@ a {
   margin-top: var(--s-2);
 }
 
-/* 
+/*
   The todo list itself is a vertical grid of items.
 */
 .todoList {
@@ -1122,7 +1129,7 @@ a {
   gap: var(--s-4);
 }
 
-/* 
+/*
   Each todo item is a card with:
   - icon column
   - content column
@@ -1138,7 +1145,7 @@ a {
   align-items: start;
 }
 
-/* 
+/*
   Overdue items keep the existing border style for now.
   Color improvements are being saved for a different ticket.
 */
@@ -1146,7 +1153,7 @@ a {
   border-color: #ffd9d9;
 }
 
-/* 
+/*
   Small icon box on the left of each todo.
 */
 .todoIcon {
@@ -1155,12 +1162,12 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #f4f4f6;
+  background: color-mix(in srgb, var(--accent) 12%, #fff);
   border-radius: 10px;
   font-size: 1.05rem;
 }
 
-/* 
+/*
   This padding-right is very important.
   The overdue badge is absolutely positioned in the top-right corner,
   so without this space, the text can slide underneath the badge.
@@ -1169,14 +1176,14 @@ a {
   padding-right: 72px;
 }
 
-/* 
+/*
   Todo title text.
 */
 .todoCopy .todoTitle {
   font-weight: 650;
 }
 
-/* 
+/*
   Secondary text under the todo title.
 */
 .todoMeta {
@@ -1185,14 +1192,14 @@ a {
   line-height: 1.35;
 }
 
-/* 
+/*
   Slightly smaller version of todo metadata.
 */
 .todoMeta.subtle {
   font-size: 0.85rem;
 }
 
-/* 
+/*
   Pill-shaped badge for labels like "Overdue".
 */
 .badge {
@@ -1210,7 +1217,7 @@ a {
    Mini calendar
    -------------------------------------------------------------------------- */
 
-/* 
+/*
   Grid of day buttons.
 */
 .calendarStrip {
@@ -1220,7 +1227,7 @@ a {
   margin-bottom: var(--s-4);
 }
 
-/* 
+/*
   Each day in the mini calendar is a button.
 */
 .dayBtn {
@@ -1235,7 +1242,7 @@ a {
   transition: transform 120ms ease, box-shadow 120ms ease;
 }
 
-/* 
+/*
   Small hover lift for day buttons.
 */
 .dayBtn:hover {
@@ -1243,14 +1250,14 @@ a {
   box-shadow: var(--shadow);
 }
 
-/* 
+/*
   Selected day styling.
 */
 .dayBtn.selected {
-  outline: 2px solid #dfe1e8;
+  outline: 2px solid var(--accent);
 }
 
-/* 
+/*
   Small weekday label, like Mon or Tue.
 */
 .dayTop {
@@ -1258,7 +1265,7 @@ a {
   color: var(--muted);
 }
 
-/* 
+/*
   Large date number.
 */
 .dayNum {
@@ -1267,14 +1274,14 @@ a {
   margin-top: 2px;
 }
 
-/* 
+/*
   Container for the small due-date indicator dots.
 */
 .dots {
   margin-top: var(--s-2);
 }
 
-/* 
+/*
   Filled dot used when a day has items.
 */
 .dot {
@@ -1282,11 +1289,11 @@ a {
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  background: #111;
-  opacity: 0.25;
+  background: var(--accent);
+  opacity: 0.7;
 }
 
-/* 
+/*
   Empty dot style used when there are no items.
 */
 .dot.empty {
@@ -1294,7 +1301,7 @@ a {
   opacity: 1;
 }
 
-/* 
+/*
   Section below the day strip that shows selected-day details.
 */
 .dayDetails {
@@ -1302,7 +1309,7 @@ a {
   padding-top: var(--s-4);
 }
 
-/* 
+/*
   Bullet list of assignments for a chosen day.
 */
 .dayList {
@@ -1311,14 +1318,14 @@ a {
   list-style: disc;
 }
 
-/* 
+/*
   Individual item inside the selected-day list.
 */
 .dayListItem {
   margin: 4px 0;
 }
 
-/* 
+/*
   Empty-state message for when a day has no assignments.
 */
 .emptyState {
@@ -1331,7 +1338,7 @@ a {
    Feedback / Exams lists
    -------------------------------------------------------------------------- */
 
-/* 
+/*
   Shared stacked list style.
 */
 .feedbackList {
@@ -1342,7 +1349,7 @@ a {
   gap: var(--s-4);
 }
 
-/* 
+/*
   Each feedback or exam item card.
 */
 .feedbackItem {
@@ -1352,7 +1359,7 @@ a {
   background: #fafafa;
 }
 
-/* 
+/*
   Top row inside feedback items:
   title on one side, date on the other.
 */
@@ -1363,14 +1370,14 @@ a {
   gap: var(--s-3);
 }
 
-/* 
+/*
   Feedback item title.
 */
 .feedbackTitle {
   font-weight: 650;
 }
 
-/* 
+/*
   Small muted date text.
 */
 .feedbackDate {
@@ -1378,7 +1385,7 @@ a {
   font-size: var(--text-xs);
 }
 
-/* 
+/*
   Course name or course code line.
 */
 .feedbackMeta {
@@ -1386,7 +1393,7 @@ a {
   font-size: var(--text-sm);
 }
 
-/* 
+/*
   More detailed text under the metadata.
 */
 .feedbackDetail {
@@ -1394,7 +1401,7 @@ a {
   line-height: 1.4;
 }
 
-/* 
+/*
   Standard vertical spacing between stacked panels.
 */
 .panelStack {
@@ -1402,11 +1409,145 @@ a {
   gap: var(--s-5);
 }
 
-/* 
+/*
   Special hero-style panel background.
 */
 .heroPanel {
-  background: linear-gradient(120deg, #ffffff, #f5f6fa);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 8%, #fff), color-mix(in srgb, var(--accent) 15%, #fff));
+}
+
+/* --------------------------------------------------------------------------
+   Profile
+   These rules style the profile page so it feels like the other
+   frontend panels: soft corners, clean spacing, and simple actions.
+   -------------------------------------------------------------------------- */
+
+.profileSection {
+  /* 
+    Use a two-column layout on wider screens.
+    The fixed photo width keeps the card balanced,
+    while the text column can expand naturally.
+  */
+  display: grid;
+  grid-template-columns: 172px 1fr;
+  gap: var(--s-6);
+  align-items: center;
+}
+
+.profilePhotoFrame {
+  /* 
+    This frame gives the image the same soft, rounded feel
+    used by the rest of the app's cards and controls.
+  */
+  width: 172px;
+  aspect-ratio: 1;
+  justify-self: center;
+  overflow: hidden;
+  border-radius: 28px;
+  border: 1px solid var(--border);
+  background: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.profilePhoto {
+  /* Fill the frame neatly without stretching the image. */
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profileContent {
+  /* Allow text to shrink correctly inside the grid. */
+  min-width: 0;
+}
+
+.profileName {
+  /* Make the student's name the main visual anchor in the card. */
+  font-size: 1.6rem;
+}
+
+.profileBio {
+  /* 
+    Limit line length so the biography stays easy to read.
+    This also helps when someone is reading the text aloud.
+  */
+  max-width: 62ch;
+  margin-top: var(--s-3);
+  font-size: var(--text-base);
+}
+
+.profileMetaGrid {
+  /* 
+    Show the extra profile facts in a compact two-column grid.
+    This keeps the section easy to scan without adding another large block.
+  */
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+}
+
+.profileMetaItem {
+  /* 
+    Give each fact its own soft card so the labels and values
+    feel organized inside the larger profile panel.
+  */
+  border: 1px solid var(--border);
+  border-radius: var(--r-2);
+  background: rgba(255, 255, 255, 0.78);
+  padding: var(--s-4);
+}
+
+.profileMetaLabel {
+  /* Small muted label above each value. */
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.profileMetaValue {
+  /* Slightly stronger value text so the setting stands out. */
+  margin-top: var(--s-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.profileLinks {
+  /* 
+    Keep links on one row when possible,
+    but allow them to wrap cleanly on smaller screens.
+  */
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+}
+
+.profileLink {
+  /* 
+    Style each link like a small pill button.
+    This matches the app's existing buttons and chips
+    without making the links feel too heavy.
+  */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #fff;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+}
+
+.profileLink:hover {
+  /* Small hover lift gives the links a little feedback. */
+  transform: translateY(-1px);
+  box-shadow: var(--shadow);
+  border-color: #c7c8d0;
 }
 
 /* --------------------------------------------------------------------------
@@ -1414,7 +1555,7 @@ a {
    Used in calendar and course detail pages
    -------------------------------------------------------------------------- */
 
-/* 
+/*
   Vertical list of agenda items.
 */
 .agendaList {
@@ -1425,7 +1566,7 @@ a {
   gap: var(--s-4);
 }
 
-/* 
+/*
   Each agenda row has:
   - icon
   - main content
@@ -1441,7 +1582,7 @@ a {
   padding: var(--s-4);
 }
 
-/* 
+/*
   Icon box for agenda rows.
 */
 .agendaIcon {
@@ -1450,19 +1591,19 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #f4f4f6;
+  background: color-mix(in srgb, var(--accent) 12%, #fff);
   border-radius: 10px;
   font-size: 1.05rem;
 }
 
-/* 
+/*
   Main agenda item title.
 */
 .agendaTitle {
   font-weight: 650;
 }
 
-/* 
+/*
   Supporting agenda information under the title.
 */
 .agendaMeta {
@@ -1475,7 +1616,7 @@ a {
    Buttons / Inbox
    -------------------------------------------------------------------------- */
 
-/* 
+/*
   Light secondary button style used for small actions like Compose.
 */
 .ghostBtn {
@@ -1484,9 +1625,15 @@ a {
   border-radius: 10px;
   padding: 8px 12px;
   cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease;
 }
 
-/* 
+.ghostBtn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/*
   Stack of inbox thread cards.
 */
 .threadList {
@@ -1497,7 +1644,7 @@ a {
   gap: var(--s-4);
 }
 
-/* 
+/*
   Single inbox thread card.
 */
 .threadItem {
@@ -1507,14 +1654,14 @@ a {
   background: #fafafa;
 }
 
-/* 
+/*
   Thread title text.
 */
 .threadTitle {
   font-weight: 650;
 }
 
-/* 
+/*
   Thread metadata line, like course and timestamp.
 */
 .threadMeta {
@@ -1522,7 +1669,7 @@ a {
   font-size: var(--text-sm);
 }
 
-/* 
+/*
   Preview text of the latest message.
 */
 .threadPreview {
@@ -1534,7 +1681,7 @@ a {
    Preferences page
    -------------------------------------------------------------------------- */
 
-/* 
+/*
   Each preferences row is a small card.
 */
 .prefRow {
@@ -1545,7 +1692,7 @@ a {
   background: #fafafa;
 }
 
-/* 
+/*
   Label and checkbox alignment for each preference.
 */
 .prefRow label {
@@ -1634,8 +1781,8 @@ a {
 
 /* Main dark button used in older inbox redesign */
 .primaryBtn {
-  border: 1px solid #111;
-  background: #111;
+  border: 1px solid var(--accent);
+  background: var(--accent);
   color: #fff;
   border-radius: var(--r-2);
   padding: 11px 16px;
@@ -2018,7 +2165,7 @@ a {
 /* Global responsive rules for header, dashboard, and page layout */
 @media (max-width: 1024px) {
 
-  /* 
+  /*
     Stack the header sections vertically if there is not enough horizontal space.
   */
   .header {
@@ -2027,60 +2174,72 @@ a {
     padding: var(--s-4) var(--s-4);
   }
 
-  /* 
+  /*
     Let the nav align left instead of forcing it centered.
   */
   .nav {
     justify-content: flex-start;
   }
 
-  /* 
+  /*
     Collapse dashboard into one column.
   */
   .dashboardLayout {
     grid-template-columns: 1fr;
   }
 
-  /* 
+  /*
     Course grid becomes a single column.
   */
   .courseGrid {
     grid-template-columns: repeat(1, minmax(0, 1fr));
   }
 
-  /* 
+  /*
     Mini calendar uses fewer columns to fit smaller widths.
   */
   .calendarStrip {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
+
+  .profileSection {
+    grid-template-columns: 1fr;
+  }
+
+  .profileMetaGrid {
+    grid-template-columns: 1fr;
+  }
 }
 
-/* 
+/*
   Phone-sized adjustments.
 */
 @media (max-width: 720px) {
 
-  /* 
+  /*
     Reduce page padding on smaller screens.
   */
   .page {
     padding: var(--s-4);
   }
 
-  /* 
+  /*
     Allow nav items to wrap to multiple lines if needed.
   */
   .nav {
     flex-wrap: wrap;
   }
 
-  /* 
+  /*
     Simplify todo and agenda layouts on smaller screens.
   */
   .agendaRow,
   .todoItem {
     grid-template-columns: 32px 1fr;
+  }
+
+  .profilePhotoFrame {
+    width: min(172px, 100%);
   }
 }
 
@@ -2088,7 +2247,7 @@ a {
    Classes page
    -------------------------------------------------------------------------- */
 
-/* 
+/*
   Grid of class cards.
   auto-fill lets the browser fit as many cards per row as possible
   while keeping each card at a useful minimum width.
@@ -2100,7 +2259,7 @@ a {
   align-items: start;
 }
 
-/* 
+/*
   Single class card.
 */
 .classCard {
@@ -2111,7 +2270,7 @@ a {
   box-shadow: var(--shadow);
 }
 
-/* 
+/*
   Top part of a class card:
   course info on the left, grade on the right.
 */
@@ -2122,7 +2281,7 @@ a {
   margin-bottom: var(--s-4);
 }
 
-/* 
+/*
   Large grade number shown on the right side of the class card.
 */
 .classGrade {
@@ -2132,7 +2291,7 @@ a {
   color: #111;
 }
 
-/* 
+/*
   List of upcoming items inside a class card.
 */
 .classUpcomingList {
@@ -2145,7 +2304,7 @@ a {
   gap: var(--s-3);
 }
 
-/* 
+/*
   Each row in the class upcoming list.
 */
 .classUpcomingItem {
@@ -2156,14 +2315,14 @@ a {
   font-size: var(--text-sm);
 }
 
-/* 
+/*
   Emoji/icon for each upcoming item.
 */
 .classUpcomingIcon {
   font-size: 0.95rem;
 }
 
-/* 
+/*
   Title text for an upcoming class item.
   We keep it on one line and trim overflow with ellipsis if needed.
 */
@@ -2174,7 +2333,7 @@ a {
   text-overflow: ellipsis;
 }
 
-/* 
+/*
   Date text for an upcoming class item.
 */
 .classUpcomingDate {
@@ -2349,8 +2508,8 @@ a {
 }
 
 .authInput:focus {
-  border-color: #111;
-  box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 /* Error message shown below the inputs */
@@ -2368,7 +2527,7 @@ a {
 .authBtn {
   width: 100%;
   padding: var(--s-3) var(--s-4);
-  background: #111;
+  background: var(--accent);
   color: #fff;
   border: none;
   border-radius: var(--r-2);
@@ -2402,4 +2561,78 @@ a {
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+.classCardClickable {
+  border: 1px solid var(--border);
+  border-radius: var(--r-3);
+  padding: var(--s-5);
+  box-shadow: var(--shadow);
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+  background: var(--panel);
+  transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+}
+
+.classCardClickable:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(17, 24, 39, 0.1);
+  border-color: #c7c8d0;
+}
+
+.classCardFooter {
+  margin-top: var(--s-4);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--border);
+}
+
+.classCardCta {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.classCardClickable:hover .classCardCta {
+  color: #111;
+}
+
+.courseBackBtn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  font-weight: 600;
+  transition: color 120ms ease;
+  align-self: flex-start;
+}
+
+.courseBackBtn:hover {
+  color: #111;
+}
+
+.courseHero {
+  background: linear-gradient(135deg, #ffffff, #f0f1f6);
+  padding: var(--s-6) !important;
+}
+
+.courseHeroEyebrow {
+  font-size: var(--text-xs);
+  color: var(--muted);
+  margin: 0 0 var(--s-2) 0;
+}
+
+.courseHeroTitle {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 var(--s-2) 0;
+  color: #111;
+}
+
+.courseHeroInstructor {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  margin: 0;
 }

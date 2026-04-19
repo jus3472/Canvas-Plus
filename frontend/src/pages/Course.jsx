@@ -1,86 +1,216 @@
-/**
- * pages/Course.jsx — Detail page for a single course
- *
- * Props:
- *  - course  {Object|undefined}  The matched course object; undefined if the
- *                                courseId param didn't match any record
- *
- * Accessed via: /courses/:courseId (matched in App.jsx → CourseRoute)
- *
- * Shows:
- *  - Hero banner with course name, section code, instructor, semester
- *  - "Open items" list filtered to todos belonging to this course
- *
- */
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+
+const TABS = ["Home", "Syllabus", "Assignments", "Grades"];
 
 /**
- * formatDue — Formats an ISO date string for display in the items list.
- * e.g. "Mon, Feb 24, 11:59 PM"
+ * formatDue — Formats an ISO date string for display.
  */
 function formatDue(dueAt) {
-  const d = new Date(dueAt);
-  return d.toLocaleString(undefined, {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
+  if (!dueAt) return "No due date";
+  return new Date(dueAt).toLocaleString(undefined, {
+    weekday: "short", month: "short", day: "numeric",
+    hour: "numeric", minute: "2-digit",
   });
 }
 
-import { useAppData } from "../context/AppDataContext.jsx";
+/**
+ * useAssignments — fetches assignments for a course using the JWT from AuthContext.
+ */
+function useAssignments(courseId) {
+  const [assignments, setAssignments] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-export default function CoursePage({ course }) {
-  const { todos } = useAppData();
-  if (!course) {
-    return (
-      <section className="panel heroPanel">
-        <h2 className="panelTitle">Course not found</h2>
-        <p className="muted">Pick a course from the dashboard to open details.</p>
-      </section>
-    );
-  }
+  useEffect(() => {
+    const stored = localStorage.getItem("canvas_auth");
+    const token = stored ? JSON.parse(stored)?.token : null;
+    if (!token || !courseId) return;
 
-  const items = todos.filter((t) => t.courseId === course.id);
+    fetch(`http://localhost:8080/courses/${courseId}/assignments`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        setAssignments(Array.isArray(data) ? data : []);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  }, [courseId]);
+
+  return { assignments, loading };
+}
+
+/**
+ * HomeTab — Welcome banner with course info.
+ */
+function HomeTab({ course }) {
+  return (
+    <section className="panel courseHero">
+      <p className="courseHeroEyebrow">{course.code} · {course.semester}</p>
+      <h2 className="courseHeroTitle">Welcome to {course.name}</h2>
+      <p className="courseHeroInstructor">Instructor: {course.professor}</p>
+      <p className="muted" style={{ marginTop: "1rem" }}>
+        This is the home page for {course.name}. Use the tabs above to view
+        your syllabus, assignments, and grades.
+      </p>
+    </section>
+  );
+}
+
+/**
+ * SyllabusTab — Placeholder until syllabus upload is built.
+ */
+function SyllabusTab({ course }) {
+  return (
+    <section className="panel">
+      <div className="panelHeader">
+        <h3 className="panelTitle">Syllabus</h3>
+      </div>
+      <p className="muted">
+        The syllabus for {course.name} has not been uploaded yet.
+        Check back later or contact {course.professor} directly.
+      </p>
+    </section>
+  );
+}
+/**
+ * AssignmentsTab — Lists all non-exam assignments for the course.
+ */
+function AssignmentsTab({ assignments, loading }) {
+  if (loading) return <p className="muted">Loading assignments...</p>;
+
+  const nonExams = assignments.filter((a) => a.assignmentType !== "exam");
+
+  return (
+    <section className="panel">
+      <div className="panelHeader">
+        <h3 className="panelTitle">Assignments</h3>
+        <span className="panelHint">{nonExams.length} items</span>
+      </div>
+      {nonExams.length === 0 ? (
+        <div className="emptyState">No assignments for this course.</div>
+      ) : (
+        <ul className="agendaList">
+          {nonExams.map((a) => (
+            <li key={a.id} className="agendaRow">
+              <div className="agendaIcon"></div>
+              <div>
+                <div className="agendaTitle">{a.title}</div>
+                <div className="agendaMeta">
+                  {a.pointsPossible} pts · Due {formatDue(a.dueAt)}
+                </div>
+              </div>
+              {a.grade && (
+                <span className="badge" style={{ background: "#f0fff0", borderColor: "#b2f5b2", color: "#1a6e1a" }}>
+                  {a.grade}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/**
+ * GradesTab — Shows overall grade and graded assignments.
+ */
+function GradesTab({ assignments, loading }) {
+  if (loading) return <p className="muted">Loading grades...</p>;
+
+  const graded = assignments.filter((a) => a.grade != null);
+  const totalEarned = graded.reduce((sum, a) => sum + (a.score ?? 0), 0);
+  const totalPossible = graded.reduce((sum, a) => sum + a.pointsPossible, 0);
+  const overall = totalPossible > 0
+    ? ((totalEarned / totalPossible) * 100).toFixed(1)
+    : null;
 
   return (
     <div className="panelStack">
-      {/* Hero: course identity*/}
-      <section className="panel heroPanel">
-        <h2 className="panelTitle">{course.name}</h2>
-        <div className="muted">{course.code}</div>
-        <p className="muted">
-          Instructor: {course.professor} · {course.semester}
-        </p>
-      </section>
-
-      {/* Open items list*/}
       <section className="panel">
         <div className="panelHeader">
-          <h3 className="panelTitle">Open items</h3>
-          <span className="panelHint">{items.length} due soon</span>
+          <h3 className="panelTitle">Overall Grade</h3>
+          {overall && <span className="classGrade">{overall}%</span>}
         </div>
-        {items.length === 0 ? (
-          <div className="emptyState">Nothing due for this course.</div>
+        {!overall && <p className="muted">No graded assignments yet.</p>}
+      </section>
+
+      <section className="panel">
+        <div className="panelHeader">
+          <h3 className="panelTitle">Graded Work</h3>
+          <span className="panelHint">{graded.length} graded</span>
+        </div>
+        {graded.length === 0 ? (
+          <div className="emptyState">No graded assignments yet.</div>
         ) : (
           <ul className="agendaList">
-            {items.map((t) => (
-              <li key={t.id} className="agendaRow">
-                <div className="agendaIcon">{t.icon ?? "📝"}</div>
+            {graded.map((a) => (
+              <li key={a.id} className="agendaRow">
+                <div className="agendaIcon"></div>
                 <div>
-                  <div className="agendaTitle">{t.title}</div>
+                  <div className="agendaTitle">{a.title}</div>
                   <div className="agendaMeta">
-                    {/* Points label is optional*/}
-                    {t.points ? `${t.points} · ` : ""}
-                    Due {formatDue(t.dueAt)}
+                    {a.score} / {a.pointsPossible} pts
+                    {a.graderComment ? ` · "${a.graderComment}"` : ""}
                   </div>
                 </div>
-                {t.status === "overdue" && <span className="badge">Overdue</span>}
+                <span className="badge" style={{ background: "#f0fff0", borderColor: "#b2f5b2", color: "#1a6e1a" }}>
+                  {a.grade}
+                </span>
               </li>
             ))}
           </ul>
         )}
       </section>
+    </div>
+  );
+}
+
+/**
+ * CoursePage — Main export. Renders tab bar and active tab content.
+ */
+export default function CoursePage({ course }) {
+  const [activeTab, setActiveTab] = useState("Home");
+  const navigate = useNavigate();
+  const { assignments, loading } = useAssignments(course?.id);
+
+  if (!course) {
+    return (
+      <section className="panel heroPanel">
+        <h2 className="panelTitle">Course not found</h2>
+        <p className="muted">Pick a course from the classes page.</p>
+        <button className="courseBackBtn" onClick={() => navigate("/classes")}>
+          Back to Classes
+        </button>
+      </section>
+    );
+  }
+
+  return (
+    <div className="panelStack">
+      <button className="courseBackBtn" onClick={() => navigate("/classes")}>
+        Back to Classes
+      </button>
+
+      <div className="courseTabsWrap">
+        <nav className="courseTabs">
+          {TABS.map((tab) => (
+            <button
+              key={tab}
+              className={`courseTab ${activeTab === tab ? "active" : ""}`}
+              onClick={() => setActiveTab(tab)}
+            >
+              {tab}
+            </button>
+          ))}
+        </nav>
+      </div>
+
+      {activeTab === "Home" && <HomeTab course={course} />}
+      {activeTab === "Syllabus" && <SyllabusTab course={course} />}
+      {activeTab === "Assignments" && <AssignmentsTab assignments={assignments} loading={loading} />}
+      {activeTab === "Grades" && <GradesTab assignments={assignments} loading={loading} />}
     </div>
   );
 }
