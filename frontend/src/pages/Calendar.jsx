@@ -2,7 +2,6 @@
  * pages/Calendar.jsx — Full calendar page with upcoming items agenda
  *
  * Props:
- *  - todos             {Array}     Todo items to display in the agenda list
  *  - calendarComponent {ReactNode} Pre-built <MiniCalendar> passed in from App.jsx
  *
  * Edge cases handled (for manual testing with real backend data):

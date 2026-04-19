@@ -137,7 +137,6 @@ describe("App", () => {
 
     const courseProps = courseSpy.mock.lastCall[0];
     expect(courseProps.course.id).toBe(2);
-    expect(courseProps.todos).toEqual(todos);
   });
 
   it("passes the shared mini calendar into the calendar page route", async () => {

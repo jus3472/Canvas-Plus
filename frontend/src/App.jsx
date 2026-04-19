@@ -19,11 +19,15 @@ import CoursePage from "./pages/Course.jsx";
 import ProfilePage from "./pages/Profile.jsx";
 import LoginPage from "./pages/Login.jsx";
 import RegisterPage from "./pages/Register.jsx";
+import feedback from "./data/feedback.json";
+import exams from "./data/exams.json";
 import ClassesPage from "./pages/Classes.jsx";
-import todos from "./data/todos.json";
+import AOS from "aos";
+import { useAppData } from "./context/AppDataContext.jsx";
 import feedback from "./data/feedback.json";
 import exams from "./data/exams.json";
 import profile from "./data/profile.json";
+
 
 const PREFERENCES_API_URL = "http://localhost:8080/api/v1/preferences";
 const COURSES_API_URL = "http://localhost:8080/courses";
@@ -126,6 +130,7 @@ function useCourses(user) {
  */
 function CourseRoute({ courses }) {
   const { courseId } = useParams();
+  const { todos } = useAppData();
   const course = useMemo(
     () => courses.find((c) => String(c.id) === courseId),
     [courses, courseId]
@@ -137,6 +142,7 @@ function CourseRoute({ courses }) {
  * Load saved preferences after login and push them into App state.
  * This lives inside AuthProvider because it needs useAuth().
  */
+
 function PreferencesLoader({
   setDarkTheme,
   setWarmTheme,
@@ -218,25 +224,38 @@ function AppShell({
   accentColor,
   onPreferencesChange,
 }) {
+
+const { todos } = useAppData();
+
+
+  useMemo(() => {
+    AOS.init({ duration: 600, once: true, offset: 80 });
+    return null;
+  }, []);
+
   const navigate = useNavigate();
   const { user } = useAuth();
   const { courses, loading, error } = useCourses(user);
 
   const goToCourse = (id) => navigate(`/courses/${id}`);
+
   const studentName = user ? `${user.firstName} ${user.lastName}` : profile.name;
   const calendar = <MiniCalendar todos={todos} />;
+
   const semester = courses?.[0]?.semester ?? "Spring 2026";
 
   if (loading) return <p className="muted">Loading...</p>;
   if (error && error !== "not_logged_in") return <p className="muted">Error: {error}</p>;
 
   return (
+
     <div
       className={`app ${darkTheme ? "dark" : ""} ${warmTheme ? "warm" : ""} ${
         highContrastUi ? "high-contrast" : ""
       } ${dyslexiaFont ? "dyslexia" : ""}`}
       style={{ "--accent": accentColor }}
     >
+
       <Header studentName={studentName} semester={semester} routes={navLinks} />
 
       <main className="page">
@@ -248,7 +267,6 @@ function AppShell({
             element={
               <DashboardPage
                 courses={courses}
-                todos={todos}
                 feedback={feedback}
                 onSelectCourse={goToCourse}
                 exams={exams}
@@ -258,7 +276,7 @@ function AppShell({
 
           <Route
             path="/calendar"
-            element={<CalendarPage todos={todos} calendarComponent={calendar} />}
+            element={<CalendarPage calendarComponent={calendar} />}
           />
 
           <Route path="/inbox" element={<InboxPage />} />
@@ -271,7 +289,7 @@ function AppShell({
 
           <Route
             path="/classes"
-            element={<ClassesPage courses={courses} todos={todos} exams={exams} />}
+            element={<ClassesPage courses={courses} exams={exams} />}
           />
 
           <Route path="*" element={<NotFound />} />
@@ -331,3 +349,4 @@ export default function App() {
     </AuthProvider>
   );
 }
+

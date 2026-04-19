@@ -1,9 +1,17 @@
 # Specification Document
 
 ## Team Name
+
 **Canvas Crew**
 
 ---
+
+## Run a build on your machine!
+
+    - docker compose build
+    - docker compose up
+
+**Then,** check out [Canvas+](http://localhost:4173/)
 
 ## Project Abstract
 
