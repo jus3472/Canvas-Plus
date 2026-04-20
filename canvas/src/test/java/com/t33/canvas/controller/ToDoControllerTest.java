@@ -47,9 +47,9 @@ class ToDoControllerTest {
     void setUpSchema() {
         mockMvc = MockMvcBuilders.standaloneSetup(new ToDoController(toDoService)).build();
 
-        jdbcTemplate.execute("DROP TABLE IF EXISTS assignments");
-        jdbcTemplate.execute("DROP TABLE IF EXISTS enrollments");
-        jdbcTemplate.execute("DROP TABLE IF EXISTS courses");
+        jdbcTemplate.execute("DROP TABLE IF EXISTS assignments CASCADE");
+        jdbcTemplate.execute("DROP TABLE IF EXISTS enrollments CASCADE");
+        jdbcTemplate.execute("DROP TABLE IF EXISTS courses CASCADE");
 
         jdbcTemplate.execute("""
                 CREATE TABLE courses (
@@ -64,7 +64,7 @@ class ToDoControllerTest {
                     id INT PRIMARY KEY,
                     user_id INT NOT NULL,
                     course_id INT NOT NULL,
-                    role ENUM('student','teacher') NOT NULL
+                    role VARCHAR(10) NOT NULL
                 )
                 """);
 
