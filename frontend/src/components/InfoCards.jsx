@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import cards from "../data/infoCards.json";
 
-function InfoCard({ title, summary, detail}) {
+function InfoCard({ title, summary, detail }) {
   const [open, setOpen] = useState(false);
   return (
     <article
