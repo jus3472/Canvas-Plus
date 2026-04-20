@@ -1,6 +1,6 @@
 package com.t33.canvas.controller;
 
-import com.t33.canvas.dto.PreferencesDTO;
+
 import com.t33.canvas.repository.PreferencesRepo;
 import com.t33.canvas.service.PreferencesService;
 import org.junit.jupiter.api.BeforeEach;
