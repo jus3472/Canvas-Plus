@@ -54,7 +54,11 @@ export default function ProfileSection({ profile }) {
         used across the rest of the frontend.
       */}
       <div className="profilePhotoFrame">
-        <img className="profilePhoto" src={profilePhoto} alt={`${profile.name} profile photo`} />
+        <img
+          className="profilePhoto"
+          src={profilePhoto}
+          alt={`${profile.name} profile photo`}
+        />
       </div>
 
       <div className="profileContent">
@@ -71,7 +75,10 @@ export default function ProfileSection({ profile }) {
           Each item has a short label and a plain-text value.
           That makes the section easy to scan without turning it into a form.
         */}
-        <div className="profileMetaGrid" aria-label={`${profile.name} profile details`}>
+        <div
+          className="profileMetaGrid"
+          aria-label={`${profile.name} profile details`}
+        >
           {profileDetails.map((detail) => (
             <div key={detail.label} className="profileMetaItem">
               <div className="profileMetaLabel">{detail.label}</div>

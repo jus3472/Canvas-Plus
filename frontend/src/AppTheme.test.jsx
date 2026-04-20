@@ -88,7 +88,7 @@ function mockFetchWithPreferences(prefs) {
       }
 
       return Promise.reject(new Error(`Unexpected fetch URL: ${url}`));
-    })
+    }),
   );
 }
 
@@ -110,7 +110,7 @@ function mockFetchWithFailure() {
       }
 
       return Promise.reject(new Error(`Unexpected fetch URL: ${url}`));
-    })
+    }),
   );
 }
 
@@ -186,9 +186,9 @@ describe("App — theme preference classes", () => {
     await screen.findByTestId("dashboard-page");
 
     await waitFor(() => {
-      expect(document.querySelector(".app").classList.contains("high-contrast")).toBe(
-        true
-      );
+      expect(
+        document.querySelector(".app").classList.contains("high-contrast"),
+      ).toBe(true);
     });
   });
 
@@ -255,8 +255,11 @@ describe("App — theme preference classes", () => {
     renderApp();
     await screen.findByTestId("dashboard-page");
 
-    expect(fetch).toHaveBeenCalledWith("http://localhost:8080/api/v1/preferences/4", {
-      headers: { Authorization: "Bearer theme-token" },
-    });
+    expect(fetch).toHaveBeenCalledWith(
+      "http://localhost:8080/api/v1/preferences/4",
+      {
+        headers: { Authorization: "Bearer theme-token" },
+      },
+    );
   });
 });

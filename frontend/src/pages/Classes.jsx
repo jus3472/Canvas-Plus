@@ -22,7 +22,10 @@ function CourseCard({ course, todos, exams, onClick }) {
     .slice(0, 3);
 
   return (
-    <button className="classCard classCardClickable" onClick={() => onClick(course.id)}>
+    <button
+      className="classCard classCardClickable"
+      onClick={() => onClick(course.id)}
+    >
       <div className="classCardTop">
         <div>
           <div className="courseName">{course.name}</div>
@@ -49,7 +52,9 @@ function CourseCard({ course, todos, exams, onClick }) {
         </ul>
       )}
 
-      {upcoming.length === 0 && <div className="emptyState">Nothing coming up 🎉</div>}
+      {upcoming.length === 0 && (
+        <div className="emptyState">Nothing coming up 🎉</div>
+      )}
 
       <div className="classCardFooter">
         <span className="classCardCta">View course →</span>

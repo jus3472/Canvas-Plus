@@ -33,59 +33,97 @@ vi.mock("./context/AuthContext.jsx", () => ({
 const API_URL = "http://localhost:8080/api/v1/preferences";
 
 function mockGetSuccess(prefs) {
-  vi.stubGlobal("fetch", vi.fn(() =>
-    Promise.resolve({
-      ok: true,
-      status: 200,
-      json: () => Promise.resolve(prefs),
-    })
-  ));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(() =>
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve(prefs),
+      }),
+    ),
+  );
 }
 
 function mockGetNotFound() {
-  vi.stubGlobal("fetch", vi.fn(() =>
-    Promise.resolve({
-      ok: false,
-      status: 404,
-      json: () => Promise.resolve({}),
-    })
-  ));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(() =>
+      Promise.resolve({
+        ok: false,
+        status: 404,
+        json: () => Promise.resolve({}),
+      }),
+    ),
+  );
 }
 
 function mockGetNotFoundThenSaveSuccess() {
-  vi.stubGlobal("fetch", vi.fn((url, options) => {
-    if (!options || options.method === undefined || options.method === "GET") {
-      return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve({}) });
-    }
-    return Promise.resolve({
-      ok: true,
-      status: 200,
-      json: () => Promise.resolve({ userId: 4, accentColor: "#E66000",
-        warmTheme: false, darkTheme: false, dyslexiaFont: false, highContrastUi: false }),
-    });
-  }));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url, options) => {
+      if (
+        !options ||
+        options.method === undefined ||
+        options.method === "GET"
+      ) {
+        return Promise.resolve({
+          ok: false,
+          status: 404,
+          json: () => Promise.resolve({}),
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () =>
+          Promise.resolve({
+            userId: 4,
+            accentColor: "#E66000",
+            warmTheme: false,
+            darkTheme: false,
+            dyslexiaFont: false,
+            highContrastUi: false,
+          }),
+      });
+    }),
+  );
 }
 
 function mockGetSuccessThenSaveSuccess(prefs) {
-  vi.stubGlobal("fetch", vi.fn((url, options) => {
-    if (!options || !options.method || options.method === "GET") {
-      return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(prefs) });
-    }
-    return Promise.resolve({
-      ok: true,
-      status: 200,
-      json: () => Promise.resolve(prefs),
-    });
-  }));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url, options) => {
+      if (!options || !options.method || options.method === "GET") {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: () => Promise.resolve(prefs),
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve(prefs),
+      });
+    }),
+  );
 }
 
 function mockGetNotFoundThenSaveFailure() {
-  vi.stubGlobal("fetch", vi.fn((url, options) => {
-    if (!options || !options.method) {
-      return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve({}) });
-    }
-    return Promise.resolve({ ok: false, status: 500 });
-  }));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url, options) => {
+      if (!options || !options.method) {
+        return Promise.resolve({
+          ok: false,
+          status: 404,
+          json: () => Promise.resolve({}),
+        });
+      }
+      return Promise.resolve({ ok: false, status: 500 });
+    }),
+  );
 }
 
 function renderPreferences(onPreferencesChange = vi.fn()) {
@@ -128,7 +166,9 @@ describe("PreferencesPage", () => {
   it("renders all four preference checkboxes", async () => {
     mockGetNotFound();
     renderPreferences();
-    expect(await screen.findByLabelText(/dyslexia-friendly font/i)).toBeInTheDocument();
+    expect(
+      await screen.findByLabelText(/dyslexia-friendly font/i),
+    ).toBeInTheDocument();
     expect(screen.getByLabelText(/high contrast ui/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/warm theme/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/dark mode/i)).toBeInTheDocument();
@@ -137,7 +177,9 @@ describe("PreferencesPage", () => {
   it("renders the Save Preferences button", async () => {
     mockGetNotFound();
     renderPreferences();
-    expect(await screen.findByRole("button", { name: /save preferences/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", { name: /save preferences/i }),
+    ).toBeInTheDocument();
   });
 
   it("renders the accent color input", async () => {
@@ -155,7 +197,11 @@ describe("PreferencesPage", () => {
     await waitFor(() => {
       expect(fetch).toHaveBeenCalledWith(
         `${API_URL}/4`,
-        expect.objectContaining({ headers: expect.objectContaining({ Authorization: "Bearer fake-jwt-token" }) })
+        expect.objectContaining({
+          headers: expect.objectContaining({
+            Authorization: "Bearer fake-jwt-token",
+          }),
+        }),
       );
     });
   });
@@ -173,7 +219,9 @@ describe("PreferencesPage", () => {
 
     await waitFor(() => {
       expect(screen.getByLabelText(/warm theme/i).checked).toBe(true);
-      expect(screen.getByLabelText(/dyslexia-friendly font/i).checked).toBe(true);
+      expect(screen.getByLabelText(/dyslexia-friendly font/i).checked).toBe(
+        true,
+      );
       expect(screen.getByLabelText(/dark mode/i).checked).toBe(false);
       expect(screen.getByLabelText(/high contrast ui/i).checked).toBe(false);
     });
@@ -186,7 +234,9 @@ describe("PreferencesPage", () => {
     await waitFor(() => {
       expect(screen.getByLabelText(/warm theme/i).checked).toBe(false);
       expect(screen.getByLabelText(/dark mode/i).checked).toBe(false);
-      expect(screen.getByLabelText(/dyslexia-friendly font/i).checked).toBe(false);
+      expect(screen.getByLabelText(/dyslexia-friendly font/i).checked).toBe(
+        false,
+      );
       expect(screen.getByLabelText(/high contrast ui/i).checked).toBe(false);
     });
   });
@@ -240,7 +290,9 @@ describe("PreferencesPage", () => {
     mockGetNotFoundThenSaveSuccess();
     renderPreferences();
 
-    const saveBtn = await screen.findByRole("button", { name: /save preferences/i });
+    const saveBtn = await screen.findByRole("button", {
+      name: /save preferences/i,
+    });
     fireEvent.click(saveBtn);
 
     await waitFor(() => {
@@ -255,11 +307,15 @@ describe("PreferencesPage", () => {
     mockGetNotFoundThenSaveSuccess();
     renderPreferences();
 
-    const saveBtn = await screen.findByRole("button", { name: /save preferences/i });
+    const saveBtn = await screen.findByRole("button", {
+      name: /save preferences/i,
+    });
     fireEvent.click(saveBtn);
 
     await waitFor(() => {
-      const saveCall = fetch.mock.calls.find(([, opts]) => opts?.method === "POST");
+      const saveCall = fetch.mock.calls.find(
+        ([, opts]) => opts?.method === "POST",
+      );
       const body = JSON.parse(saveCall[1].body);
       expect(body.userId).toBe(4);
     });
@@ -269,18 +325,26 @@ describe("PreferencesPage", () => {
 
   it("calls PUT when saving after preferences already exist", async () => {
     mockGetSuccessThenSaveSuccess({
-      userId: 4, accentColor: "#E66000",
-      warmTheme: false, darkTheme: false, dyslexiaFont: false, highContrastUi: false,
+      userId: 4,
+      accentColor: "#E66000",
+      warmTheme: false,
+      darkTheme: false,
+      dyslexiaFont: false,
+      highContrastUi: false,
     });
     renderPreferences();
 
-    await waitFor(() => expect(screen.getByLabelText(/dark mode/i)).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByLabelText(/dark mode/i)).toBeInTheDocument(),
+    );
 
     const saveBtn = screen.getByRole("button", { name: /save preferences/i });
     fireEvent.click(saveBtn);
 
     await waitFor(() => {
-      const saveCall = fetch.mock.calls.find(([, opts]) => opts?.method === "PUT");
+      const saveCall = fetch.mock.calls.find(
+        ([, opts]) => opts?.method === "PUT",
+      );
       expect(saveCall).toBeTruthy();
       expect(saveCall[0]).toBe(`${API_URL}/4`);
     });
@@ -292,7 +356,9 @@ describe("PreferencesPage", () => {
     mockGetNotFoundThenSaveSuccess();
     renderPreferences();
 
-    const saveBtn = await screen.findByRole("button", { name: /save preferences/i });
+    const saveBtn = await screen.findByRole("button", {
+      name: /save preferences/i,
+    });
     fireEvent.click(saveBtn);
 
     expect(await screen.findByText("Preferences saved!")).toBeInTheDocument();
@@ -313,7 +379,7 @@ describe("PreferencesPage", () => {
 
     await waitFor(() => {
       expect(onPreferencesChange).toHaveBeenCalledWith(
-        expect.objectContaining({ darkTheme: true })
+        expect.objectContaining({ darkTheme: true }),
       );
     });
   });
@@ -323,7 +389,9 @@ describe("PreferencesPage", () => {
     const onPreferencesChange = vi.fn();
     render(<PreferencesPage onPreferencesChange={onPreferencesChange} />);
 
-    const saveBtn = await screen.findByRole("button", { name: /save preferences/i });
+    const saveBtn = await screen.findByRole("button", {
+      name: /save preferences/i,
+    });
     fireEvent.click(saveBtn);
 
     await waitFor(() => {
@@ -337,7 +405,9 @@ describe("PreferencesPage", () => {
     mockGetNotFoundThenSaveFailure();
     renderPreferences();
 
-    const saveBtn = await screen.findByRole("button", { name: /save preferences/i });
+    const saveBtn = await screen.findByRole("button", {
+      name: /save preferences/i,
+    });
     fireEvent.click(saveBtn);
 
     expect(await screen.findByText(/failed to save/i)).toBeInTheDocument();

@@ -100,7 +100,7 @@ function mockAppFetch() {
       }
 
       return Promise.resolve({ ok: false, status: 404 });
-    })
+    }),
   );
 }
 
@@ -141,7 +141,9 @@ describe("App", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Open course" }));
 
-    expect(await screen.findByTestId("course-page")).toHaveTextContent(courses[1].name);
+    expect(await screen.findByTestId("course-page")).toHaveTextContent(
+      courses[1].name,
+    );
 
     const courseProps = courseSpy.mock.lastCall[0];
     expect(courseProps.course.id).toBe(2);

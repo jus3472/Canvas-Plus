@@ -13,7 +13,9 @@ export function AppDataProvider({ children }) {
 
   useEffect(() => {
     const base = import.meta.env.VITE_API_BASE_URL;
-    const url = base ? `${base.replace(/\/$/, "")}/api/v1/todos` : "/api/v1/todos";
+    const url = base
+      ? `${base.replace(/\/$/, "")}/api/v1/todos`
+      : "/api/v1/todos";
 
     fetch(url, { headers: { "X-Demo-User": user.email } })
       .then(async (res) => {
@@ -31,10 +33,12 @@ export function AppDataProvider({ children }) {
       setUser,
       refreshTodos: () => setTodos((prev) => [...prev]),
     }),
-    [todos, user]
+    [todos, user],
   );
 
-  return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>;
+  return (
+    <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>
+  );
 }
 
 export function useAppData() {
