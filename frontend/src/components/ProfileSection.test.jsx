@@ -21,12 +21,14 @@ describe("ProfileSection", () => {
     render(<ProfileSection profile={profile} />);
 
     // The card should show the user's name and biography.
-    expect(screen.getByRole("heading", { name: profile.name })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: profile.name }),
+    ).toBeInTheDocument();
     expect(screen.getByText(profile.biography)).toBeInTheDocument();
 
     // The image should keep a clear accessible name for screen readers.
     expect(
-      screen.getByRole("img", { name: `${profile.name} profile photo` })
+      screen.getByRole("img", { name: `${profile.name} profile photo` }),
     ).toBeInTheDocument();
   });
 
@@ -47,7 +49,9 @@ describe("ProfileSection", () => {
     expect(within(details).getByText(profile.language)).toBeInTheDocument();
 
     expect(within(details).getByText("Notifications")).toBeInTheDocument();
-    expect(within(details).getByText(profile.notifications)).toBeInTheDocument();
+    expect(
+      within(details).getByText(profile.notifications),
+    ).toBeInTheDocument();
   });
 
   it("renders the profile links with the right behavior", () => {
@@ -55,17 +59,26 @@ describe("ProfileSection", () => {
 
     // Email should stay in the same tab because it uses a mailto link.
     const emailLink = screen.getByRole("link", { name: "Email" });
-    expect(emailLink).toHaveAttribute("href", "mailto:justin.jiang@example.edu");
+    expect(emailLink).toHaveAttribute(
+      "href",
+      "mailto:justin.jiang@example.edu",
+    );
     expect(emailLink).not.toHaveAttribute("target");
 
     // External links should open in a new tab for a smoother user flow.
     const githubLink = screen.getByRole("link", { name: "GitHub" });
-    expect(githubLink).toHaveAttribute("href", "https://github.com/justinjiang");
+    expect(githubLink).toHaveAttribute(
+      "href",
+      "https://github.com/justinjiang",
+    );
     expect(githubLink).toHaveAttribute("target", "_blank");
     expect(githubLink).toHaveAttribute("rel", "noreferrer");
 
     const linkedInLink = screen.getByRole("link", { name: "LinkedIn" });
-    expect(linkedInLink).toHaveAttribute("href", "https://www.linkedin.com/in/justinjiang/");
+    expect(linkedInLink).toHaveAttribute(
+      "href",
+      "https://www.linkedin.com/in/justinjiang/",
+    );
     expect(linkedInLink).toHaveAttribute("target", "_blank");
     expect(linkedInLink).toHaveAttribute("rel", "noreferrer");
   });

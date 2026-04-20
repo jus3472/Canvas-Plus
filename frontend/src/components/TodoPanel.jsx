@@ -6,12 +6,12 @@
  *  - "What to do next" recommendation highlights the single most urgent item
  *  - Caps the visible list at 6 items to keep the sidebar from overflowing
  *  - Overdue items receive a red border (via .overdue CSS class) and badge
- * 
+ *
  */
 
 /**
  * formatDue - formats a ISO date string to a short human-readable string
- * 
+ *
  */
 function formatDue(dueAt) {
   const d = new Date(dueAt);

@@ -1,3 +1,4 @@
+/* global global */
 import { render, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -17,7 +18,7 @@ describe("InboxPage", () => {
         lastName: "Kim",
         email: "jordan.kim@canvas.com",
         role: "student",
-      })
+      }),
     );
 
     global.fetch = vi.fn().mockResolvedValue({
@@ -38,7 +39,7 @@ describe("InboxPage", () => {
         <AuthProvider>
           <InboxPage />
         </AuthProvider>
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     await waitFor(() => {

@@ -65,7 +65,8 @@ export default function PreferencesPage({ onPreferencesChange }) {
       .catch((err) => console.error("Error loading preferences:", err));
   }, [userId, user?.token]);
 
-  const toggle = (key) => setPrefs((current) => ({ ...current, [key]: !current[key] }));
+  const toggle = (key) =>
+    setPrefs((current) => ({ ...current, [key]: !current[key] }));
 
   const handleSave = () => {
     if (!userId || !user?.token) {
@@ -115,7 +116,8 @@ export default function PreferencesPage({ onPreferencesChange }) {
       <section className="panel heroPanel">
         <h2 className="panelTitle">Preferences</h2>
         <p className="muted">
-          Your settings are saved to your profile and persist across sessions and devices.
+          Your settings are saved to your profile and persist across sessions
+          and devices.
         </p>
       </section>
 
@@ -194,7 +196,9 @@ export default function PreferencesPage({ onPreferencesChange }) {
             <input type="checkbox" checked={false} disabled />
             Weekly summary email
           </label>
-          <p className="muted">Coming soon — notification preferences will be wired soon.</p>
+          <p className="muted">
+            Coming soon — notification preferences will be wired soon.
+          </p>
         </div>
       </section>
 

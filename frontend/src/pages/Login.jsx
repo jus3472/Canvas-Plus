@@ -38,7 +38,11 @@ export default function LoginPage() {
 
       if (!res.ok) {
         let msg = "Invalid email or password.";
-        try { msg = JSON.parse(text).message ?? msg; } catch {}
+        try {
+          msg = JSON.parse(text).message ?? msg;
+        } catch {
+          // handled by error state
+        }
         setError(msg);
         return;
       }

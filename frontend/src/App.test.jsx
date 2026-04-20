@@ -53,7 +53,9 @@ vi.mock("./pages/Dashboard.jsx", () => ({
 vi.mock("./pages/Calendar.jsx", () => ({
   default: (props) => {
     calendarSpy(props);
-    return <section data-testid="calendar-page">{props.calendarComponent}</section>;
+    return (
+      <section data-testid="calendar-page">{props.calendarComponent}</section>
+    );
   },
 }));
 
@@ -62,7 +64,9 @@ vi.mock("./pages/Inbox.jsx", () => ({
 }));
 
 vi.mock("./pages/Preferences.jsx", () => ({
-  default: () => <section data-testid="preferences-page">Preferences page</section>,
+  default: () => (
+    <section data-testid="preferences-page">Preferences page</section>
+  ),
 }));
 
 vi.mock("./pages/Profile.jsx", () => ({
@@ -72,7 +76,11 @@ vi.mock("./pages/Profile.jsx", () => ({
 vi.mock("./pages/Course.jsx", () => ({
   default: (props) => {
     courseSpy(props);
-    return <section data-testid="course-page">{props.course?.name ?? "Missing course"}</section>;
+    return (
+      <section data-testid="course-page">
+        {props.course?.name ?? "Missing course"}
+      </section>
+    );
   },
 }));
 
@@ -92,7 +100,7 @@ function mockAppFetch() {
       }
 
       return Promise.resolve({ ok: false, status: 404 });
-    })
+    }),
   );
 }
 
@@ -100,7 +108,7 @@ function renderApp(initialEntries) {
   return render(
     <MemoryRouter initialEntries={initialEntries}>
       <App />
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 }
 
@@ -133,7 +141,9 @@ describe("App", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Open course" }));
 
-    expect(await screen.findByTestId("course-page")).toHaveTextContent(courses[1].name);
+    expect(await screen.findByTestId("course-page")).toHaveTextContent(
+      courses[1].name,
+    );
 
     const courseProps = courseSpy.mock.lastCall[0];
     expect(courseProps.course.id).toBe(2);
@@ -152,9 +162,11 @@ describe("App", () => {
   it("renders the not found page for unknown routes", async () => {
     renderApp(["/missing"]);
 
-    expect(await screen.findByRole("heading", { name: "Page not found" })).toBeInTheDocument();
     expect(
-      screen.getByText("Use the navigation above to return to the dashboard.")
+      await screen.findByRole("heading", { name: "Page not found" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Use the navigation above to return to the dashboard."),
     ).toBeInTheDocument();
   });
 });

@@ -9,8 +9,11 @@ const TABS = ["Home", "Syllabus", "Assignments", "Grades"];
 function formatDue(dueAt) {
   if (!dueAt) return "No due date";
   return new Date(dueAt).toLocaleString(undefined, {
-    weekday: "short", month: "short", day: "numeric",
-    hour: "numeric", minute: "2-digit",
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
   });
 }
 
@@ -46,12 +49,14 @@ function useAssignments(courseId) {
 function HomeTab({ course }) {
   return (
     <section className="panel courseHero">
-      <p className="courseHeroEyebrow">{course.code} · {course.semester}</p>
+      <p className="courseHeroEyebrow">
+        {course.code} · {course.semester}
+      </p>
       <h2 className="courseHeroTitle">Welcome to {course.name}</h2>
       <p className="courseHeroInstructor">Instructor: {course.professor}</p>
       <p className="muted" style={{ marginTop: "1rem" }}>
-        This is the home page for {course.name}. Use the tabs above to view
-        your syllabus, assignments, and grades.
+        This is the home page for {course.name}. Use the tabs above to view your
+        syllabus, assignments, and grades.
       </p>
     </section>
   );
@@ -67,8 +72,8 @@ function SyllabusTab({ course }) {
         <h3 className="panelTitle">Syllabus</h3>
       </div>
       <p className="muted">
-        The syllabus for {course.name} has not been uploaded yet.
-        Check back later or contact {course.professor} directly.
+        The syllabus for {course.name} has not been uploaded yet. Check back
+        later or contact {course.professor} directly.
       </p>
     </section>
   );
@@ -101,7 +106,14 @@ function AssignmentsTab({ assignments, loading }) {
                 </div>
               </div>
               {a.grade && (
-                <span className="badge" style={{ background: "#f0fff0", borderColor: "#b2f5b2", color: "#1a6e1a" }}>
+                <span
+                  className="badge"
+                  style={{
+                    background: "#f0fff0",
+                    borderColor: "#b2f5b2",
+                    color: "#1a6e1a",
+                  }}
+                >
                   {a.grade}
                 </span>
               )}
@@ -122,9 +134,8 @@ function GradesTab({ assignments, loading }) {
   const graded = assignments.filter((a) => a.grade != null);
   const totalEarned = graded.reduce((sum, a) => sum + (a.score ?? 0), 0);
   const totalPossible = graded.reduce((sum, a) => sum + a.pointsPossible, 0);
-  const overall = totalPossible > 0
-    ? ((totalEarned / totalPossible) * 100).toFixed(1)
-    : null;
+  const overall =
+    totalPossible > 0 ? ((totalEarned / totalPossible) * 100).toFixed(1) : null;
 
   return (
     <div className="panelStack">
@@ -155,7 +166,14 @@ function GradesTab({ assignments, loading }) {
                     {a.graderComment ? ` · "${a.graderComment}"` : ""}
                   </div>
                 </div>
-                <span className="badge" style={{ background: "#f0fff0", borderColor: "#b2f5b2", color: "#1a6e1a" }}>
+                <span
+                  className="badge"
+                  style={{
+                    background: "#f0fff0",
+                    borderColor: "#b2f5b2",
+                    color: "#1a6e1a",
+                  }}
+                >
                   {a.grade}
                 </span>
               </li>
@@ -209,8 +227,12 @@ export default function CoursePage({ course }) {
 
       {activeTab === "Home" && <HomeTab course={course} />}
       {activeTab === "Syllabus" && <SyllabusTab course={course} />}
-      {activeTab === "Assignments" && <AssignmentsTab assignments={assignments} loading={loading} />}
-      {activeTab === "Grades" && <GradesTab assignments={assignments} loading={loading} />}
+      {activeTab === "Assignments" && (
+        <AssignmentsTab assignments={assignments} loading={loading} />
+      )}
+      {activeTab === "Grades" && (
+        <GradesTab assignments={assignments} loading={loading} />
+      )}
     </div>
   );
 }

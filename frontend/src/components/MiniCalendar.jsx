@@ -44,7 +44,7 @@ export default function MiniCalendar() {
       out.push(d);
     }
     return out;
-  }, []); 
+  }, []);
 
   // list of todos for currently selected day (empty array if none)
   const items = grouped.get(selectedDay) ?? [];
@@ -73,10 +73,14 @@ export default function MiniCalendar() {
 
               {/* numeric date*/}
               <div className="dayNum">{d.getDate()}</div>
-             
+
               {/* dot indicator: filled if there are todos, empty ring otherwise*/}
               <div className="dots">
-                {count > 0 ? <span className="dot" /> : <span className="dot empty" />}
+                {count > 0 ? (
+                  <span className="dot" />
+                ) : (
+                  <span className="dot empty" />
+                )}
               </div>
             </button>
           );

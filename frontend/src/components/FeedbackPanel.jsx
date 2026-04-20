@@ -24,16 +24,15 @@ export default function FeedbackPanel({ feedback }) {
       <ul className="feedbackList">
         {feedback.map((f) => (
           <li key={f.id} className="feedbackItem">
-            
             {/* Top Row: title + date*/}
             <div className="feedbackTop">
               <div className="feedbackTitle">{f.title}</div>
               <span className="feedbackDate">{formatDate(f.updatedAt)}</span>
             </div>
-            
+
             {/* Course Code*/}
             <div className="feedbackMeta">{f.course}</div>
-            
+
             {/* Instructor Comment or Grade Line*/}
             <div className="feedbackDetail">{f.detail}</div>
           </li>

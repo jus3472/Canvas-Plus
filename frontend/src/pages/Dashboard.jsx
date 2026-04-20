@@ -23,10 +23,14 @@ import FeedbackPanel from "../components/FeedbackPanel.jsx";
 import ExamsPanel from "../components/ExamsPanel.jsx";
 import InfoCards from "../components/InfoCards.jsx";
 
-export default function Dashboard({ courses, feedback, exams, onSelectCourse }) {
+export default function Dashboard({
+  courses,
+  feedback,
+  exams,
+  onSelectCourse,
+}) {
   return (
     <div className="dashboardLayout">
-
       {/* Left Column*/}
       <div className="dashboardColumn">
         <CourseGrid courses={courses} onSelectCourse={onSelectCourse} />

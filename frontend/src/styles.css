@@ -70,7 +70,7 @@
   /* Accent color — used for active nav, buttons, progress bar, and dots.
      Overridden at runtime by the user's saved accentColor preference
      via an inline CSS variable on the root .app div in App.jsx. */
-  --accent: #E66000;
+  --accent: #e66000;
 
   /* Font size scale */
   --text-xs: 0.8rem;
@@ -863,7 +863,10 @@ a {
 
   color: var(--muted);
   font-size: var(--text-sm);
-  transition: background 120ms ease, color 120ms ease, transform 120ms ease;
+  transition:
+    background 120ms ease,
+    color 120ms ease,
+    transform 120ms ease;
 }
 
 /*
@@ -915,7 +918,10 @@ a {
   display: grid;
   place-items: center;
 
-  transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    background 120ms ease;
 }
 
 /*
@@ -1041,7 +1047,10 @@ a {
   border-radius: var(--r-2);
   padding: var(--s-4);
   cursor: pointer;
-  transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease,
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease,
+    transform 120ms ease,
     background 120ms ease;
 }
 
@@ -1091,7 +1100,11 @@ a {
 */
 .progressFill {
   height: 100%;
-  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 60%, #fff));
+  background: linear-gradient(
+    90deg,
+    var(--accent),
+    color-mix(in srgb, var(--accent) 60%, #fff)
+  );
 }
 
 /* --------------------------------------------------------------------------
@@ -1239,7 +1252,9 @@ a {
   text-align: left;
 
   min-height: 70px;
-  transition: transform 120ms ease, box-shadow 120ms ease;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
 }
 
 /*
@@ -1413,7 +1428,11 @@ a {
   Special hero-style panel background.
 */
 .heroPanel {
-  background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 8%, #fff), color-mix(in srgb, var(--accent) 15%, #fff));
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--accent) 8%, #fff),
+    color-mix(in srgb, var(--accent) 15%, #fff)
+  );
 }
 
 /* --------------------------------------------------------------------------
@@ -1540,7 +1559,10 @@ a {
   background: #fff;
   font-size: var(--text-sm);
   font-weight: 600;
-  transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    border-color 120ms ease;
 }
 
 .profileLink:hover {
@@ -1625,7 +1647,9 @@ a {
   border-radius: 10px;
   padding: 8px 12px;
   cursor: pointer;
-  transition: border-color 120ms ease, color 120ms ease;
+  transition:
+    border-color 120ms ease,
+    color 120ms ease;
 }
 
 .ghostBtn:hover {
@@ -1740,7 +1764,9 @@ a {
   font: inherit;
   padding: 12px 14px;
   outline: none;
-  transition: border-color 120ms ease, box-shadow 120ms ease;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
 }
 
 /* Focus style for those controls */
@@ -1789,7 +1815,10 @@ a {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 120ms ease, box-shadow 120ms ease, opacity 120ms ease;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    opacity 120ms ease;
 }
 
 /* Hover effect for primary button */
@@ -1833,7 +1862,10 @@ a {
   padding: var(--s-4);
   text-align: left;
   cursor: pointer;
-  transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease,
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease,
+    transform 120ms ease,
     background 120ms ease;
 }
 
@@ -2164,7 +2196,6 @@ a {
 /* ----- Responsive ----- */
 /* Global responsive rules for header, dashboard, and page layout */
 @media (max-width: 1024px) {
-
   /*
     Stack the header sections vertically if there is not enough horizontal space.
   */
@@ -2215,7 +2246,6 @@ a {
   Phone-sized adjustments.
 */
 @media (max-width: 720px) {
-
   /*
     Reduce page padding on smaller screens.
   */
@@ -2342,7 +2372,6 @@ a {
   white-space: nowrap;
 }
 
-
 /* --------------------------------------------------------------------------
    Info cards (bootstrap-like student planner)
    -------------------------------------------------------------------------- */
@@ -2363,7 +2392,10 @@ a {
   background: #fff;
   cursor: pointer;
   box-shadow: 0 6px 14px rgba(17, 24, 39, 0.06);
-  transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease,
+    transform 120ms ease;
 }
 
 .infoCard:hover {
@@ -2503,7 +2535,9 @@ a {
   font-family: inherit;
   font-size: var(--text-base);
   background: #fff;
-  transition: border-color 120ms ease, box-shadow 120ms ease;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
   outline: none;
 }
 
@@ -2571,7 +2605,10 @@ a {
   cursor: pointer;
   width: 100%;
   background: var(--panel);
-  transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    border-color 120ms ease;
 }
 
 .classCardClickable:hover {
