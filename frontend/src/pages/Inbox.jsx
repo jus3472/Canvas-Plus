@@ -109,8 +109,24 @@ function matchesSearch(header, query) {
 
 export default function InboxPage() {
   const { user } = useAuth();
-  // Auth header sent with every API request.
-  const authHeaders = user ? { Authorization: `Bearer ${user.token}` } : {};
+  // Auth headers sent with every API request.
+  // The inbox backend now prefers the JWT principal, and the email header keeps
+  // the demo fallback path aligned with the currently signed-in user.
+  const authHeaders = useMemo(() => {
+    if (!user) return {};
+
+    const headers = {};
+
+    if (user.token) {
+      headers.Authorization = `Bearer ${user.token}`;
+    }
+
+    if (user.email) {
+      headers["X-Demo-User"] = user.email;
+    }
+
+    return headers;
+  }, [user]);
 
   // Left list data from /api/v1/inbox
   const [headers, setHeaders] = useState([]);
@@ -149,6 +165,9 @@ export default function InboxPage() {
       try {
         setLoadingHeaders(true);
         setListError("");
+        setHeaders([]);
+        setDetailsById({});
+        setSelectedId(null);
 
         const data = await getJson("/api/v1/inbox", authHeaders);
         if (ignore) return;
@@ -172,7 +191,7 @@ export default function InboxPage() {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [authHeaders]);
 
   /**
    * Build unique course list from headers.
@@ -290,7 +309,7 @@ export default function InboxPage() {
     return () => {
       ignore = true;
     };
-  }, [selectedId, detailsById]);
+  }, [selectedId, detailsById, authHeaders]);
 
   // Selected item from filtered left list.
   const selectedHeader =

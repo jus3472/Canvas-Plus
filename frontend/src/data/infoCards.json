@@ -1,0 +1,20 @@
+[
+  {
+    "id": "planner",
+    "title": "Smart planner",
+    "summary": "Auto-groups assignments and quizzes by course",
+    "detail": "The planner pulls due dates from the to-do list and calendar so you can see course load balance at a glance."
+  },
+  {
+    "id": "alerts",
+    "title": "Deadline alerts",
+    "summary": "Overdue badges and morning nudges",
+    "detail": "When a due date has passed, items surface to the top with a red badge and you get a single, bundled reminder."
+  },
+  {
+    "id": "accessibility",
+    "title": "Accessibility presets",
+    "summary": "Warm theme, high contrast, and dyslexia font",
+    "detail": "Preferences you set on the Preferences page apply everywhere, including these cards and the to-do panel."
+  }
+]

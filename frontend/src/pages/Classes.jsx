@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom";
+
 function formatDate(value) {
   const d = new Date(value);
   return d.toLocaleString(undefined, {
@@ -9,7 +11,7 @@ function formatDate(value) {
   });
 }
 
-function CourseCard({ course, todos, exams }) {
+function CourseCard({ course, todos, exams, onClick }) {
   const courseTodos = todos.filter((t) => t.courseId === course.id);
   const courseExams = exams.filter((e) => e.courseId === course.id);
   const upcoming = [
@@ -20,13 +22,13 @@ function CourseCard({ course, todos, exams }) {
     .slice(0, 3);
 
   return (
-    <div className="classCard">
+    <button className="classCard classCardClickable" onClick={() => onClick(course.id)}>
       <div className="classCardTop">
         <div>
           <div className="courseName">{course.name}</div>
           <div className="muted">{course.professor}</div>
         </div>
-        <div className="classGrade">{course.grade}%</div>
+        <div className="classGrade">{course.grade ?? "—"}%</div>
       </div>
 
       {upcoming.length > 0 && (
@@ -47,18 +49,28 @@ function CourseCard({ course, todos, exams }) {
         </ul>
       )}
 
-      {upcoming.length === 0 && (
-        <div className="emptyState">Nothing coming up 🎉</div>
-      )}
-    </div>
+      {upcoming.length === 0 && <div className="emptyState">Nothing coming up 🎉</div>}
+
+      <div className="classCardFooter">
+        <span className="classCardCta">View course →</span>
+      </div>
+    </button>
   );
 }
 
-export default function ClassesPage({ courses, todos, exams }) {
+export default function ClassesPage({ courses, todos = [], exams = [] }) {
+  const navigate = useNavigate();
+
   return (
     <div className="classesGrid">
       {courses.map((c) => (
-        <CourseCard key={c.id} course={c} todos={todos} exams={exams} />
+        <CourseCard
+          key={c.id}
+          course={c}
+          todos={todos}
+          exams={exams}
+          onClick={(id) => navigate(`/courses/${id}`)}
+        />
       ))}
     </div>
   );

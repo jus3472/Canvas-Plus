@@ -2,12 +2,13 @@
  * AuthContext.jsx
  *
  * Provides global authentication state to the entire app.
- * Stores the logged-in user's info (token, name, email, role) in
+ * Stores the logged-in user's info (id, token, name, email, role) in
  * localStorage so the session survives page refreshes.
  *
  * Usage:
  *   const { user, saveUser, logout } = useAuth();
- *   - user: null if logged out, otherwise { token, firstName, lastName, email, role }
+ *   - user: null if logged out, otherwise
+ *     { id, token, firstName, lastName, email, role }
  *   - saveUser(data): call after a successful login or register API response
  *   - logout(): clears user from state and localStorage
  */

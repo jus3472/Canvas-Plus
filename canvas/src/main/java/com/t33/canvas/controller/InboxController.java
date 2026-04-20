@@ -1,5 +1,6 @@
 package com.t33.canvas.controller;
 
+import java.security.Principal;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
@@ -40,8 +41,9 @@ public class InboxController {
      */
     @GetMapping("/inbox")
     public List<InboxMessageHeaderDTO> inbox(
+            Principal principal,
             @RequestHeader(name = "X-Demo-User", defaultValue = "ethan.brooks@canvas.com") String userId) {
-        return inboxService.getInboxHeaders(userId);
+        return inboxService.getInboxHeaders(resolveInboxUser(principal, userId));
     }
 
     /**
@@ -50,9 +52,21 @@ public class InboxController {
     @GetMapping("/messages/{id}")
     public ResponseEntity<InboxMessageDetailDTO> messageById(
             @PathVariable String id,
+            Principal principal,
             @RequestHeader(name = "X-Demo-User", defaultValue = "ethan.brooks@canvas.com") String userId) {
-        return inboxService.getMessageById(userId, id)
+        return inboxService.getMessageById(resolveInboxUser(principal, userId), id)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    private String resolveInboxUser(Principal principal, String fallbackUserId) {
+        if (principal != null
+                && principal.getName() != null
+                && !principal.getName().isBlank()
+                && !"anonymousUser".equalsIgnoreCase(principal.getName())) {
+            return principal.getName();
+        }
+
+        return fallbackUserId;
     }
 }

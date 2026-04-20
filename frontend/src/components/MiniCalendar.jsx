@@ -9,6 +9,7 @@
  */
 
 import { useMemo, useState } from "react";
+import { useAppData } from "../context/AppDataContext.jsx";
 
 function yyyyMmDd(date) {
   const pad = (n) => String(n).padStart(2, "0");
@@ -25,7 +26,8 @@ function byDate(todos) {
   return map;
 }
 
-export default function MiniCalendar({ todos }) {
+export default function MiniCalendar() {
+  const { todos } = useAppData();
   // tracks which date's detail lsit is explained
   const [selectedDay, setSelectedDay] = useState(yyyyMmDd(new Date()));
   // group todos by date - only recomputes when todos array reference changes

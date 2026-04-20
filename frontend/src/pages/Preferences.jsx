@@ -11,15 +11,20 @@
  *  - highContrastUi  Enable high contrast UI mode
  *  - accentColor     Hex color code for UI accent color
  *
+ * Props:
+ *  - onPreferencesChange(prefs) — called after a successful save so App.jsx
+ *    can immediately apply the new theme classes without a page reload.
  */
 
 import { useState, useEffect } from "react";
+import { useAuth } from "../context/AuthContext.jsx";
 
-// Temporary hardcoded user ID until auth is implemented
-const USER_ID = 4;
 const API_URL = "http://localhost:8080/api/v1/preferences";
 
-export default function PreferencesPage() {
+export default function PreferencesPage({ onPreferencesChange }) {
+  const { user } = useAuth();
+  const userId = user?.id;
+
   const [prefs, setPrefs] = useState({
     warmTheme: false,
     darkTheme: false,
@@ -28,20 +33,15 @@ export default function PreferencesPage() {
     accentColor: "#E66000",
   });
 
-  // Tracks whether a preferences row already exists for this user.
-  // Determines whether Save sends POST (create) or PUT (update).
   const [prefsExist, setPrefsExist] = useState(false);
-
-  // Status message shown after saving
   const [saveStatus, setSaveStatus] = useState("");
 
-  /**
-   * On mount, fetch the user's saved preferences from the backend.
-   * If found (200), populate state and mark prefsExist = true.
-   * If not found (404), keep defaults and mark prefsExist = false.
-   */
   useEffect(() => {
-    fetch(`${API_URL}/${USER_ID}`)
+    if (!userId || !user?.token) return;
+
+    fetch(`${API_URL}/${userId}`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+    })
       .then((res) => {
         if (res.status === 404) {
           setPrefsExist(false);
@@ -63,25 +63,27 @@ export default function PreferencesPage() {
         }
       })
       .catch((err) => console.error("Error loading preferences:", err));
-  }, []);
+  }, [userId, user?.token]);
 
-  // Immutably flips a single boolean preference by key
-  const toggle = (key) => setPrefs((p) => ({ ...p, [key]: !p[key] }));
+  const toggle = (key) => setPrefs((current) => ({ ...current, [key]: !current[key] }));
 
-  /**
-   * Saves preferences to the backend.
-   * Sends POST if no row exists yet, PUT if one already does.
-   * Updates prefsExist to true after a successful POST.
-   */
   const handleSave = () => {
+    if (!userId || !user?.token) {
+      setSaveStatus("Could not determine the current user.");
+      return;
+    }
+
     const method = prefsExist ? "PUT" : "POST";
-    const url = prefsExist ? `${API_URL}/${USER_ID}` : API_URL;
+    const url = prefsExist ? `${API_URL}/${userId}` : API_URL;
 
     fetch(url, {
       method,
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        Authorization: `Bearer ${user.token}`,
+        "Content-Type": "application/json",
+      },
       body: JSON.stringify({
-        userId: USER_ID,
+        userId,
         accentColor: prefs.accentColor,
         warmTheme: prefs.warmTheme,
         darkTheme: prefs.darkTheme,
@@ -97,6 +99,10 @@ export default function PreferencesPage() {
         setPrefsExist(true);
         setSaveStatus("Preferences saved!");
         setTimeout(() => setSaveStatus(""), 3000);
+
+        if (onPreferencesChange) {
+          onPreferencesChange(prefs);
+        }
       })
       .catch((err) => {
         console.error("Error saving preferences:", err);
@@ -106,16 +112,13 @@ export default function PreferencesPage() {
 
   return (
     <div className="panelStack">
-      {/* Hero */}
       <section className="panel heroPanel">
         <h2 className="panelTitle">Preferences</h2>
         <p className="muted">
-          Your settings are saved to your profile and persist across sessions
-          and devices.
+          Your settings are saved to your profile and persist across sessions and devices.
         </p>
       </section>
 
-      {/* Accessibility */}
       <section className="panel">
         <h3 className="panelTitle">Accessibility</h3>
         <div className="prefRow">
@@ -142,7 +145,6 @@ export default function PreferencesPage() {
         </div>
       </section>
 
-      {/* Appearance */}
       <section className="panel">
         <h3 className="panelTitle">Appearance</h3>
         <div className="prefRow">
@@ -173,8 +175,11 @@ export default function PreferencesPage() {
             <input
               type="color"
               value={prefs.accentColor}
-              onChange={(e) =>
-                setPrefs((p) => ({ ...p, accentColor: e.target.value }))
+              onChange={(event) =>
+                setPrefs((current) => ({
+                  ...current,
+                  accentColor: event.target.value,
+                }))
               }
             />
           </label>
@@ -182,7 +187,6 @@ export default function PreferencesPage() {
         </div>
       </section>
 
-      {/* Notifications */}
       <section className="panel">
         <h3 className="panelTitle">Notifications</h3>
         <div className="prefRow">
@@ -190,13 +194,10 @@ export default function PreferencesPage() {
             <input type="checkbox" checked={false} disabled />
             Weekly summary email
           </label>
-          <p className="muted">
-            Coming soon — notification preferences will be wired soon.
-          </p>
+          <p className="muted">Coming soon — notification preferences will be wired soon.</p>
         </div>
       </section>
 
-      {/* Save */}
       <section className="panel">
         <button className="ghostBtn" onClick={handleSave}>
           Save Preferences

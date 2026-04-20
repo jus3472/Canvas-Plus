@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -78,6 +79,19 @@ class InboxControllerTest {
     }
 
     @Test
+    void inbox_prefersAuthenticatedPrincipalOverDemoHeader() throws Exception {
+        when(inboxService.getInboxHeaders("jordan.kim@canvas.com")).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/v1/inbox")
+                        .principal(new TestingAuthenticationToken("jordan.kim@canvas.com", null))
+                        .header("X-Demo-User", "ethan.brooks@canvas.com"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
+
+        verify(inboxService).getInboxHeaders("jordan.kim@canvas.com");
+    }
+
+    @Test
     void messageById_returnsDetailWhenPresent() throws Exception {
         when(inboxService.getMessageById("ethan.brooks@canvas.com", "102")).thenReturn(Optional.of(
                 new InboxMessageDetailDTO(
@@ -99,6 +113,30 @@ class InboxControllerTest {
                 .andExpect(jsonPath("$.body").value("Yes, your submission looks good."));
 
         verify(inboxService).getMessageById("ethan.brooks@canvas.com", "102");
+    }
+
+    @Test
+    void messageById_prefersAuthenticatedPrincipalOverDemoHeader() throws Exception {
+        when(inboxService.getMessageById("jordan.kim@canvas.com", "102")).thenReturn(Optional.of(
+                new InboxMessageDetailDTO(
+                        "102",
+                        "WEB202 — Web Development Fundamentals",
+                        "inbox",
+                        "James Hartley",
+                        "Midterm grade concern",
+                        "2025-10-12T11:30",
+                        false,
+                        List.of("James Hartley", "Jordan Kim"),
+                        "Come by office hours on Thursday.")));
+
+        mockMvc.perform(get("/api/v1/messages/102")
+                        .principal(new TestingAuthenticationToken("jordan.kim@canvas.com", null))
+                        .header("X-Demo-User", "ethan.brooks@canvas.com"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("102"))
+                .andExpect(jsonPath("$.participants[1]").value("Jordan Kim"));
+
+        verify(inboxService).getMessageById("jordan.kim@canvas.com", "102");
     }
 
     @Test

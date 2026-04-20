@@ -14,5 +14,42 @@ services:
     ports:
       - "3306:3306"
 
+  backend:
+    build: ./canvas
+    container_name: canvas_backend
+    depends_on:
+      - db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/CanvasPlus
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: pass
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build: ./frontend
+    container_name: canvas_frontend
+    depends_on:
+      - backend
+    ports:
+      - "4173:4173"
+
+  info:
+    image: alpine:3
+    container_name: canvas_info
+    command: >
+      sh -c 'echo "
+      ┌─────────────────────────────────────────────┐
+      │ Canvas stack is ready                       │
+      │ Backend : http://localhost:8080             │
+      │ Database: localhost:3306                    │
+      │ Frontend: http://localhost:4173             │
+      └─────────────────────────────────────────────┘
+      "'
+    depends_on:
+      - backend
+      - frontend
+    restart: "no"
+
 volumes:
   canvasdb:
