@@ -41,6 +41,7 @@ export function AppDataProvider({ children }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAppData() {
   const ctx = useContext(AppDataContext);
   if (!ctx) {

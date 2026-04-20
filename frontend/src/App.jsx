@@ -91,6 +91,7 @@ function useCourses(user) {
 
   useEffect(() => {
     if (!user?.token) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setCourses([]);
       setError("not_logged_in");
       setLoading(false);
