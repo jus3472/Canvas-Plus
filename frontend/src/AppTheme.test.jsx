@@ -73,14 +73,14 @@ function mockFetchWithPreferences(prefs) {
   vi.stubGlobal(
     "fetch",
     vi.fn((url) => {
-      if (url === "http://localhost:8080/courses") {
+      if (url === "/courses") {
         return Promise.resolve({
           ok: true,
           json: () => Promise.resolve([]),
         });
       }
 
-      if (url === "http://localhost:8080/api/v1/preferences/4") {
+      if (url === "/api/v1/preferences/4") {
         return Promise.resolve({
           ok: true,
           json: () => Promise.resolve(prefs),
@@ -96,14 +96,14 @@ function mockFetchWithFailure() {
   vi.stubGlobal(
     "fetch",
     vi.fn((url) => {
-      if (url === "http://localhost:8080/courses") {
+      if (url === "/courses") {
         return Promise.resolve({
           ok: true,
           json: () => Promise.resolve([]),
         });
       }
 
-      if (url === "http://localhost:8080/api/v1/preferences/4") {
+      if (url === "/api/v1/preferences/4") {
         return Promise.resolve({
           ok: false,
         });
@@ -256,7 +256,7 @@ describe("App — theme preference classes", () => {
     await screen.findByTestId("dashboard-page");
 
     expect(fetch).toHaveBeenCalledWith(
-      "http://localhost:8080/api/v1/preferences/4",
+      "/api/v1/preferences/4",
       {
         headers: { Authorization: "Bearer theme-token" },
       },

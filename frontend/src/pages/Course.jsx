@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { apiUrl } from "../lib/api.js";
 
 const TABS = ["Home", "Syllabus", "Assignments", "Grades"];
 
@@ -29,7 +30,7 @@ function useAssignments(courseId) {
     const token = stored ? JSON.parse(stored)?.token : null;
     if (!token || !courseId) return;
 
-    fetch(`http://localhost:8080/courses/${courseId}/assignments`, {
+    fetch(apiUrl(`/courses/${courseId}/assignments`), {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then((r) => r.json())

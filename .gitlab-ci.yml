@@ -1,8 +1,11 @@
-# GitLab CI/CD scaffold for linting, styling, and checking test coverage
+# GitLab CI/CD scaffold for linting, testing, and branch-based deployment
 
 stages:
   - lint
   - test
+  - build
+  - deploy
+
 # frontend
 frontend_lint:
   stage: lint
@@ -20,6 +23,49 @@ frontend_lint:
     when: on_failure
     paths:
       - frontend/
+
+frontend_build:
+  stage: build
+  image: node:20
+  needs:
+    - frontend_lint
+  cache:
+    key: ${CI_PROJECT_NAME}-frontend-${CI_COMMIT_REF_SLUG}
+    paths:
+      - frontend/node_modules/
+  variables:
+    VITE_API_BASE_URL: $FRONTEND_API_BASE_URL
+  script:
+    - cd frontend
+    - npm ci
+    - npm run build
+  artifacts:
+    paths:
+      - frontend/dist/
+
+pages:
+  stage: deploy
+  image: node:20
+  variables:
+    VITE_API_BASE_URL: $FRONTEND_API_BASE_URL
+    PAGES_PREFIX: ""
+  script:
+    - cd frontend
+    - npm ci
+    - export VITE_BASE_PATH="$(node -e "const u = new URL(process.env.CI_PAGES_URL); process.stdout.write(u.pathname.endsWith('/') ? u.pathname : `${u.pathname}/`);")"
+    - npm run build
+  pages:
+    publish: frontend/dist
+    path_prefix: "$PAGES_PREFIX"
+    expire_in: 1 week
+  environment:
+    name: "pages/$CI_COMMIT_REF_SLUG"
+    url: $CI_PAGES_URL
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_COMMIT_BRANCH'
+      variables:
+        PAGES_PREFIX: "$CI_COMMIT_REF_SLUG"
 
 # backend
 backend_lint:
@@ -68,3 +114,50 @@ backend_test:
       - canvas/build/test-results/
       - canvas/build/reports/tests/
       - canvas/build/reports/jacoco/
+
+backend_build:
+  stage: build
+  image: gradle:8.7-jdk21
+  needs:
+    - backend_lint
+    - backend_test
+  cache:
+    key: ${CI_PROJECT_NAME}-gradle-${CI_COMMIT_REF_SLUG}
+    paths:
+      - canvas/.gradle/
+      - canvas/build/
+  script:
+    - cd canvas
+    - ./gradlew bootJar --no-daemon
+  artifacts:
+    paths:
+      - canvas/build/libs/
+
+deploy_backend:
+  stage: deploy
+  image: alpine:3.20
+  needs:
+    - backend_build
+  before_script:
+    - apk add --no-cache openssh-client rsync
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - printf '%s' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
+    - chmod 600 ~/.ssh/id_ed25519
+    - |
+      if [ -n "$DEPLOY_HOST_KEY" ]; then
+        printf '%s\n' "$DEPLOY_HOST_KEY" > ~/.ssh/known_hosts
+      else
+        ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+      fi
+  script:
+    - rsync -az --exclude '.git/' --exclude '.gradle/' --exclude 'build/' --exclude 'node_modules/' canvas/ db/ docker-compose.vm.yml .env.vm.example DEPLOYMENT.md "$DEPLOY_USER@$DEPLOY_HOST:$BACKEND_DEPLOY_PATH/"
+    - ssh "$DEPLOY_USER@$DEPLOY_HOST" "cd '$BACKEND_DEPLOY_PATH' && test -f .env.vm && docker compose --env-file .env.vm -f docker-compose.vm.yml up -d --build db backend"
+    - |
+      if [ -n "$BACKEND_POST_DEPLOY_CMD" ]; then
+        ssh "$DEPLOY_USER@$DEPLOY_HOST" "$BACKEND_POST_DEPLOY_CMD"
+      fi
+  environment:
+    name: production/backend
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $DEPLOY_HOST && $DEPLOY_USER && $BACKEND_DEPLOY_PATH && $SSH_PRIVATE_KEY'

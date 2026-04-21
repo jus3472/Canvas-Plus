@@ -25,8 +25,7 @@ import lombok.RequiredArgsConstructor;
  * Important inbox-related change:
  * - GET /api/v1/inbox is public for demo/testing
  * - GET /api/v1/messages/** is public for demo/testing
- * - CORS is enabled so the React frontend on localhost:5173 can call the
- * backend
+ * - CORS is enabled from the configured frontend origins
  */
 @Configuration
 @EnableWebSecurity
@@ -62,7 +61,7 @@ public class SecurityConfig {
         return http
                 .csrf(csrf -> csrf.disable())
 
-                // Enable CORS so the React frontend can call the backend during development
+                // Enable CORS so the deployed frontend can call the backend.
                 .cors(withDefaults())
 
                 .authorizeHttpRequests(auth -> auth

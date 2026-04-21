@@ -30,7 +30,7 @@ vi.mock("./context/AuthContext.jsx", () => ({
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
-const API_URL = "http://localhost:8080/api/v1/preferences";
+const API_URL = "/api/v1/preferences";
 
 function mockGetSuccess(prefs) {
   vi.stubGlobal(

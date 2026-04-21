@@ -29,11 +29,12 @@ import feedback from "./data/feedback.json";
 import exams from "./data/exams.json";
 import ClassesPage from "./pages/Classes.jsx";
 import AOS from "aos";
-import { useAppData } from "./context/AppDataContext.jsx";
+import { AppDataProvider, useAppData } from "./context/AppDataContext.jsx";
 import profile from "./data/profile.json";
+import { apiUrl } from "./lib/api.js";
 
-const PREFERENCES_API_URL = "http://localhost:8080/api/v1/preferences";
-const COURSES_API_URL = "http://localhost:8080/courses";
+const PREFERENCES_API_URL = apiUrl("/api/v1/preferences");
+const COURSES_API_URL = apiUrl("/courses");
 const DEFAULT_THEME = {
   darkTheme: false,
   warmTheme: false,
@@ -281,7 +282,7 @@ function AppShell({
 
           <Route
             path="/calendar"
-            element={<CalendarPage calendarComponent={calendar} />}
+            element={<CalendarPage calendarComponent={calendar} todos={todos} />}
           />
 
           <Route path="/inbox" element={<InboxPage />} />
@@ -330,32 +331,34 @@ export default function App() {
 
   return (
     <AuthProvider>
-      <PreferencesLoader
-        setDarkTheme={setDarkTheme}
-        setWarmTheme={setWarmTheme}
-        setHighContrastUi={setHighContrastUi}
-        setDyslexiaFont={setDyslexiaFont}
-        setAccentColor={setAccentColor}
-      />
-      <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route
-          path="/*"
-          element={
-            <ProtectedRoute>
-              <AppShell
-                darkTheme={darkTheme}
-                warmTheme={warmTheme}
-                highContrastUi={highContrastUi}
-                dyslexiaFont={dyslexiaFont}
-                accentColor={accentColor}
-                onPreferencesChange={handlePreferencesChange}
-              />
-            </ProtectedRoute>
-          }
+      <AppDataProvider>
+        <PreferencesLoader
+          setDarkTheme={setDarkTheme}
+          setWarmTheme={setWarmTheme}
+          setHighContrastUi={setHighContrastUi}
+          setDyslexiaFont={setDyslexiaFont}
+          setAccentColor={setAccentColor}
         />
-      </Routes>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route
+            path="/*"
+            element={
+              <ProtectedRoute>
+                <AppShell
+                  darkTheme={darkTheme}
+                  warmTheme={warmTheme}
+                  highContrastUi={highContrastUi}
+                  dyslexiaFont={dyslexiaFont}
+                  accentColor={accentColor}
+                  onPreferencesChange={handlePreferencesChange}
+                />
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+      </AppDataProvider>
     </AuthProvider>
   );
 }
