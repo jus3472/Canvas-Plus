@@ -3,7 +3,6 @@
 stages:
   - lint
   - test
-
 # frontend
 frontend_lint:
   stage: lint
@@ -15,8 +14,8 @@ frontend_lint:
   script:
     - cd frontend
     - npm ci
-    - npx prettier --check "src/**/*.{js,jsx,ts,tsx,css}"  # style check
-    - npm run lint                                          
+    - npx prettier --check "src/**/*.{js,jsx,ts,tsx,css}" # style check
+    - npm run lint
   artifacts:
     when: on_failure
     paths:
@@ -32,7 +31,7 @@ backend_lint:
       - canvas/.gradle/
   script:
     - cd canvas
-    - ./gradlew checkstyleMain checkstyleTest --no-daemon   # style + lint
+    - ./gradlew checkstyleMain checkstyleTest --no-daemon # style + lint
   artifacts:
     when: on_failure
     paths:

@@ -18,4 +18,13 @@ export default defineConfig({
       },
     },
   },
+  // `vite preview` is used in Docker; mirror dev proxy so API calls keep working.
+  preview: {
+    proxy: {
+      "/api": {
+        target: "http://backend:8080",
+        changeOrigin: true,
+      },
+    },
+  },
 });
