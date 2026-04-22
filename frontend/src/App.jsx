@@ -23,8 +23,8 @@ import feedback from "./data/feedback.json";
 import exams from "./data/exams.json";
 import ClassesPage from "./pages/Classes.jsx";
 import AOS from "aos";
-import { useAppData } from "./context/AppDataContext.jsx";
-import feedback from "./data/feedback.json";
+import { useAppData } from "./context/AppDataContext.jsx";\
+import feedbackData from "./data/feedback.json";
 import exams from "./data/exams.json";
 import profile from "./data/profile.json";
 
