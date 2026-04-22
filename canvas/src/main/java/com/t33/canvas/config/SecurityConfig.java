@@ -4,7 +4,6 @@ import static org.springframework.security.config.Customizer.withDefaults;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -65,18 +64,17 @@ public class SecurityConfig {
                 .cors(withDefaults())
 
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/register").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
+                        .requestMatchers("/api/v1/auth/**").permitAll()
 
                         // Inbox endpoints are public for the current demo flow
-                        .requestMatchers(HttpMethod.GET, "/api/v1/inbox").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/messages/**").permitAll()
+                        .requestMatchers("/api/v1/inbox").permitAll()
+                        .requestMatchers("/api/v1/messages/**").permitAll()
                         // To-do list endpoints are public for the demo
-                        .requestMatchers(HttpMethod.GET, "/api/v1/todos").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/todo").permitAll()
+                        .requestMatchers("/api/v1/todos").permitAll()
+                        .requestMatchers("/todo").permitAll()
 
                         // Allow browser preflight requests
-                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers("/error").permitAll()
 
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session
