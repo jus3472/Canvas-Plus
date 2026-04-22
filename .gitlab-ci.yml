@@ -16,6 +16,7 @@ frontend_lint:
       - frontend/.npm/
   script:
     - cd frontend
+    - rm -rf node_modules package-lock.json
     - npm install --cache .npm --prefer-offline --no-audit --no-fund
     - npx prettier --check "src/**/*.{js,jsx,ts,tsx,css}" # style check
     - npm run lint
@@ -37,6 +38,7 @@ frontend_build:
     VITE_API_BASE_URL: $FRONTEND_API_BASE_URL
   script:
     - cd frontend
+    - rm -rf node_modules package-lock.json
     - npm install --cache .npm --prefer-offline --no-audit --no-fund
     - npm run build
   artifacts:
@@ -51,6 +53,7 @@ pages:
     PAGES_PREFIX: ""
   script:
     - cd frontend
+    - rm -rf node_modules package-lock.json
     - npm install --cache .npm --prefer-offline --no-audit --no-fund
     - |
       export VITE_BASE_PATH="$(
