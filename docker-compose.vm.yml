@@ -10,8 +10,6 @@ services:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env.vm}
     volumes:
       - canvasdb:/var/lib/mysql
-      - ./db/init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
-      - ./db/mockdata.sql:/docker-entrypoint-initdb.d/02_mockdata.sql:ro
     ports:
       - "${DB_BIND_ADDRESS:-127.0.0.1}:${DB_PORT:-3306}:3306"
     healthcheck:

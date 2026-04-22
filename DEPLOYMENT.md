@@ -17,9 +17,16 @@
 docker compose --env-file .env.vm -f docker-compose.vm.yml up -d --build
 ```
 
-The VM compose file mounts both `db/init.sql` and `db/mockdata.sql` so the demo deployment comes up with seeded data.
+The VM compose file starts MySQL without auto-loading SQL files. For the class-style workflow, bring the database up first and then load `db/init.sql` and `db/mockdata.sql` manually using the MySQL client from the VM.
 
-`db/init.sql` and `db/mockdata.sql` only run when MySQL initializes a fresh data directory. If you need to reseed the demo database on the VM, stop the stack and remove the volume before bringing it back up:
+After `db` is healthy, load the schema and mock data:
+
+```bash
+mysql -h 127.0.0.1 -P 3306 --protocol=TCP -u canvas -p CanvasPlus < db/init.sql
+mysql -h 127.0.0.1 -P 3306 --protocol=TCP -u canvas -p CanvasPlus < db/mockdata.sql
+```
+
+If you need to reseed the demo database on the VM, stop the stack and remove the volume before bringing it back up:
 
 ```bash
 docker compose --env-file .env.vm -f docker-compose.vm.yml down -v
