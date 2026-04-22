@@ -13,10 +13,10 @@ frontend_lint:
   cache:
     key: ${CI_PROJECT_NAME}-frontend-${CI_COMMIT_REF_SLUG}
     paths:
-      - frontend/node_modules/
+      - frontend/.npm/
   script:
     - cd frontend
-    - npm ci
+    - npm install --cache .npm --prefer-offline --no-audit --no-fund
     - npx prettier --check "src/**/*.{js,jsx,ts,tsx,css}" # style check
     - npm run lint
   artifacts:
@@ -32,12 +32,12 @@ frontend_build:
   cache:
     key: ${CI_PROJECT_NAME}-frontend-${CI_COMMIT_REF_SLUG}
     paths:
-      - frontend/node_modules/
+      - frontend/.npm/
   variables:
     VITE_API_BASE_URL: $FRONTEND_API_BASE_URL
   script:
     - cd frontend
-    - npm ci
+    - npm install --cache .npm --prefer-offline --no-audit --no-fund
     - npm run build
   artifacts:
     paths:
@@ -51,7 +51,7 @@ pages:
     PAGES_PREFIX: ""
   script:
     - cd frontend
-    - npm ci
+    - npm install --cache .npm --prefer-offline --no-audit --no-fund
     - |
       export VITE_BASE_PATH="$(
         node -e 'const u = new URL(process.env.CI_PAGES_URL); process.stdout.write(u.pathname.endsWith("/") ? u.pathname : u.pathname + "/");'
