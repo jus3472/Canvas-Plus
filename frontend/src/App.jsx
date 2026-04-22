@@ -89,6 +89,7 @@ function useCourses(user) {
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const authHeaders = getAuthHeaders(user);
 
   useEffect(() => {
     if (!user?.token) {
@@ -105,7 +106,7 @@ function useCourses(user) {
     setError(null);
 
     fetch(COURSES_API_URL, {
-      headers: getAuthHeaders(user),
+      headers: authHeaders,
     })
       .then((res) => {
         if (!res.ok) throw new Error(`Server returned ${res.status}`);
@@ -127,7 +128,7 @@ function useCourses(user) {
     return () => {
       ignore = true;
     };
-  }, [user?.token]);
+  }, [authHeaders, user]);
 
   return { courses, loading, error };
 }
@@ -158,6 +159,7 @@ function PreferencesLoader({
   setAccentColor,
 }) {
   const { user } = useAuth();
+  const authHeaders = getAuthHeaders(user);
 
   useEffect(() => {
     if (!user?.id || !user?.token) {
@@ -172,7 +174,7 @@ function PreferencesLoader({
     let ignore = false;
 
     fetch(`${PREFERENCES_API_URL}/${user.id}`, {
-      headers: getAuthHeaders(user),
+      headers: authHeaders,
     })
       .then((res) => (!res.ok ? null : res.json()))
       .then((data) => {
@@ -207,13 +209,13 @@ function PreferencesLoader({
       ignore = true;
     };
   }, [
-    user?.id,
-    user?.token,
+    authHeaders,
     setAccentColor,
     setDarkTheme,
     setDyslexiaFont,
     setHighContrastUi,
     setWarmTheme,
+    user,
   ]);
 
   return null;
@@ -282,7 +284,9 @@ function AppShell({
 
           <Route
             path="/calendar"
-            element={<CalendarPage calendarComponent={calendar} todos={todos} />}
+            element={
+              <CalendarPage calendarComponent={calendar} todos={todos} />
+            }
           />
 
           <Route path="/inbox" element={<InboxPage />} />

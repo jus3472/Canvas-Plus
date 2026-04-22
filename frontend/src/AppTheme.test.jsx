@@ -255,11 +255,8 @@ describe("App — theme preference classes", () => {
     renderApp();
     await screen.findByTestId("dashboard-page");
 
-    expect(fetch).toHaveBeenCalledWith(
-      "/api/v1/preferences/4",
-      {
-        headers: { Authorization: "Bearer theme-token" },
-      },
-    );
+    expect(fetch).toHaveBeenCalledWith("/api/v1/preferences/4", {
+      headers: { Authorization: "Bearer theme-token" },
+    });
   });
 });
