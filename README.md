@@ -1,120 +1,287 @@
-# Specification Document
+# Canvas+ — Specification Document
 
 ## Team Name
 
 **Canvas Crew**
-
+ 
 ---
 
-## Run a build on your machine!
+## Run a build on your machine
 
-    - docker compose build
-    - docker compose up
+```bash
+docker compose build
+docker compose up
+```
 
-**Then,** check out [Canvas+](http://localhost:4173/)
+Then check out [Canvas+](http://localhost:4173/)
+
+### Running in development (without Docker)
+
+**Prerequisites:** MySQL running and accessible, SSH tunnel if using the course server DB.
+
+**1. Start the SSH tunnel** (if your MySQL is on the course server):
+```bash
+ssh <your-username>@cs506x33@cs.wisc.edu
+```
+
+**2. Start the backend:**
+```bash
+cd canvas
+./gradlew bootRun
+```
+Backend runs at `http://localhost:8080`
+
+**3. Start the frontend:**
+```bash
+cd frontend
+npm install              # first time only
+npm run dev
+```
+Frontend runs at `http://localhost:5173`
+
+**Test accounts** (password: `password`):
+
+| Email | Role |
+|---|---|
+| `ethan.brooks@canvas.com` | student |
+| `maya.patel@canvas.com` | student |
+| `james.hartley@canvas.com` | teacher |
+| `alice.morgan@canvas.com` | admin |
+| `alice.morgan@canvas.com` | admin |
+
+Or register a new account at `/register`.
+ 
+---
 
 ## Project Abstract
 
-This project aims to redesign the Canvas user interface to improve usability, accessibility, and student engagement. Enhancements will focus on refining existing features (Inbox, Calendar, and To-Do List) and introducing customizable UI components that allow users to personalize their experience.
+This project redesigns the Canvas user interface to improve usability, accessibility, and student engagement. Enhancements focus on refining existing features (Inbox, Calendar, To-Do List) and introducing customizable UI components that allow users to personalize their experience.
 
-The system will be implemented using React (frontend), Spring Boot (backend), and MySQL (database). Academic data will be retrieved dynamically from the Canvas LMS API, while user customization and preference data will be stored locally.
-
+The system is implemented using React + Vite (frontend), Spring Boot (backend), and MySQL (database). Academic data is retrieved dynamically from the Canvas LMS API, while user authentication and preference data are stored in MySQL.
+ 
 ---
 
 ## Customer
 
 The primary customer is an undergraduate student at UW–Madison who uses Canvas to manage coursework, deadlines, grades, communication, and exams. The system is designed to improve organization, clarity, and accessibility while reducing cognitive load during busy academic schedules.
-
+ 
 ---
 
-# Specification
+## Current Feature Status
+
+### ✅ Authentication
+- JWT-based login and registration (`/login`, `/register`)
+- Protected routes — unauthenticated users are redirected to login
+- Session persists across page refreshes via localStorage
+- `AuthResponse` returns `id`, `token`, `firstName`, `lastName`, `email`, `role` — `id` is used by the frontend to scope preferences to the correct user
+### ✅ User Preferences (fully persistent)
+- Preferences saved per user account in MySQL
+- Applied immediately on login across any device or browser
+- Available settings:
+    - **Dark mode** — dark color scheme
+    - **Warm theme** — amber-tinted color palette
+    - **High contrast UI** — increased border and text contrast
+    - **Dyslexia-friendly font** — OpenDyslexic font stack
+    - **Accent color** — custom hex color applied across nav, buttons, progress bars, and interactive elements
+### ✅ Dashboard
+- Loads real course data from Canvas API via backend
+- Course cards with progress indicators
+- To-do list and exam panels
+### ✅ Inbox
+- Conversation list and message threading
+- Filter by course and read/unread status
+- Compose new messages
+### ✅ Calendar
+- Mini calendar with assignment due date indicators
+- Agenda view for selected day
+### ✅ Classes
+- Per-course grade and assignment overview
+### ✅ Assignments
+- Per-course assignment list via `GET /courses/{courseId}/assignments`
+- Secured with JWT via `@AuthenticationPrincipal`
+---
 
 ## Technology Stack
 
 ```mermaid
 flowchart LR
-
+ 
 subgraph Frontend
-A[React Application]
+  A[React + Vite]
 end
-
+ 
 subgraph Backend
-B[Spring Boot]
+  B[Spring Boot]
 end
-
+ 
 subgraph Database
-C[(MySQL)]
+  C[(MySQL)]
 end
-
+ 
 subgraph External
-D[Canvas LMS API]
+  D[Canvas LMS API]
 end
-
-A -->|HTTP Requests| B
+ 
+A -->|HTTP + JWT| B
 B --> C
 B -->|REST Calls| D
 ```
+ 
+---
 
 ## Database Design
 
-The database stores only UI customization and preference data. Academic records remain in Canvas and are retrieved through API calls.
-
 ```mermaid
 erDiagram
-
-    User ||--|| DashboardSettings : customizes
-
-    User {
-        int user_id PK
-        string canvas_user_id
+ 
+    users ||--|| user_preferences : has
+    users ||--o{ enrollments : enrolled_in
+    courses ||--o{ enrollments : contains
+    courses ||--o{ assignments : has
+    assignments ||--o{ submissions : receives
+    users ||--o{ submissions : submits
+    courses ||--o{ discussions : has
+    conversations ||--o{ messages : contains
+    users ||--o{ conversation_participants : participates_in
+ 
+    users {
+        int id PK
+        string first_name
+        string last_name
         string email
+        string password_hash
+        enum role
     }
-
-    DashboardSettings {
-        int settings_id PK
+ 
+    user_preferences {
+        int id PK
         int user_id FK
-        string theme
-        string layout_config
-        boolean notifications_enabled
-        datetime last_updated
+        string accent_color
+        boolean warm_theme
+        boolean dark_theme
+        boolean dyslexia_font
+        boolean high_contrast_ui
+    }
+ 
+    courses {
+        int id PK
+        string name
+        string course_code
+        string semester
+        date start_date
+        date end_date
+        enum status
+    }
+ 
+    enrollments {
+        int id PK
+        int user_id FK
+        int course_id FK
+        enum role
+    }
+ 
+    assignments {
+        int id PK
+        int course_id FK
+        string title
+        double points_possible
+        datetime due_at
+        boolean is_published
+        string assignment_type
+        string icon
+    }
+ 
+    submissions {
+        int id PK
+        int assignment_id FK
+        int user_id FK
+        double score
+        string grade
+        datetime submitted_at
+        datetime graded_at
+        boolean late
+        string grader_comment
     }
 ```
+ 
+---
 
-## Sequence Diagram
-
-The following diagram shows the system flow when a student loads their dashboard and retrieves enhanced academic data.
+## Sequence Diagram — Dashboard Load
 
 ```mermaid
 sequenceDiagram
-
+ 
 participant Student
 participant React
 participant SpringBoot
-participant CanvasAPI
 participant MySQL
-
+ 
 Student ->> React: Open Dashboard
-React->> SpringBoot: GET /api/dashboard
-
-SpringBoot ->> CanvasAPI: GET /courses
-CanvasAPI -->> SpringBoot: Course Data
-
-SpringBoot ->> CanvasAPI: GET /planner/items
-CanvasAPI -->> SpringBoot: Task & Exam Data
-
-SpringBoot ->> CanvasAPI: GET /assignments
-CanvasAPI -->> SpringBoot: Assignment & Grade Data
-
-SpringBoot ->> MySQL: Retrieve User Preferences
-MySQL -->> SpringBoot: Layout & Theme Settings
-
-SpringBoot -->> React: Aggregated Dashboard JSON
-React-->> Student: Render Custom Dashboard
+React ->> SpringBoot: GET /courses (JWT)
+ 
+SpringBoot ->> MySQL: findCoursesByUserEmail (via enrollments join)
+MySQL -->> SpringBoot: Course list
+ 
+SpringBoot ->> MySQL: findTeachersByCourseIds (via enrollments)
+MySQL -->> SpringBoot: Teacher names per course
+ 
+SpringBoot ->> MySQL: findAverageGradeByCourseIds (via submissions)
+MySQL -->> SpringBoot: Avg grade per course
+ 
+SpringBoot -->> React: CourseDTO[] (id, name, code, professor, semester, grade, completion)
+ 
+React ->> SpringBoot: GET /api/v1/preferences/{userId} (JWT)
+SpringBoot ->> MySQL: findByUserId
+MySQL -->> SpringBoot: user_preferences row
+SpringBoot -->> React: PreferencesDTO
+ 
+React -->> Student: Render dashboard with saved theme + live courses
 ```
-
+ 
 ---
 
+## Sequence Diagram — Save Preferences
+
+```mermaid
+sequenceDiagram
+ 
+participant Student
+participant React
+participant SpringBoot
+participant MySQL
+ 
+Student ->> React: Toggle dark mode, click Save
+React ->> SpringBoot: POST /api/v1/preferences (JWT, first time)
+React ->> SpringBoot: PUT /api/v1/preferences/{userId} (JWT, subsequent)
+SpringBoot ->> MySQL: INSERT or UPDATE user_preferences
+MySQL -->> SpringBoot: Saved row
+SpringBoot -->> React: Updated PreferencesDTO
+React -->> Student: Theme applies instantly, no page reload
+```
+ 
+---
+
+## API Endpoints
+
+| Method | Path | Description | Auth |
+|---|---|---|---|
+| POST | `/api/v1/auth/register` | Register new user | Public |
+| POST | `/api/v1/auth/login` | Login, returns JWT | Public |
+| GET | `/api/v1/preferences/{userId}` | Get saved preferences | JWT |
+| POST | `/api/v1/preferences` | Create preferences (first save) | JWT |
+| PUT | `/api/v1/preferences/{userId}` | Update preferences | JWT |
+| DELETE | `/api/v1/preferences/{userId}` | Reset preferences to defaults | JWT |
+| GET | `/courses` | Get enrolled courses (id, name, code, professor, semester, grade, completion) | JWT |
+| GET | `/courses/{courseId}/assignments` | Get assignments for a course | JWT |
+| GET | `/api/v1/inbox` | Get inbox message headers | Public (JWT optional) |
+| GET | `/api/v1/messages/{id}` | Get full message detail | Public (JWT optional) |
+| GET | `/api/v1/todos` or `/todo` | Get to-do items | Public (demo) |
+ 
+---
+
+
 ## Standards & Conventions
+
 
 See:
 
