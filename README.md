@@ -68,13 +68,14 @@ The primary customer is an undergraduate student at UW–Madison who uses Canvas
 
 ## Current Feature Status
 
-### Authentication
+### ✅ Authentication
 
 - JWT-based login and registration (`/login`, `/register`)
 - Protected routes — unauthenticated users are redirected to login
 - Session persists across page refreshes via localStorage
+- `AuthResponse` returns `id`, `token`, `firstName`, `lastName`, `email`, `role` — `id` is used by the frontend to scope preferences to the correct user
 
-### User Preferences (fully persistent)
+### ✅ User Preferences (fully persistent)
 
 - Preferences saved per user account in MySQL
 - Applied immediately on login across any device or browser
@@ -85,26 +86,31 @@ The primary customer is an undergraduate student at UW–Madison who uses Canvas
   - **Dyslexia-friendly font** — OpenDyslexic font stack
   - **Accent color** — custom hex color applied across nav, buttons, progress bars, and interactive elements
 
-### Dashboard
+### ✅ Dashboard
 
 - Loads real course data from Canvas API via backend
 - Course cards with progress indicators
 - To-do list and exam panels
 
-### Inbox
+### ✅ Inbox
 
 - Conversation list and message threading
 - Filter by course and read/unread status
 - Compose new messages
 
-### Calendar
+### ✅ Calendar
 
 - Mini calendar with assignment due date indicators
 - Agenda view for selected day
 
-### Classes
+### ✅ Classes
 
 - Per-course grade and assignment overview
+
+### ✅ Assignments
+
+- Per-course assignment list via `GET /courses/{courseId}/assignments`
+- Secured with JWT via `@AuthenticationPrincipal`
 
 ---
 
@@ -175,7 +181,39 @@ erDiagram
         string name
         string course_code
         string semester
+        date start_date
+        date end_date
         enum status
+    }
+
+    enrollments {
+        int id PK
+        int user_id FK
+        int course_id FK
+        enum role
+    }
+
+    assignments {
+        int id PK
+        int course_id FK
+        string title
+        double points_possible
+        datetime due_at
+        boolean is_published
+        string assignment_type
+        string icon
+    }
+
+    submissions {
+        int id PK
+        int assignment_id FK
+        int user_id FK
+        double score
+        string grade
+        datetime submitted_at
+        datetime graded_at
+        boolean late
+        string grader_comment
     }
 ```
 
@@ -189,21 +227,26 @@ sequenceDiagram
 participant Student
 participant React
 participant SpringBoot
-participant CanvasAPI
 participant MySQL
 
 Student ->> React: Open Dashboard
 React ->> SpringBoot: GET /courses (JWT)
 
-SpringBoot ->> CanvasAPI: GET /api/v1/courses
-CanvasAPI -->> SpringBoot: Course Data
+SpringBoot ->> MySQL: findCoursesByUserEmail (via enrollments join)
+MySQL -->> SpringBoot: Course list
 
-SpringBoot -->> React: Course JSON
+SpringBoot ->> MySQL: findTeachersByCourseIds (via enrollments)
+MySQL -->> SpringBoot: Teacher names per course
+
+SpringBoot ->> MySQL: findAverageGradeByCourseIds (via submissions)
+MySQL -->> SpringBoot: Avg grade per course
+
+SpringBoot -->> React: CourseDTO[] (id, name, code, professor, semester, grade, completion)
 
 React ->> SpringBoot: GET /api/v1/preferences/{userId} (JWT)
-SpringBoot ->> MySQL: SELECT user_preferences WHERE user_id = ?
-MySQL -->> SpringBoot: Saved preferences
-SpringBoot -->> React: Preferences JSON
+SpringBoot ->> MySQL: findByUserId
+MySQL -->> SpringBoot: user_preferences row
+SpringBoot -->> React: PreferencesDTO
 
 React -->> Student: Render dashboard with saved theme + live courses
 ```
@@ -233,36 +276,19 @@ React -->> Student: Theme applies instantly, no page reload
 
 ## API Endpoints
 
-| Method | Path                           | Description               | Auth   |
-| ------ | ------------------------------ | ------------------------- | ------ |
-| POST   | `/api/v1/auth/register`        | Register new user         | Public |
-| POST   | `/api/v1/auth/login`           | Login, returns JWT        | Public |
-| GET    | `/api/v1/preferences/{userId}` | Get saved preferences     | JWT    |
-| POST   | `/api/v1/preferences`          | Create preferences        | JWT    |
-| PUT    | `/api/v1/preferences/{userId}` | Update preferences        | JWT    |
-| DELETE | `/api/v1/preferences/{userId}` | Reset preferences         | JWT    |
-| GET    | `/courses`                     | Get user's Canvas courses | JWT    |
-| GET    | `/api/v1/inbox`                | Get inbox messages        | JWT    |
-
----
-
-## Test Coverage
-
-### Backend (JUnit + Mockito)
-
-- `PreferencesServiceTest` — 8 tests covering all CRUD operations and 404 cases
-- `PreferencesControllerTest` — 9 integration tests covering HTTP status codes
-- `AuthenticationServiceTest` — 5 tests covering register/login flows
-
-### Frontend (Vitest + React Testing Library)
-
-- `Preferences.test.jsx` — 23 tests covering render, load, toggle, save, and error states
-- `AppTheme.test.jsx` — 8 tests covering theme class application from preferences
-- `App.test.jsx` — 4 tests covering routing and navigation
-- `Header.test.jsx` — 4 tests covering nav links and utility buttons
-  Run backend tests: `./gradlew test`
-
-Run frontend tests: `npm run test -- --run`
+| Method | Path                              | Description                                                                   | Auth                  |
+| ------ | --------------------------------- | ----------------------------------------------------------------------------- | --------------------- |
+| POST   | `/api/v1/auth/register`           | Register new user                                                             | Public                |
+| POST   | `/api/v1/auth/login`              | Login, returns JWT                                                            | Public                |
+| GET    | `/api/v1/preferences/{userId}`    | Get saved preferences                                                         | JWT                   |
+| POST   | `/api/v1/preferences`             | Create preferences (first save)                                               | JWT                   |
+| PUT    | `/api/v1/preferences/{userId}`    | Update preferences                                                            | JWT                   |
+| DELETE | `/api/v1/preferences/{userId}`    | Reset preferences to defaults                                                 | JWT                   |
+| GET    | `/courses`                        | Get enrolled courses (id, name, code, professor, semester, grade, completion) | JWT                   |
+| GET    | `/courses/{courseId}/assignments` | Get assignments for a course                                                  | JWT                   |
+| GET    | `/api/v1/inbox`                   | Get inbox message headers                                                     | Public (JWT optional) |
+| GET    | `/api/v1/messages/{id}`           | Get full message detail                                                       | Public (JWT optional) |
+| GET    | `/api/v1/todos` or `/todo`        | Get to-do items                                                               | Public (demo)         |
 
 ---
 
