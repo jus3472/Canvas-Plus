@@ -3,7 +3,7 @@
 ## Target Split
 
 - `docker-compose.yml`: local development with frontend, backend, and database
-- `docker-compose.vm.yml`: Ubuntu VM deployment with only backend and database
+- `docker-compose.vm.yml`: Ubuntu VM deployment with frontend, backend, and database
 - `frontend/`: static build deployed by GitLab Pages
 
 ## VM Setup
@@ -17,13 +17,19 @@
 docker compose --env-file .env.vm -f docker-compose.vm.yml up -d --build
 ```
 
+The VM compose file publishes the frontend on port `80` by default and keeps the backend/database private on `127.0.0.1`. The Vite preview server inside the frontend container proxies `/api` and `/courses` to the backend container internally, so the browser only needs access to:
+
+```text
+http://cs506x33.cs.wisc.edu
+```
+
 The VM compose file starts MySQL without auto-loading SQL files. For the class-style workflow, bring the database up first and then load `db/init.sql` and `db/mockdata.sql` manually using the MySQL client from the VM.
 
 After `db` is healthy, load the schema and mock data:
 
 ```bash
-mysql -h 127.0.0.1 -P 3306 --protocol=TCP -u canvas -p CanvasPlus < db/init.sql
-mysql -h 127.0.0.1 -P 3306 --protocol=TCP -u canvas -p CanvasPlus < db/mockdata.sql
+mysql -h 127.0.0.1 -P 3306 --protocol=TCP -u root -p CanvasPlus < db/init.sql
+mysql -h 127.0.0.1 -P 3306 --protocol=TCP -u root -p CanvasPlus < db/mockdata.sql
 ```
 
 If you need to reseed the demo database on the VM, stop the stack and remove the volume before bringing it back up:
@@ -61,3 +67,7 @@ Backend deploy job:
 - `BACKEND_POST_DEPLOY_CMD` (optional)
 
 The Pages job runs on branch pipelines. The backend deploy job is limited to the default branch and stays skipped until the required variables exist.
+
+For the final class demo, the `deploy_backend` job now syncs `frontend/`, `canvas/`, `db/`, and `docker-compose.vm.yml`, then rebuilds the full VM stack: `db`, `backend`, and `frontend`.
+
+Before the demo, check for old containers or services using port `80` and stop them so the frontend can bind the standard web port cleanly.

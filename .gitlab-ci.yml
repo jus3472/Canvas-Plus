@@ -157,8 +157,8 @@ deploy_backend:
         ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
       fi
   script:
-    - rsync -az --exclude '.git/' --exclude '.gradle/' --exclude 'build/' --exclude 'node_modules/' canvas/ db/ docker-compose.vm.yml .env.vm.example DEPLOYMENT.md "$DEPLOY_USER@$DEPLOY_HOST:$BACKEND_DEPLOY_PATH/"
-    - ssh "$DEPLOY_USER@$DEPLOY_HOST" "cd '$BACKEND_DEPLOY_PATH' && test -f .env.vm && docker compose --env-file .env.vm -f docker-compose.vm.yml up -d --build db backend"
+    - rsync -az --exclude '.git/' --exclude '.gradle/' --exclude 'build/' --exclude 'node_modules/' canvas/ frontend/ db/ docker-compose.vm.yml .env.vm.example DEPLOYMENT.md "$DEPLOY_USER@$DEPLOY_HOST:$BACKEND_DEPLOY_PATH/"
+    - ssh "$DEPLOY_USER@$DEPLOY_HOST" "cd '$BACKEND_DEPLOY_PATH' && test -f .env.vm && docker compose --env-file .env.vm -f docker-compose.vm.yml up -d --build db backend frontend"
     - |
       if [ -n "$BACKEND_POST_DEPLOY_CMD" ]; then
         ssh "$DEPLOY_USER@$DEPLOY_HOST" "$BACKEND_POST_DEPLOY_CMD"
