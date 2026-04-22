@@ -52,7 +52,10 @@ pages:
   script:
     - cd frontend
     - npm ci
-    - export VITE_BASE_PATH="$(node -e "const u = new URL(process.env.CI_PAGES_URL); process.stdout.write(u.pathname.endsWith('/') ? u.pathname : `${u.pathname}/`);")"
+    - |
+      export VITE_BASE_PATH="$(
+        node -e 'const u = new URL(process.env.CI_PAGES_URL); process.stdout.write(u.pathname.endsWith("/") ? u.pathname : u.pathname + "/");'
+      )"
     - npm run build
   pages:
     publish: frontend/dist
