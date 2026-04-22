@@ -7,7 +7,13 @@
  */
 
 import { useMemo, useEffect, useState } from "react";
-import { Routes, Route, Navigate, useNavigate, useParams } from "react-router-dom";
+import {
+  Routes,
+  Route,
+  Navigate,
+  useNavigate,
+  useParams,
+} from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext.jsx";
 import Header from "./components/Header.jsx";
 import MiniCalendar from "./components/MiniCalendar.jsx";
@@ -23,11 +29,8 @@ import feedback from "./data/feedback.json";
 import exams from "./data/exams.json";
 import ClassesPage from "./pages/Classes.jsx";
 import AOS from "aos";
-import { useAppData } from "./context/AppDataContext.jsx";\
-import feedbackData from "./data/feedback.json";
-import exams from "./data/exams.json";
+import { useAppData } from "./context/AppDataContext.jsx";
 import profile from "./data/profile.json";
-
 
 const PREFERENCES_API_URL = "http://localhost:8080/api/v1/preferences";
 const COURSES_API_URL = "http://localhost:8080/courses";
@@ -70,7 +73,9 @@ function NotFound() {
   return (
     <section className="panel heroPanel">
       <h2 className="panelTitle">Page not found</h2>
-      <p className="muted">Use the navigation above to return to the dashboard.</p>
+      <p className="muted">
+        Use the navigation above to return to the dashboard.
+      </p>
     </section>
   );
 }
@@ -86,6 +91,7 @@ function useCourses(user) {
 
   useEffect(() => {
     if (!user?.token) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setCourses([]);
       setError("not_logged_in");
       setLoading(false);
@@ -133,7 +139,7 @@ function CourseRoute({ courses }) {
   const { todos } = useAppData();
   const course = useMemo(
     () => courses.find((c) => String(c.id) === courseId),
-    [courses, courseId]
+    [courses, courseId],
   );
   return <CoursePage course={course} todos={todos} />;
 }
@@ -224,9 +230,7 @@ function AppShell({
   accentColor,
   onPreferencesChange,
 }) {
-
-const { todos } = useAppData();
-
+  const { todos } = useAppData();
 
   useMemo(() => {
     AOS.init({ duration: 600, once: true, offset: 80 });
@@ -239,23 +243,24 @@ const { todos } = useAppData();
 
   const goToCourse = (id) => navigate(`/courses/${id}`);
 
-  const studentName = user ? `${user.firstName} ${user.lastName}` : profile.name;
+  const studentName = user
+    ? `${user.firstName} ${user.lastName}`
+    : profile.name;
   const calendar = <MiniCalendar todos={todos} />;
 
   const semester = courses?.[0]?.semester ?? "Spring 2026";
 
   if (loading) return <p className="muted">Loading...</p>;
-  if (error && error !== "not_logged_in") return <p className="muted">Error: {error}</p>;
+  if (error && error !== "not_logged_in")
+    return <p className="muted">Error: {error}</p>;
 
   return (
-
     <div
       className={`app ${darkTheme ? "dark" : ""} ${warmTheme ? "warm" : ""} ${
         highContrastUi ? "high-contrast" : ""
       } ${dyslexiaFont ? "dyslexia" : ""}`}
       style={{ "--accent": accentColor }}
     >
-
       <Header studentName={studentName} semester={semester} routes={navLinks} />
 
       <main className="page">
@@ -282,10 +287,15 @@ const { todos } = useAppData();
           <Route path="/inbox" element={<InboxPage />} />
           <Route
             path="/preferences"
-            element={<PreferencesPage onPreferencesChange={onPreferencesChange} />}
+            element={
+              <PreferencesPage onPreferencesChange={onPreferencesChange} />
+            }
           />
           <Route path="/profile" element={<ProfilePage profile={profile} />} />
-          <Route path="/courses/:courseId" element={<CourseRoute courses={courses} />} />
+          <Route
+            path="/courses/:courseId"
+            element={<CourseRoute courses={courses} />}
+          />
 
           <Route
             path="/classes"
@@ -349,4 +359,3 @@ export default function App() {
     </AuthProvider>
   );
 }
-
