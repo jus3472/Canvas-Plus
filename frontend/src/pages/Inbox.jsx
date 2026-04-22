@@ -206,15 +206,10 @@ export default function InboxPage() {
   const selectableCourses =
     courseOptions.length > 0 ? courseOptions : ["General"];
 
-  /**
-   * If current course filter disappears after local delete,
-   * reset filter to "all".
-   */
-  useEffect(() => {
-    if (courseFilter !== "all" && !courseOptions.includes(courseFilter)) {
-      setCourseFilter("all");
-    }
-  }, [courseFilter, courseOptions]);
+  const activeCourseFilter =
+    courseFilter === "all" || courseOptions.includes(courseFilter)
+      ? courseFilter
+      : "all";
 
   /**
    * Apply all filters to inbox headers:
@@ -227,7 +222,7 @@ export default function InboxPage() {
     return [...headers]
       .filter((header) => {
         const courseMatches =
-          courseFilter === "all" || header.course === courseFilter;
+          activeCourseFilter === "all" || header.course === activeCourseFilter;
 
         const mailboxMatches =
           mailboxFilter === "unread"
@@ -237,26 +232,16 @@ export default function InboxPage() {
         return courseMatches && mailboxMatches && matchesSearch(header, search);
       })
       .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-  }, [headers, courseFilter, mailboxFilter, search]);
+  }, [headers, activeCourseFilter, mailboxFilter, search]);
 
-  /**
-   * Keep selected message valid.
-   * If nothing selected, auto-select first item.
-   * If filters remove current selection, switch to first visible item.
-   */
-  useEffect(() => {
-    if (filteredHeaders.length === 0) {
-      setSelectedId(null);
-      return;
-    }
+  const effectiveSelectedId = useMemo(() => {
+    if (filteredHeaders.length === 0) return null;
 
     const selectionStillExists = filteredHeaders.some(
       (header) => header.id === selectedId,
     );
 
-    if (!selectedId || !selectionStillExists) {
-      setSelectedId(filteredHeaders[0].id);
-    }
+    return selectionStillExists ? selectedId : filteredHeaders[0].id;
   }, [filteredHeaders, selectedId]);
 
   /**
@@ -265,7 +250,7 @@ export default function InboxPage() {
    * Skips if already cached in detailsById.
    */
   useEffect(() => {
-    if (!selectedId || detailsById[selectedId]) return;
+    if (!effectiveSelectedId || detailsById[effectiveSelectedId]) return;
 
     let ignore = false;
 
@@ -275,7 +260,7 @@ export default function InboxPage() {
         setDetailError("");
 
         const detail = await getJson(
-          `/api/v1/messages/${selectedId}`,
+          `/api/v1/messages/${effectiveSelectedId}`,
           authHeaders,
         );
         if (ignore) return;
@@ -283,14 +268,16 @@ export default function InboxPage() {
         // Save detail in cache.
         setDetailsById((current) => ({
           ...current,
-          [selectedId]: detail,
+          [effectiveSelectedId]: detail,
         }));
 
         // Local-only read update.
         // Good enough for now until backend persistence exists.
         setHeaders((current) =>
           current.map((header) =>
-            header.id === selectedId ? { ...header, read: true } : header,
+            header.id === effectiveSelectedId
+              ? { ...header, read: true }
+              : header,
           ),
         );
       } catch {
@@ -309,14 +296,16 @@ export default function InboxPage() {
     return () => {
       ignore = true;
     };
-  }, [selectedId, detailsById, authHeaders]);
+  }, [effectiveSelectedId, detailsById, authHeaders]);
 
   // Selected item from filtered left list.
   const selectedHeader =
-    filteredHeaders.find((header) => header.id === selectedId) ?? null;
+    filteredHeaders.find((header) => header.id === effectiveSelectedId) ?? null;
 
   // Full selected message from detail cache.
-  const selectedMessage = selectedId ? (detailsById[selectedId] ?? null) : null;
+  const selectedMessage = effectiveSelectedId
+    ? (detailsById[effectiveSelectedId] ?? null)
+    : null;
 
   /**
    * Open compose modal.
