@@ -114,57 +114,61 @@ backend_build:
 
 backend_release:
   stage: release
-  image: docker:27.5.1
-  services:
-    - docker:27.5.1-dind
+  image:
+    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    entrypoint: [""]
   needs:
     - backend_build
   variables:
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
     BACKEND_IMAGE_SHA: $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA
     BACKEND_IMAGE_BRANCH: $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_REF_SLUG
     BACKEND_IMAGE_LATEST: $CI_REGISTRY_IMAGE/backend:latest
   script:
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
-    - docker build -f canvas/Dockerfile -t "$BACKEND_IMAGE_SHA" -t "$BACKEND_IMAGE_BRANCH" canvas
-    - docker push "$BACKEND_IMAGE_SHA"
-    - docker push "$BACKEND_IMAGE_BRANCH"
+    - mkdir -p /kaniko/.docker
+    - printf '{"auths":{"%s":{"username":"%s","password":"%s"}}}' "$CI_REGISTRY" "$CI_REGISTRY_USER" "$CI_REGISTRY_PASSWORD" > /kaniko/.docker/config.json
+    - |
+      /kaniko/executor \
+        --context "$CI_PROJECT_DIR/canvas" \
+        --dockerfile "$CI_PROJECT_DIR/canvas/Dockerfile" \
+        --destination "$BACKEND_IMAGE_SHA" \
+        --destination "$BACKEND_IMAGE_BRANCH"
     - |
       if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
-        docker tag "$BACKEND_IMAGE_SHA" "$BACKEND_IMAGE_LATEST"
-        docker push "$BACKEND_IMAGE_LATEST"
+        /kaniko/executor \
+          --context "$CI_PROJECT_DIR/canvas" \
+          --dockerfile "$CI_PROJECT_DIR/canvas/Dockerfile" \
+          --destination "$BACKEND_IMAGE_LATEST"
       fi
-  tags:
-    - dind
   rules:
     - if: '$CI_COMMIT_BRANCH'
 
 frontend_release:
   stage: release
-  image: docker:27.5.1
-  services:
-    - docker:27.5.1-dind
+  image:
+    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    entrypoint: [""]
   needs:
     - frontend_build
   variables:
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
     FRONTEND_IMAGE_SHA: $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA
     FRONTEND_IMAGE_BRANCH: $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_REF_SLUG
     FRONTEND_IMAGE_LATEST: $CI_REGISTRY_IMAGE/frontend:latest
   script:
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
-    - docker build -f frontend/Dockerfile -t "$FRONTEND_IMAGE_SHA" -t "$FRONTEND_IMAGE_BRANCH" frontend
-    - docker push "$FRONTEND_IMAGE_SHA"
-    - docker push "$FRONTEND_IMAGE_BRANCH"
+    - mkdir -p /kaniko/.docker
+    - printf '{"auths":{"%s":{"username":"%s","password":"%s"}}}' "$CI_REGISTRY" "$CI_REGISTRY_USER" "$CI_REGISTRY_PASSWORD" > /kaniko/.docker/config.json
+    - |
+      /kaniko/executor \
+        --context "$CI_PROJECT_DIR/frontend" \
+        --dockerfile "$CI_PROJECT_DIR/frontend/Dockerfile" \
+        --destination "$FRONTEND_IMAGE_SHA" \
+        --destination "$FRONTEND_IMAGE_BRANCH"
     - |
       if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
-        docker tag "$FRONTEND_IMAGE_SHA" "$FRONTEND_IMAGE_LATEST"
-        docker push "$FRONTEND_IMAGE_LATEST"
+        /kaniko/executor \
+          --context "$CI_PROJECT_DIR/frontend" \
+          --dockerfile "$CI_PROJECT_DIR/frontend/Dockerfile" \
+          --destination "$FRONTEND_IMAGE_LATEST"
       fi
-  tags:
-    - dind
   rules:
     - if: '$CI_COMMIT_BRANCH'
 
