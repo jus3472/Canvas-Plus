@@ -57,12 +57,14 @@ This project redesigns the Canvas user interface to improve usability, accessibi
 
 The system is implemented using React + Vite (frontend), Spring Boot (backend), and MySQL (database). Academic data is retrieved dynamically from the Canvas LMS API, while user authentication and preference data are stored in MySQL.
 
+The system is implemented using React + Vite (frontend), Spring Boot (backend), and MySQL (database). Academic data is retrieved dynamically from the Canvas LMS API, while user authentication and preference data are stored in MySQL.
+ 
 ---
 
 ## Customer
 
 The primary customer is an undergraduate student at UW–Madison who uses Canvas to manage coursework, deadlines, grades, communication, and exams. The system is designed to improve organization, clarity, and accessibility while reducing cognitive load during busy academic schedules.
-
+ 
 ---
 
 ## Current Feature Status
@@ -117,19 +119,19 @@ The primary customer is an undergraduate student at UW–Madison who uses Canvas
 
 ```mermaid
 flowchart LR
-
+ 
 subgraph Frontend
   A[React + Vite]
 end
-
+ 
 subgraph Backend
   B[Spring Boot]
 end
-
+ 
 subgraph Database
   C[(MySQL)]
 end
-
+ 
 subgraph External
   D[Canvas LMS API]
 end
@@ -138,6 +140,8 @@ A -->|HTTP + JWT| B
 B --> C
 B -->|REST Calls| D
 ```
+ 
+---
 
 ---
 
@@ -215,6 +219,8 @@ erDiagram
         string grader_comment
     }
 ```
+ 
+---
 
 ---
 
@@ -222,12 +228,12 @@ erDiagram
 
 ```mermaid
 sequenceDiagram
-
+ 
 participant Student
 participant React
 participant SpringBoot
 participant MySQL
-
+ 
 Student ->> React: Open Dashboard
 React ->> SpringBoot: GET /courses (JWT)
 
@@ -249,7 +255,7 @@ SpringBoot -->> React: PreferencesDTO
 
 React -->> Student: Render dashboard with saved theme + live courses
 ```
-
+ 
 ---
 
 ## Sequence Diagram — Save Preferences
@@ -292,6 +298,7 @@ React -->> Student: Theme applies instantly, no page reload
 ---
 
 ## Standards & Conventions
+
 
 See:
 
