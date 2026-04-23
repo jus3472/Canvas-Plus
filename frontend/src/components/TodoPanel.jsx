@@ -78,7 +78,9 @@ export default function TodoPanel() {
 
   useEffect(
     () => () => {
-      dismissTimersRef.current.forEach((timerId) => window.clearTimeout(timerId));
+      dismissTimersRef.current.forEach((timerId) =>
+        window.clearTimeout(timerId),
+      );
       dismissTimersRef.current.clear();
     },
     [],
@@ -138,7 +140,9 @@ export default function TodoPanel() {
     const timerId = window.setTimeout(() => {
       dismissTimersRef.current.delete(todoId);
       setDismissingIds((prev) => prev.filter((id) => id !== todoId));
-      setDismissedIds((prev) => (prev.includes(todoId) ? prev : [...prev, todoId]));
+      setDismissedIds((prev) =>
+        prev.includes(todoId) ? prev : [...prev, todoId],
+      );
     }, DISMISS_ANIMATION_MS);
 
     dismissTimersRef.current.set(todoId, timerId);
@@ -162,7 +166,9 @@ export default function TodoPanel() {
               <li
                 key={todo.id}
                 ref={setItemRef(todo.id)}
-                className={`todoItem ${todo.status} ${isDismissing ? "isDismissing" : ""}`}
+                className={`todoItem ${todo.status} ${
+                  isDismissing ? "isDismissing" : ""
+                }`}
                 data-aos="fade-up"
                 data-aos-delay={50 + idx * 60}
               >

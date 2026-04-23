@@ -82,46 +82,54 @@ describe("TodoPanel", () => {
     vi.unstubAllGlobals();
   });
 
-  it("navigates to the matching course page when a todo card is clicked", async () => {
-    renderTodoPanel();
+  it(
+    "navigates to the matching course page when a todo card is clicked",
+    async () => {
+      renderTodoPanel();
 
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: /Open Homework 5: Integration Practice/i,
-      }),
-    );
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: /Open Homework 5: Integration Practice/i,
+        }),
+      );
 
-    expect(await screen.findByTestId("location")).toHaveTextContent("/courses/2");
-  });
+      expect(await screen.findByTestId("location")).toHaveTextContent(
+        "/courses/2",
+      );
+    },
+  );
 
-  it("dismisses a todo without navigating and keeps it dismissed for the session", async () => {
-    vi.useFakeTimers();
+  it(
+    "dismisses a todo without navigating and keeps it dismissed for the session",
+    async () => {
+      vi.useFakeTimers();
 
-    const view = renderTodoPanel();
+      const view = renderTodoPanel();
 
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: /Dismiss Homework 5: Integration Practice/i,
-      }),
-    );
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: /Dismiss Homework 5: Integration Practice/i,
+        }),
+      );
 
-    act(() => {
-      vi.advanceTimersByTime(220);
-    });
+      act(() => {
+        vi.advanceTimersByTime(220);
+      });
 
-    expect(
-      screen.queryByText("Homework 5: Integration Practice"),
-    ).not.toBeInTheDocument();
+      expect(
+        screen.queryByText("Homework 5: Integration Practice"),
+      ).not.toBeInTheDocument();
 
-    expect(window.sessionStorage.getItem("dashboard-dismissed-todos")).toContain(
-      "hw5",
-    );
+      expect(
+        window.sessionStorage.getItem("dashboard-dismissed-todos"),
+      ).toContain("hw5");
 
-    view.unmount();
-    renderTodoPanel();
+      view.unmount();
+      renderTodoPanel();
 
-    expect(
-      screen.queryByText("Homework 5: Integration Practice"),
-    ).not.toBeInTheDocument();
-  });
+      expect(
+        screen.queryByText("Homework 5: Integration Practice"),
+      ).not.toBeInTheDocument();
+    },
+  );
 });
