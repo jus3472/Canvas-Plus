@@ -8,7 +8,7 @@
 
 ## VM Setup
 
-1. Copy `.env.vm.example` to `.env.vm` on the VM.
+1. Make sure you have `.env.vm` on the VM.
 2. Set `APP_CORS_ALLOWED_ORIGINS` to the final frontend URL.
 3. Deploy the repo files needed by the backend job.
 4. Start services on the VM:
@@ -38,36 +38,3 @@ If you need to reseed the demo database on the VM, stop the stack and remove the
 docker compose --env-file .env.vm -f docker-compose.vm.yml down -v
 docker compose --env-file .env.vm -f docker-compose.vm.yml up -d --build
 ```
-
-## GitLab Pages
-
-The frontend is published by the `pages` job in `.gitlab-ci.yml`.
-
-- Default branch deployments publish the main Pages site.
-- Non-default branch deployments publish a branch preview using the branch slug as the Pages path prefix.
-- The branch preview URL is exposed by GitLab as `CI_PAGES_URL`.
-
-For Pages, the pipeline computes the Vite base path from `CI_PAGES_URL`, so React Router and static assets resolve under the branch preview path automatically.
-
-## GitLab Variables
-
-Frontend deploy job:
-
-- `FRONTEND_API_BASE_URL`
-  Set this to the public backend URL when the frontend is on GitLab Pages.
-  Example: `https://canvas-api.cs.wisc.edu`
-
-Backend deploy job:
-
-- `DEPLOY_HOST`
-- `DEPLOY_USER`
-- `SSH_PRIVATE_KEY`
-- `BACKEND_DEPLOY_PATH`
-- `DEPLOY_HOST_KEY` (optional)
-- `BACKEND_POST_DEPLOY_CMD` (optional)
-
-The Pages job runs on branch pipelines. The backend deploy job is limited to the default branch and stays skipped until the required variables exist.
-
-For the final class demo, the `deploy_backend` job now syncs `frontend/`, `canvas/`, `db/`, and `docker-compose.vm.yml`, then rebuilds the full VM stack: `db`, `backend`, and `frontend`.
-
-Before the demo, check for old containers or services using port `80` and stop them so the frontend can bind the standard web port cleanly.
