@@ -178,40 +178,17 @@ deploy_VM:
   needs:
     - backend_release
     - frontend_release
-  before_script:
-    - apk add --no-cache openssh-client rsync
-    - |
-      eval "$(ssh-agent -s)"
-    - chmod 400 "$SSH_PRIVATE_KEY"
-    - ssh-add "$SSH_PRIVATE_KEY"
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
-    - |
-      if [ -n "$SSH_KNOWN_HOSTS" ]; then
-        cp "$SSH_KNOWN_HOSTS" ~/.ssh/known_hosts
-      elif [ -n "$DEPLOY_HOST_KEY" ]; then
-        printf '%s\n' "$DEPLOY_HOST_KEY" > ~/.ssh/known_hosts
-      else
-        echo "Missing SSH_KNOWN_HOSTS file variable (preferred) or DEPLOY_HOST_KEY fallback." >&2
-        exit 1
-      fi
-    - chmod 644 ~/.ssh/known_hosts
-    - export SSH_OPTS="-o BatchMode=yes -o IdentitiesOnly=yes -o PreferredAuthentications=publickey -o PubkeyAuthentication=yes -o PasswordAuthentication=no -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts"
   script:
-    - ssh $SSH_OPTS "$DEPLOY_USER@$DEPLOY_HOST" "echo ssh-ok"
-    - rsync -e "ssh $SSH_OPTS" -az docker-compose.vm.yml .env.vm.example DEPLOYMENT.md "$DEPLOY_USER@$DEPLOY_HOST:$BACKEND_DEPLOY_PATH/"
     - |
-      printf '%s' "$CI_REGISTRY_PASSWORD" | ssh $SSH_OPTS "$DEPLOY_USER@$DEPLOY_HOST" \
-        "cd '$BACKEND_DEPLOY_PATH' && \
-         test -f .env.vm && \
-         docker login -u '$CI_REGISTRY_USER' --password-stdin '$CI_REGISTRY' && \
-         BACKEND_IMAGE='$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA' FRONTEND_IMAGE='$CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA' docker compose --env-file .env.vm -f docker-compose.vm.yml pull backend frontend && \
-         BACKEND_IMAGE='$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA' FRONTEND_IMAGE='$CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA' docker compose --env-file .env.vm -f docker-compose.vm.yml up -d backend frontend"
-    - |
-      if [ -n "$BACKEND_POST_DEPLOY_CMD" ]; then
-        ssh $SSH_OPTS "$DEPLOY_USER@$DEPLOY_HOST" "$BACKEND_POST_DEPLOY_CMD"
-      fi
+      echo "Registry images are ready for this commit."
+      echo
+      echo "Run these commands on the VM:"
+      echo "docker login $CI_REGISTRY"
+      echo "BACKEND_IMAGE=$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA FRONTEND_IMAGE=$CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA docker compose --env-file .env.vm -f docker-compose.vm.yml pull backend frontend"
+      echo "BACKEND_IMAGE=$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA FRONTEND_IMAGE=$CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA docker compose --env-file .env.vm -f docker-compose.vm.yml up -d backend frontend"
   environment:
     name: backend/$CI_COMMIT_REF_SLUG
   rules:
     - if: "$CI_COMMIT_BRANCH"
+      when: manual
+  allow_failure: true

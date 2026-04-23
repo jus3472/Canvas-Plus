@@ -13,8 +13,9 @@
    - `registry.doit.wisc.edu/.../backend:$CI_COMMIT_SHA`
    - `registry.doit.wisc.edu/.../frontend:$CI_COMMIT_SHA`
 3. CI also updates `:latest` for the default branch.
-4. The deploy job SSHes to the VM, logs into the registry, pulls the commit-tagged images, and restarts only `backend` and `frontend`.
-5. The demo database stays intact unless you explicitly recreate the volume.
+4. The deploy stage prints the exact VM rollout commands for the commit-tagged images.
+5. Run those commands on the VM to pull and restart only `backend` and `frontend`.
+6. The demo database stays intact unless you explicitly recreate the volume.
 
 ## VM Setup
 
@@ -52,6 +53,18 @@ sed '/^USE CanvasPlus;/d' db/mockdata.sql \
 
 ```bash
 docker compose --env-file .env.vm -f docker-compose.vm.yml pull backend frontend
+docker compose --env-file .env.vm -f docker-compose.vm.yml up -d backend frontend
+```
+
+For a specific pipeline commit tag, set the image overrides explicitly:
+
+```bash
+BACKEND_IMAGE=registry.doit.wisc.edu/cdis/cs/courses/cs506/sp2026/team/t_33/Project_33/backend:<commit_sha> \
+FRONTEND_IMAGE=registry.doit.wisc.edu/cdis/cs/courses/cs506/sp2026/team/t_33/Project_33/frontend:<commit_sha> \
+docker compose --env-file .env.vm -f docker-compose.vm.yml pull backend frontend
+
+BACKEND_IMAGE=registry.doit.wisc.edu/cdis/cs/courses/cs506/sp2026/team/t_33/Project_33/backend:<commit_sha> \
+FRONTEND_IMAGE=registry.doit.wisc.edu/cdis/cs/courses/cs506/sp2026/team/t_33/Project_33/frontend:<commit_sha> \
 docker compose --env-file .env.vm -f docker-compose.vm.yml up -d backend frontend
 ```
 
