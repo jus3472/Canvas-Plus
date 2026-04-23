@@ -50,37 +50,37 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
     ) throws ServletException, IOException {
 
         final String authHeader = request.getHeader("Authorization");
-        final String jwt;
-        final String userEmail;
-
         if(authHeader == null || !authHeader.startsWith("Bearer ")) {
             log.debug("No JWT token found in request");
             filterChain.doFilter(request, response);
             return;
         }
 
-        jwt = authHeader.substring(7);
+        final String jwt = authHeader.substring(7);
 
-        userEmail = jwtService.extractUsername(jwt);
+        try {
+            final String userEmail = jwtService.extractUsername(jwt);
 
-        if(userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            log.info("Attempting to authenticate user: {}", userEmail);
-            try {
+            if(userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+                log.info("Attempting to authenticate user: {}", userEmail);
                 UserDetails userDetails = this.userDetailsService.loadUserByUsername(userEmail);
-                
+
                 if(jwtService.isTokenValid(jwt, userDetails)) {
                     log.info("JWT token is valid for user: {}", userEmail);
-                    UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                    UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                            userDetails,
+                            null,
+                            userDetails.getAuthorities());
                     authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authToken);
                     log.info("User authenticated successfully: {}", userEmail);
                 } else {
                     log.warn("Invalid JWT token for user: {}", userEmail);
                 }
-            } catch (Exception e) {
-                log.error("Error authenticating user: {}", e.getMessage());
-                SecurityContextHolder.clearContext();
             }
+        } catch (Exception e) {
+            log.warn("Ignoring invalid JWT token: {}", e.getMessage());
+            SecurityContextHolder.clearContext();
         }
 
         filterChain.doFilter(request, response);
