@@ -4,8 +4,6 @@
 
 **Canvas Crew**
 
----
-
 ## Check out [CANVAS+](http://cs506x33.cs.wisc.edu)
 
 Make sure your machine is on the [UW network](https://kb.wisc.edu/ns/90370)!
@@ -46,6 +44,7 @@ Frontend runs at `http://localhost:5173`
 | `ethan.brooks@canvas.com`  | student |
 | `maya.patel@canvas.com`    | student |
 | `james.hartley@canvas.com` | teacher |
+| `alice.morgan@canvas.com`  | admin   |
 | `alice.morgan@canvas.com`  | admin   |
 
 Or register a new account at `/register`.
