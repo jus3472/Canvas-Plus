@@ -89,10 +89,11 @@ function useCourses(user) {
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const authHeaders = getAuthHeaders(user);
+  const authToken = user?.token;
+  const authHeaders = useMemo(() => getAuthHeaders(user), [authToken]);
 
   useEffect(() => {
-    if (!user?.token) {
+    if (!authToken) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setCourses([]);
       setError("not_logged_in");
@@ -128,7 +129,7 @@ function useCourses(user) {
     return () => {
       ignore = true;
     };
-  }, [authHeaders, user]);
+  }, [authHeaders, authToken]);
 
   return { courses, loading, error };
 }
@@ -159,10 +160,12 @@ function PreferencesLoader({
   setAccentColor,
 }) {
   const { user } = useAuth();
-  const authHeaders = getAuthHeaders(user);
+  const userId = user?.id;
+  const authToken = user?.token;
+  const authHeaders = useMemo(() => getAuthHeaders(user), [authToken]);
 
   useEffect(() => {
-    if (!user?.id || !user?.token) {
+    if (!userId || !authToken) {
       setDarkTheme(DEFAULT_THEME.darkTheme);
       setWarmTheme(DEFAULT_THEME.warmTheme);
       setHighContrastUi(DEFAULT_THEME.highContrastUi);
@@ -173,7 +176,7 @@ function PreferencesLoader({
 
     let ignore = false;
 
-    fetch(`${PREFERENCES_API_URL}/${user.id}`, {
+    fetch(`${PREFERENCES_API_URL}/${userId}`, {
       headers: authHeaders,
     })
       .then((res) => (!res.ok ? null : res.json()))
@@ -210,12 +213,13 @@ function PreferencesLoader({
     };
   }, [
     authHeaders,
+    authToken,
     setAccentColor,
     setDarkTheme,
     setDyslexiaFont,
     setHighContrastUi,
     setWarmTheme,
-    user,
+    userId,
   ]);
 
   return null;
