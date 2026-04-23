@@ -208,4 +208,4 @@ deploy_backend:
   environment:
     name: backend/$CI_COMMIT_REF_SLUG
   rules:
-    - if: '$CI_COMMIT_BRANCH && $DEPLOY_HOST && $DEPLOY_USER && $BACKEND_DEPLOY_PATH && $SSH_PRIVATE_KEY'
+    - if: '$CI_COMMIT_BRANCH'
