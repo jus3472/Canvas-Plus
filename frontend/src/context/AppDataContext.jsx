@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import todosMock from "../data/todos.json";
+import { apiUrl } from "../lib/api.js";
 
 const AppDataContext = createContext(null);
 
@@ -12,10 +13,7 @@ export function AppDataProvider({ children }) {
   });
 
   useEffect(() => {
-    const base = import.meta.env.VITE_API_BASE_URL;
-    const url = base
-      ? `${base.replace(/\/$/, "")}/api/v1/todos`
-      : "/api/v1/todos";
+    const url = apiUrl("/api/v1/todos");
 
     fetch(url, { headers: { "X-Demo-User": user.email } })
       .then(async (res) => {

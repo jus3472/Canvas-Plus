@@ -4,7 +4,6 @@ import static org.springframework.security.config.Customizer.withDefaults;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -25,8 +24,7 @@ import lombok.RequiredArgsConstructor;
  * Important inbox-related change:
  * - GET /api/v1/inbox is public for demo/testing
  * - GET /api/v1/messages/** is public for demo/testing
- * - CORS is enabled so the React frontend on localhost:5173 can call the
- * backend
+ * - CORS is enabled from the configured frontend origins
  */
 @Configuration
 @EnableWebSecurity
@@ -62,22 +60,21 @@ public class SecurityConfig {
         return http
                 .csrf(csrf -> csrf.disable())
 
-                // Enable CORS so the React frontend can call the backend during development
+                // Enable CORS so the deployed frontend can call the backend.
                 .cors(withDefaults())
 
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/register").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
+                        .requestMatchers("/api/v1/auth/**").permitAll()
 
                         // Inbox endpoints are public for the current demo flow
-                        .requestMatchers(HttpMethod.GET, "/api/v1/inbox").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/messages/**").permitAll()
+                        .requestMatchers("/api/v1/inbox").permitAll()
+                        .requestMatchers("/api/v1/messages/**").permitAll()
                         // To-do list endpoints are public for the demo
-                        .requestMatchers(HttpMethod.GET, "/api/v1/todos").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/todo").permitAll()
+                        .requestMatchers("/api/v1/todos").permitAll()
+                        .requestMatchers("/todo").permitAll()
 
                         // Allow browser preflight requests
-                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers("/error").permitAll()
 
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session

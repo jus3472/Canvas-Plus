@@ -24,7 +24,6 @@ import org.springframework.web.bind.annotation.*;
  *   404 Not Found   → userId does not have a preferences row
  *   400 Bad Request → request body is missing or malformed
  */
-@CrossOrigin(origins = "http://localhost:5173")
 @RestController
 @RequestMapping("/api/v1/preferences")
 public class PreferencesController {
