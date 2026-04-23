@@ -4,6 +4,7 @@ stages:
   - lint
   - test
   - build
+  - release
   - deploy
 
 # frontend
@@ -44,34 +45,6 @@ frontend_build:
   artifacts:
     paths:
       - frontend/dist/
-
-pages:
-  stage: deploy
-  image: node:20
-  variables:
-    VITE_API_BASE_URL: $FRONTEND_API_BASE_URL
-    PAGES_PREFIX: ""
-  script:
-    - cd frontend
-    - rm -rf node_modules package-lock.json
-    - npm install --cache .npm --prefer-offline --no-audit --no-fund
-    - |
-      export VITE_BASE_PATH="$(
-        node -e 'const u = new URL(process.env.CI_PAGES_URL); process.stdout.write(u.pathname.endsWith("/") ? u.pathname : u.pathname + "/");'
-      )"
-    - npm run build
-  pages:
-    publish: frontend/dist
-    path_prefix: "$PAGES_PREFIX"
-    expire_in: 1 week
-  environment:
-    name: "pages/$CI_COMMIT_REF_SLUG"
-    url: $CI_PAGES_URL
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-    - if: '$CI_COMMIT_BRANCH'
-      variables:
-        PAGES_PREFIX: "$CI_COMMIT_REF_SLUG"
 
 # backend
 backend_lint:
@@ -139,11 +112,68 @@ backend_build:
     paths:
       - canvas/build/libs/
 
+backend_release:
+  stage: release
+  image: docker:27.5.1
+  services:
+    - docker:27.5.1-dind
+  needs:
+    - backend_build
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+    BACKEND_IMAGE_SHA: $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA
+    BACKEND_IMAGE_BRANCH: $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_REF_SLUG
+    BACKEND_IMAGE_LATEST: $CI_REGISTRY_IMAGE/backend:latest
+  script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker build -f canvas/Dockerfile -t "$BACKEND_IMAGE_SHA" -t "$BACKEND_IMAGE_BRANCH" canvas
+    - docker push "$BACKEND_IMAGE_SHA"
+    - docker push "$BACKEND_IMAGE_BRANCH"
+    - |
+      if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
+        docker tag "$BACKEND_IMAGE_SHA" "$BACKEND_IMAGE_LATEST"
+        docker push "$BACKEND_IMAGE_LATEST"
+      fi
+  tags:
+    - dind
+  rules:
+    - if: '$CI_COMMIT_BRANCH'
+
+frontend_release:
+  stage: release
+  image: docker:27.5.1
+  services:
+    - docker:27.5.1-dind
+  needs:
+    - frontend_build
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+    FRONTEND_IMAGE_SHA: $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA
+    FRONTEND_IMAGE_BRANCH: $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_REF_SLUG
+    FRONTEND_IMAGE_LATEST: $CI_REGISTRY_IMAGE/frontend:latest
+  script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker build -f frontend/Dockerfile -t "$FRONTEND_IMAGE_SHA" -t "$FRONTEND_IMAGE_BRANCH" frontend
+    - docker push "$FRONTEND_IMAGE_SHA"
+    - docker push "$FRONTEND_IMAGE_BRANCH"
+    - |
+      if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
+        docker tag "$FRONTEND_IMAGE_SHA" "$FRONTEND_IMAGE_LATEST"
+        docker push "$FRONTEND_IMAGE_LATEST"
+      fi
+  tags:
+    - dind
+  rules:
+    - if: '$CI_COMMIT_BRANCH'
+
 deploy_backend:
   stage: deploy
   image: alpine:3.20
   needs:
-    - backend_build
+    - backend_release
+    - frontend_release
   before_script:
     - apk add --no-cache openssh-client rsync
     - mkdir -p ~/.ssh
@@ -159,8 +189,14 @@ deploy_backend:
     - chmod 600 ~/.ssh/known_hosts
     - export SSH_OPTS="-i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o PreferredAuthentications=publickey -o PubkeyAuthentication=yes -o PasswordAuthentication=no -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts"
   script:
-    - rsync -e "ssh $SSH_OPTS" -az --exclude '.git/' --exclude '.gradle/' --exclude 'build/' --exclude 'node_modules/' canvas/ frontend/ db/ docker-compose.vm.yml .env.vm.example DEPLOYMENT.md "$DEPLOY_USER@$DEPLOY_HOST:$BACKEND_DEPLOY_PATH/"
-    - ssh $SSH_OPTS "$DEPLOY_USER@$DEPLOY_HOST" "cd '$BACKEND_DEPLOY_PATH' && test -f .env.vm && docker compose --env-file .env.vm -f docker-compose.vm.yml up -d --build backend frontend"
+    - rsync -e "ssh $SSH_OPTS" -az docker-compose.vm.yml .env.vm.example DEPLOYMENT.md "$DEPLOY_USER@$DEPLOY_HOST:$BACKEND_DEPLOY_PATH/"
+    - |
+      printf '%s' "$CI_REGISTRY_PASSWORD" | ssh $SSH_OPTS "$DEPLOY_USER@$DEPLOY_HOST" \
+        "cd '$BACKEND_DEPLOY_PATH' && \
+         test -f .env.vm && \
+         docker login -u '$CI_REGISTRY_USER' --password-stdin '$CI_REGISTRY' && \
+         BACKEND_IMAGE='$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA' FRONTEND_IMAGE='$CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA' docker compose --env-file .env.vm -f docker-compose.vm.yml pull backend frontend && \
+         BACKEND_IMAGE='$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA' FRONTEND_IMAGE='$CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA' docker compose --env-file .env.vm -f docker-compose.vm.yml up -d backend frontend"
     - |
       if [ -n "$BACKEND_POST_DEPLOY_CMD" ]; then
         ssh $SSH_OPTS "$DEPLOY_USER@$DEPLOY_HOST" "$BACKEND_POST_DEPLOY_CMD"
