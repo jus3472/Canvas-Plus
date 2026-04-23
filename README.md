@@ -6,12 +6,9 @@
 
 ---
 
-## Run a build on your machine!
+## Check out [CANVAS+](http://cs506x33.cs.wisc.edu)
 
-    - docker compose build
-    - docker compose up
-
-**Then,** check out [Canvas+](http://localhost:4173/)
+Make sure your machine is on the [UW network](https://kb.wisc.edu/ns/90370)!
 
 ## Project Abstract
 
