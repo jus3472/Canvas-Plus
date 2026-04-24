@@ -179,7 +179,7 @@
 }
 
 /* to do list items */
-.dark .todoItem {
+.dark .todoCardButton {
   background: #1e1e2e;
   border-color: var(--border);
   color: #e0e0f0;
@@ -189,7 +189,7 @@
   color: #e0e0f0;
 }
 
-.dark .todoIcon {
+.dark .todoStatusBadge {
   background: #2a2a3e;
 }
 
@@ -428,12 +428,12 @@
   background: linear-gradient(90deg, #c45e1a, #e8853a);
 }
 
-.warm .todoItem {
+.warm .todoCardButton {
   background: #fffaf5;
   border-color: var(--border);
 }
 
-.warm .todoIcon {
+.warm .todoStatusBadge {
   background: #fdecd8;
 }
 
@@ -575,7 +575,7 @@
   border: 1px solid #000000;
 }
 
-.high-contrast .todoItem {
+.high-contrast .todoCardButton {
   background: #ffffff;
   border: 2px solid #000000;
 }
@@ -585,7 +585,7 @@
   font-weight: 700;
 }
 
-.high-contrast .todoIcon {
+.high-contrast .todoStatusBadge {
   background: #f0f0f0;
   border: 1px solid #000000;
 }
@@ -1140,53 +1140,97 @@ a {
   margin: 0;
   display: grid;
   gap: var(--s-4);
+  --todo-actions-space: 56px;
 }
 
-/*
-  Each todo item is a card with:
-  - icon column
-  - content column
-*/
 .todoItem {
   position: relative;
+  transition:
+    transform 220ms ease,
+    opacity 220ms ease;
+  will-change: transform, opacity;
+}
+
+.todoItem.isDismissing {
+  opacity: 0;
+  transform: translateY(-16px);
+}
+
+.todoItem.isDismissing .todoCardButton,
+.todoItem.isDismissing .todoDismissButton {
+  pointer-events: none;
+}
+
+.todoCardButton {
+  width: 100%;
   border: 1px solid var(--border);
   border-radius: var(--r-2);
   padding: var(--s-4);
   display: grid;
-  grid-template-columns: 38px 1fr;
-  gap: var(--s-4);
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--s-3);
   align-items: start;
+  background: var(--panel);
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  min-height: 156px;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease,
+    background-color 160ms ease;
+}
+
+.todoCardButton:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.todoCardButton:focus-visible,
+.todoDismissButton:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 60%, white);
+  outline-offset: 2px;
 }
 
 /*
   Overdue items keep the existing border style for now.
   Color improvements are being saved for a different ticket.
 */
-.todoItem.overdue {
+.todoItem.overdue .todoCardButton {
   border-color: #ffd9d9;
 }
 
-/*
-  Small icon box on the left of each todo.
-*/
-.todoIcon {
-  width: 34px;
-  height: 34px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: color-mix(in srgb, var(--accent) 12%, #fff);
-  border-radius: 10px;
-  font-size: 1.05rem;
+.todoStatusBadge {
+  width: fit-content;
+  max-width: 100%;
+  align-self: start;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  margin-top: 2px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--accent) 10%, #fff);
+  color: var(--text);
+  white-space: nowrap;
 }
 
-/*
-  This padding-right is very important.
-  The overdue badge is absolutely positioned in the top-right corner,
-  so without this space, the text can slide underneath the badge.
-*/
+.todoStatusBadge.overdue {
+  border-color: #ffd2d2;
+  background: #fff5f5;
+}
+
+.todoStatusBadge.upcoming {
+  border-color: color-mix(in srgb, var(--accent) 22%, var(--border));
+}
+
 .todoCopy {
-  padding-right: 72px;
+  padding-right: var(--todo-actions-space);
+  display: grid;
+  min-width: 0;
+  gap: 8px;
 }
 
 /*
@@ -1194,6 +1238,12 @@ a {
 */
 .todoCopy .todoTitle {
   font-weight: 650;
+  line-height: 1.18;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
 
 /*
@@ -1203,6 +1253,11 @@ a {
   font-size: 0.88rem;
   color: var(--muted);
   line-height: 1.35;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
 }
 
 /*
@@ -1210,20 +1265,40 @@ a {
 */
 .todoMeta.subtle {
   font-size: 0.85rem;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 
-/*
-  Pill-shaped badge for labels like "Overdue".
-*/
-.badge {
+.todoDismissButton {
   position: absolute;
-  right: var(--s-4);
-  top: var(--s-4);
-  font-size: 0.75rem;
-  padding: 3px 8px;
+  top: 12px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
   border-radius: 999px;
-  border: 1px solid #ffd2d2;
-  background: #fff5f5;
+  background: color-mix(in srgb, var(--panel) 82%, white);
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.todoDismissButton:hover {
+  color: var(--text);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, white);
+  transform: scale(1.04);
+}
+
+.todoEmptyState {
+  margin-top: var(--s-2);
 }
 
 /* --------------------------------------------------------------------------
@@ -2264,8 +2339,8 @@ a {
     Simplify todo and agenda layouts on smaller screens.
   */
   .agendaRow,
-  .todoItem {
-    grid-template-columns: 32px 1fr;
+  .todoCardButton {
+    grid-template-columns: max-content 1fr;
   }
 
   .profilePhotoFrame {
