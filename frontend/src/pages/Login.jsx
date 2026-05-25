@@ -9,6 +9,9 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import logo from "../assets/canvas-logo.png";
+import { apiUrl } from "../lib/api.js";
+
+const LOGIN_API_URL = apiUrl("/api/v1/auth/login");
 
 export default function LoginPage() {
   const { saveUser } = useAuth();
@@ -28,7 +31,7 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const res = await fetch("/api/v1/auth/login", {
+      const res = await fetch(LOGIN_API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: form.email, password: form.password }),

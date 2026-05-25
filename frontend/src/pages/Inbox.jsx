@@ -5,6 +5,9 @@
 import { useEffect, useMemo, useState } from "react";
 import "../inbox.css";
 import { useAuth } from "../context/AuthContext.jsx";
+import { apiUrl } from "../lib/api.js";
+
+const INBOX_API_URL = apiUrl("/api/v1/inbox");
 
 /**
  * Inbox page
@@ -169,7 +172,7 @@ export default function InboxPage() {
         setDetailsById({});
         setSelectedId(null);
 
-        const data = await getJson("/api/v1/inbox", authHeaders);
+        const data = await getJson(INBOX_API_URL, authHeaders);
         if (ignore) return;
 
         // Safety check. If backend sends weird data, fall back to [].
@@ -260,7 +263,7 @@ export default function InboxPage() {
         setDetailError("");
 
         const detail = await getJson(
-          `/api/v1/messages/${effectiveSelectedId}`,
+          apiUrl(`/api/v1/messages/${effectiveSelectedId}`),
           authHeaders,
         );
         if (ignore) return;
@@ -337,17 +340,17 @@ export default function InboxPage() {
    * No backend delete yet.
    */
   function handleDelete() {
-    if (!selectedId) return;
+    if (!effectiveSelectedId) return;
 
     // Remove header from left list.
     setHeaders((current) =>
-      current.filter((header) => header.id !== selectedId),
+      current.filter((header) => header.id !== effectiveSelectedId),
     );
 
     // Remove cached detail too.
     setDetailsById((current) => {
       const next = { ...current };
-      delete next[selectedId];
+      delete next[effectiveSelectedId];
       return next;
     });
   }
@@ -517,7 +520,7 @@ export default function InboxPage() {
                 </div>
               ) : (
                 filteredHeaders.map((header) => {
-                  const isSelected = header.id === selectedId;
+                  const isSelected = header.id === effectiveSelectedId;
                   const safeSender = safeText(
                     header.sender,
                     "[Unknown Sender]",

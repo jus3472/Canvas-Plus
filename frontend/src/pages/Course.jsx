@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext.jsx";
 import { apiUrl } from "../lib/api.js";
 
 const TABS = ["Home", "Syllabus", "Assignments", "Grades"];
@@ -21,27 +22,54 @@ function formatDue(dueAt) {
 /**
  * useAssignments — fetches assignments for a course using the JWT from AuthContext.
  */
-function useAssignments(courseId) {
-  const [assignments, setAssignments] = useState([]);
-  const [loading, setLoading] = useState(true);
+function useAssignments(courseId, token) {
+  const requestKey = token && courseId ? `${courseId}:${token}` : null;
+  const [result, setResult] = useState({
+    requestKey: null,
+    assignments: [],
+  });
 
   useEffect(() => {
-    const stored = localStorage.getItem("canvas_auth");
-    const token = stored ? JSON.parse(stored)?.token : null;
-    if (!token || !courseId) return;
+    if (!requestKey) {
+      return;
+    }
+
+    let ignore = false;
 
     fetch(apiUrl(`/courses/${courseId}/assignments`), {
       headers: { Authorization: `Bearer ${token}` },
     })
-      .then((r) => r.json())
-      .then((data) => {
-        setAssignments(Array.isArray(data) ? data : []);
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
-  }, [courseId]);
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`Failed to load assignments: ${response.status}`);
+        }
 
-  return { assignments, loading };
+        return response.json();
+      })
+      .then((data) => {
+        if (ignore) return;
+        setResult({
+          requestKey,
+          assignments: Array.isArray(data) ? data : [],
+        });
+      })
+      .catch(() => {
+        if (ignore) return;
+        setResult({
+          requestKey,
+          assignments: [],
+        });
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [courseId, requestKey, token]);
+
+  return {
+    assignments: result.requestKey === requestKey ? result.assignments : [],
+    loading: Boolean(requestKey) && result.requestKey !== requestKey,
+  };
 }
 
 /**
@@ -192,7 +220,8 @@ function GradesTab({ assignments, loading }) {
 export default function CoursePage({ course }) {
   const [activeTab, setActiveTab] = useState("Home");
   const navigate = useNavigate();
-  const { assignments, loading } = useAssignments(course?.id);
+  const { user } = useAuth();
+  const { assignments, loading } = useAssignments(course?.id, user?.token);
 
   if (!course) {
     return (

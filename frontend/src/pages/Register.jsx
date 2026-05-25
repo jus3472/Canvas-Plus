@@ -10,6 +10,9 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import logo from "../assets/canvas-logo.png";
+import { apiUrl } from "../lib/api.js";
+
+const REGISTER_API_URL = apiUrl("/api/v1/auth/register");
 
 export default function RegisterPage() {
   const { saveUser } = useAuth();
@@ -41,7 +44,7 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      const res = await fetch("/api/v1/auth/register", {
+      const res = await fetch(REGISTER_API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

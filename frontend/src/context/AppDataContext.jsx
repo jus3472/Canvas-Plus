@@ -1,16 +1,44 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import todosMock from "../data/todos.json";
+import { useAuth } from "./AuthContext.jsx";
 import { apiUrl } from "../lib/api.js";
 
 const AppDataContext = createContext(null);
+const DEFAULT_APP_USER = {
+  id: 4,
+  name: "Ethan Brooks",
+  email: "ethan.brooks@canvas.com",
+};
+
+function buildAppUser(authUser) {
+  if (!authUser?.email) {
+    return DEFAULT_APP_USER;
+  }
+
+  const fullName = [authUser.firstName, authUser.lastName]
+    .filter(Boolean)
+    .join(" ")
+    .trim();
+
+  return {
+    id: authUser.id ?? DEFAULT_APP_USER.id,
+    name: fullName || authUser.email,
+    email: authUser.email,
+  };
+}
 
 export function AppDataProvider({ children }) {
   const [todos, setTodos] = useState(todosMock);
-  const [user, setUser] = useState({
-    id: 4,
-    name: "Justin Jiang",
-    email: "ethan.brooks@canvas.com",
-  });
+  const { user: authUser } = useAuth();
+  const user = useMemo(() => buildAppUser(authUser), [authUser]);
+  const setUser = useCallback(() => {}, []);
 
   useEffect(() => {
     const url = apiUrl("/api/v1/todos");
@@ -31,7 +59,7 @@ export function AppDataProvider({ children }) {
       setUser,
       refreshTodos: () => setTodos((prev) => [...prev]),
     }),
-    [todos, user],
+    [todos, user, setUser],
   );
 
   return (

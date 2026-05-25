@@ -35,6 +35,7 @@ import { apiUrl } from "./lib/api.js";
 
 const PREFERENCES_API_URL = apiUrl("/api/v1/preferences");
 const COURSES_API_URL = apiUrl("/courses");
+const DEFAULT_ACCENT_COLOR = "#E66000";
 const DEFAULT_THEME = {
   darkTheme: false,
   warmTheme: false,
@@ -63,8 +64,25 @@ function ProtectedRoute({ children }) {
   return user ? children : <Navigate to="/login" replace />;
 }
 
-function getAuthHeaders(user) {
-  return user?.token ? { Authorization: `Bearer ${user.token}` } : {};
+function getAuthHeaders(token) {
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+function applyThemePreferences(
+  {
+    setDarkTheme,
+    setWarmTheme,
+    setHighContrastUi,
+    setDyslexiaFont,
+    setAccentColor,
+  },
+  prefs,
+) {
+  setDarkTheme(prefs?.darkTheme ?? DEFAULT_THEME.darkTheme);
+  setWarmTheme(prefs?.warmTheme ?? DEFAULT_THEME.warmTheme);
+  setHighContrastUi(prefs?.highContrastUi ?? DEFAULT_THEME.highContrastUi);
+  setDyslexiaFont(prefs?.dyslexiaFont ?? DEFAULT_THEME.dyslexiaFont);
+  setAccentColor(prefs?.accentColor ?? DEFAULT_ACCENT_COLOR);
 }
 
 /**
@@ -90,7 +108,7 @@ function useCourses(user) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const authToken = user?.token;
-  const authHeaders = useMemo(() => getAuthHeaders(user), [authToken]);
+  const authHeaders = useMemo(() => getAuthHeaders(authToken), [authToken]);
 
   useEffect(() => {
     if (!authToken) {
@@ -162,15 +180,27 @@ function PreferencesLoader({
   const { user } = useAuth();
   const userId = user?.id;
   const authToken = user?.token;
-  const authHeaders = useMemo(() => getAuthHeaders(user), [authToken]);
+  const authHeaders = useMemo(() => getAuthHeaders(authToken), [authToken]);
+  const themeSetters = useMemo(
+    () => ({
+      setDarkTheme,
+      setWarmTheme,
+      setHighContrastUi,
+      setDyslexiaFont,
+      setAccentColor,
+    }),
+    [
+      setAccentColor,
+      setDarkTheme,
+      setDyslexiaFont,
+      setHighContrastUi,
+      setWarmTheme,
+    ],
+  );
 
   useEffect(() => {
     if (!userId || !authToken) {
-      setDarkTheme(DEFAULT_THEME.darkTheme);
-      setWarmTheme(DEFAULT_THEME.warmTheme);
-      setHighContrastUi(DEFAULT_THEME.highContrastUi);
-      setDyslexiaFont(DEFAULT_THEME.dyslexiaFont);
-      setAccentColor("#E66000");
+      applyThemePreferences(themeSetters);
       return;
     }
 
@@ -184,28 +214,16 @@ function PreferencesLoader({
         if (ignore) return;
 
         if (!data) {
-          setDarkTheme(DEFAULT_THEME.darkTheme);
-          setWarmTheme(DEFAULT_THEME.warmTheme);
-          setHighContrastUi(DEFAULT_THEME.highContrastUi);
-          setDyslexiaFont(DEFAULT_THEME.dyslexiaFont);
-          setAccentColor("#E66000");
+          applyThemePreferences(themeSetters);
           return;
         }
 
-        setDarkTheme(data.darkTheme ?? false);
-        setWarmTheme(data.warmTheme ?? false);
-        setHighContrastUi(data.highContrastUi ?? false);
-        setDyslexiaFont(data.dyslexiaFont ?? false);
-        setAccentColor(data.accentColor ?? "#E66000");
+        applyThemePreferences(themeSetters, data);
       })
       .catch((err) => {
         if (ignore) return;
         console.error("Failed to load preferences:", err);
-        setDarkTheme(DEFAULT_THEME.darkTheme);
-        setWarmTheme(DEFAULT_THEME.warmTheme);
-        setHighContrastUi(DEFAULT_THEME.highContrastUi);
-        setDyslexiaFont(DEFAULT_THEME.dyslexiaFont);
-        setAccentColor("#E66000");
+        applyThemePreferences(themeSetters);
       });
 
     return () => {
@@ -214,11 +232,7 @@ function PreferencesLoader({
   }, [
     authHeaders,
     authToken,
-    setAccentColor,
-    setDarkTheme,
-    setDyslexiaFont,
-    setHighContrastUi,
-    setWarmTheme,
+    themeSetters,
     userId,
   ]);
 
@@ -239,9 +253,8 @@ function AppShell({
 }) {
   const { todos } = useAppData();
 
-  useMemo(() => {
+  useEffect(() => {
     AOS.init({ duration: 600, once: true, offset: 80 });
-    return null;
   }, []);
 
   const navigate = useNavigate();
@@ -327,14 +340,19 @@ export default function App() {
   const [warmTheme, setWarmTheme] = useState(false);
   const [highContrastUi, setHighContrastUi] = useState(false);
   const [dyslexiaFont, setDyslexiaFont] = useState(false);
-  const [accentColor, setAccentColor] = useState("#E66000");
+  const [accentColor, setAccentColor] = useState(DEFAULT_ACCENT_COLOR);
 
   function handlePreferencesChange(prefs) {
-    setDarkTheme(prefs.darkTheme ?? false);
-    setWarmTheme(prefs.warmTheme ?? false);
-    setHighContrastUi(prefs.highContrastUi ?? false);
-    setDyslexiaFont(prefs.dyslexiaFont ?? false);
-    setAccentColor(prefs.accentColor ?? "#E66000");
+    applyThemePreferences(
+      {
+        setDarkTheme,
+        setWarmTheme,
+        setHighContrastUi,
+        setDyslexiaFont,
+        setAccentColor,
+      },
+      prefs,
+    );
   }
 
   return (
