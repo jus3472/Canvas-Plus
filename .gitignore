@@ -1,0 +1,9 @@
+
+# Build outputs
+canvas/build/
+canvas/bin/
+*.class
+
+# Local secrets
+.env
+.env.*
